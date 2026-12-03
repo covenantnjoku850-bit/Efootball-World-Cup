@@ -291,10 +291,39 @@
       matches = [];
       saveData();
       recalculateAndRender();
-    });
+  });
+  const ADMIN_PIN = "2026"; // Change this to your PIN
+  let isAdminUnlocked = false;
+
+   document.addEventListener("click", function (e) {
+
+
+
+
+  
+    const btn = e.target.closest("button");
+    if (!btn) return;
+
+    const label = btn.textContent.trim().toLowerCase();
+    if (label.includes("update standings") || label.includes("reset all")) {
+      if (isAdminUnlocked) return;
+
+      const entered = prompt("Enter Admin PIN:");
+      if (entered !== null && entered.trim() === ADMIN_PIN) {
+        isAdminUnlocked = true;
+      } else {
+        e.stopImmediatePropagation();
+        e.preventDefault();
+        if (entered !== null) {
+          alert("Wrong PIN. Only the admin can do this.");
+        }
+      }
+    }
+  }, true);
+
 
     populateDropdowns();
     recalculateAndRender();
   </script>
 </body>
-</html>
+  
