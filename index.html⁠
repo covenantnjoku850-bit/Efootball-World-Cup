@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>eFootball World Cup 2026</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background-color: #060b19;
+      color: #f8fafc;
+      margin: 0;
+      padding: 12px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      border-bottom: 1px solid #1e293b;
+      padding-bottom: 10px;
+    }
+    h1 { font-size: 17px; margin: 0; color: #facc15; letter-spacing: 0.4px; }
+    .subtitle { font-size: 11px; color: #94a3b8; margin: 3px 0 0 0; font-weight: 600; }
+    h2 { font-size: 13px; margin: 0 0 10px 0; color: #facc15; text-transform: uppercase; letter-spacing: 0.5px; }
+    .card {
+      background-color: #11192e;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    input, select {
+      background-color: #060b19;
+      color: white;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 9px 4px;
+      font-size: 13px;
+    }
+    button { border: none; border-radius: 6px; font-weight: bold; cursor: pointer; }
+    .full-btn {
+      width: 100%;
+      margin-top: 10px;
+      padding: 11px;
+      background: linear-gradient(90deg, #eab308, #ca8a04);
+      color: #060b19;
+      font-size: 14px;
+    }
+    .danger-btn { background-color: #dc2626; color: white; padding: 6px 10px; font-size: 11px; }
+    .undo-btn { background-color: #334155; color: #f8fafc; padding: 5px 10px; font-size: 11px; }
+    .history-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .history-header h2 { margin: 0; }
+    .match-form {
+      display: grid;
+      grid-template-columns: 1fr 48px auto 48px 1fr;
+      gap: 5px;
+      align-items: center;
+    }
+    .match-form select { width: 100%; }
+    .match-form input { width: 100%; text-align: center; font-weight: bold; }
+    .vs { font-size: 11px; font-weight: bold; color: #facc15; }
+    .error { color: #f87171; font-size: 12px; margin: 6px 0 0 0; }
+    .table-card { padding: 6px; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; text-align: center; }
+    th { color: #94a3b8; padding: 8px 3px; border-bottom: 1px solid #334155; font-size: 11px; }
+    td { padding: 9px 3px; border-bottom: 1px solid #1e293b; }
+    .left { text-align: left; padding-left: 6px; }
+    .nation { font-weight: 700; color: #f8fafc; display: block; }
+    .player { font-size: 11px; color: #94a3b8; }
+    tbody tr:nth-child(1) { background-color: rgba(250, 204, 21, 0.14); }
+    .pts { font-weight: bold; color: #facc15; font-size: 13px; }
+    ul { list-style: none; padding: 0; margin: 0; font-size: 12px; }
+    li { padding: 7px 0; border-bottom: 1px solid #1e293b; color: #cbd5e1; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div>
+      <h1>🏆 eFOOTBALL WORLD CUP</h1>
+      <p class="subtitle">24 NATIONS • 1 CHAMPION • DEC 5, 2026</p>
+    </div>
+    <button id="reset-btn" class="danger-btn">Reset All</button>
+  </header>
+
+  <section class="card">
+    <h2>Record Match Result</h2>
+    <div class="match-form">
+      <select id="home-team"></select>
+      <input type="number" id="home-score" min="0" value="0">
+      <span class="vs">VS</span>
+      <input type="number" id="away-score" min="0" value="0">
+      <select id="away-team"></select>
+    </div>
+    <button id="submit-match-btn" class="full-btn">Update Standings</button>
+    <p id="error-msg" class="error"></p>
+  </section>
+
+  <section class="card table-card">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th class="left">Nation / Player</th>
+          <th>MP</th>
+          <th>W</th>
+          <th>D</th>
+          <th>L</th>
+          <th>GD</th>
+          <th>PTS</th>
+        </tr>
+      </thead>
+      <tbody id="table-body"></tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <div class="history-header">
+      <h2>Match Results</h2>
+      <button id="undo-btn" class="undo-btn">Undo Last</button>
+    </div>
+    <ul id="history-list"></ul>
+  </section>
+
+  <script>
+    const homeSelect = document.getElementById("home-team");
+    const awaySelect = document.getElementById("away-team");
+    const homeScoreInput = document.getElementById("home-score");
+    const awayScoreInput = document.getElementById("away-score");
+    const submitMatchBtn = document.getElementById("submit-match-btn");
+    const tableBody = document.getElementById("table-body");
+    const historyList = document.getElementById("history-list");
+    const errorMsg = document.getElementById("error-msg");
+    const resetBtn = document.getElementById("reset-btn");
+    const undoBtn = document.getElementById("undo-btn");
+
+    const initialRoster = [
+      { nation: "ARGENTINA", player: "@DEAD MAN" },
+      { nation: "NORWAY", player: "@admin" },
+      { nation: "CAPE VERDE", player: "@Desolo" },
+      { nation: "FRANCE", player: "@Boy Alone" },
+      { nation: "PORTUGAL", player: "@Franzt Ari" },
+      { nation: "BRAZIL", player: "@Emrks" },
+      { nation: "SPAIN", player: "@Ñédù Ñátiøñ" },
+      { nation: "CANADA", player: "@Just Me" },
+      { nation: "JAPAN", player: "@Sandra" },
+      { nation: "ENGLAND", player: "@Garnet" },
+      { nation: "MOROCCO", player: "@cool" },
+      { nation: "GERMANY", player: "@Verified .以撒." },
+      { nation: "SENEGAL", player: "@Football" },
+      { nation: "CROATIA", player: "@Lamba" },
+      { nation: "IRAQ", player: "@Vincent Promise" },
+      { nation: "SWEDEN", player: "@Ur Ex-boyfriend" },
+      { nation: "SWITZERLAND", player: "@Pirates" },
+      { nation: "BELGIUM", player: "@ELgerel" },
+      { nation: "TURKIYE", player: "@chisome" },
+      { nation: "SOUTH KOREA", player: "@Gambit" },
+      { nation: "MEXICO", player: "@Charles Okpala" },
+      { nation: "SCOTLAND", player: "@Efootball 2" },
+      { nation: "TUNISIA", player: "@Toxic talker" },
+      { nation: "DR CONGO", player: "@ÇŸPHÈR" }
+    ];
+
+    function createFreshTeams() {
+      return initialRoster.map(entry => ({
+        nation: entry.nation,
+        player: entry.player,
+        mp: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0
+      }));
+    }
+
+    let teams = JSON.parse(localStorage.getItem("efwcTeams")) || createFreshTeams();
+    let matches = JSON.parse(localStorage.getItem("efwcMatches")) || [];
+
+    function saveData() {
+      localStorage.setItem("efwcTeams", JSON.stringify(teams));
+      localStorage.setItem("efwcMatches", JSON.stringify(matches));
+    }
+
+    function populateDropdowns() {
+      homeSelect.innerHTML = "";
+      awaySelect.innerHTML = "";
+      const sortedForMenu = [...teams].sort((a, b) => a.nation.localeCompare(b.nation));
+
+      sortedForMenu.forEach((team, index) => {
+        const label = `${team.nation} (${team.player})`;
+        homeSelect.add(new Option(label, team.nation));
+        awaySelect.add(new Option(label, team.nation));
+        if (index === 1) awaySelect.selectedIndex = 1;
+      });
+    }
+
+    function recalculateAndRender() {
+      teams.forEach(t => {
+        t.mp = 0; t.w = 0; t.d = 0; t.l = 0; t.gf = 0; t.ga = 0; t.pts = 0;
+      });
+
+      matches.forEach(m => {
+        const home = teams.find(t => t.nation === m.home);
+        const away = teams.find(t => t.nation === m.away);
+        if (!home || !away) return;
+
+        home.mp += 1; away.mp += 1;
+        home.gf += m.homeGoals; home.ga += m.awayGoals;
+        away.gf += m.awayGoals; away.ga += m.homeGoals;
+
+        if (m.homeGoals > m.awayGoals) {
+          home.w += 1; home.pts += 3; away.l += 1;
+        } else if (m.awayGoals > m.homeGoals) {
+          away.w += 1; away.pts += 3; home.l += 1;
+        } else {
+          home.d += 1; away.d += 1; home.pts += 1; away.pts += 1;
+        }
+      });
+
+      teams.sort((a, b) => {
+        const gdA = a.gf - a.ga;
+        const gdB = b.gf - b.ga;
+        if (b.pts !== a.pts) return b.pts - a.pts;
+        if (gdB !== gdA) return gdB - gdA;
+        return b.gf - a.gf;
+      });
+
+      tableBody.innerHTML = "";
+      teams.forEach((t, index) => {
+        const gd = t.gf - t.ga;
+        const gdText = gd > 0 ? "+" + gd : gd;
+
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td>${index + 1}</td>
+          <td class="left">
+            <span class="nation">${t.nation}</span>
+            <span class="player">${t.player}</span>
+          </td>
+          <td>${t.mp}</td>
+          <td>${t.w}</td>
+          <td>${t.d}</td>
+          <td>${t.l}</td>
+          <td>${gdText}</td>
+          <td class="pts">${t.pts}</td>
+        `;
+        tableBody.appendChild(row);
+      });
+
+      historyList.innerHTML = "";
+      [...matches].reverse().forEach(m => {
+        const li = document.createElement("li");
+        li.textContent = `${m.home} ${m.homeGoals} - ${m.awayGoals} ${m.away}`;
+        historyList.appendChild(li);
+      });
+    }
+
+    submitMatchBtn.addEventListener("click", () => {
+      const home = homeSelect.value;
+      const away = awaySelect.value;
+      const homeGoals = parseInt(homeScoreInput.value, 10);
+      const awayGoals = parseInt(awayScoreInput.value, 10);
+
+      if (home === away) {
+        errorMsg.textContent = "Select two different nations.";
+        return;
+      }
+      if (isNaN(homeGoals) || isNaN(awayGoals) || homeGoals < 0 || awayGoals < 0) {
+        errorMsg.textContent = "Enter valid goal numbers.";
+        return;
+      }
+
+      errorMsg.textContent = "";
+      matches.push({ home, away, homeGoals, awayGoals });
+      homeScoreInput.value = 0;
+      awayScoreInput.value = 0;
+
+      saveData();
+      recalculateAndRender();
+    });
+
+    undoBtn.addEventListener("click", () => {
+      if (matches.length === 0) return;
+      matches.pop();
+      saveData();
+      recalculateAndRender();
+    });
+
+    resetBtn.addEventListener("click", () => {
+      localStorage.removeItem("efwcTeams");
+      localStorage.removeItem("efwcMatches");
+      teams = createFreshTeams();
+      matches = [];
+      saveData();
+      recalculateAndRender();
+    });
+
+    populateDropdowns();
+    recalculateAndRender();
+  </script>
+</body>
+</html>
