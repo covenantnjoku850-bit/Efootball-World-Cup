@@ -31,22 +31,41 @@
       padding: 12px;
       margin-bottom: 12px;
     }
-    input, select {
+    select {
       background-color: #060b19;
       color: white;
       border: 1px solid #334155;
       border-radius: 6px;
       padding: 9px 6px;
       font-size: 13px;
+      width: 100%;
     }
     button { border: none; border-radius: 6px; font-weight: bold; cursor: pointer; }
-    .full-btn {
-      width: 100%;
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
       margin-top: 10px;
+    }
+    .start-btn {
+      padding: 11px;
+      background: linear-gradient(90deg, #38bdf8, #0284c7);
+      color: #060b19;
+      font-size: 13px;
+    }
+    .start-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .finish-btn {
       padding: 11px;
       background: linear-gradient(90deg, #22c55e, #16a34a);
       color: #060b19;
-      font-size: 14px;
+      font-size: 13px;
+    }
+    .finish-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
     }
     .danger-btn { background-color: #dc2626; color: white; padding: 6px 10px; font-size: 11px; }
     .undo-btn { background-color: #334155; color: #f8fafc; padding: 6px 10px; font-size: 11px; }
@@ -56,6 +75,10 @@
       padding: 8px 10px;
       font-size: 12px;
     }
+    .goal-btn:disabled, .undo-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
     .history-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
     .history-header h2 { margin: 0; }
     .match-form {
@@ -64,7 +87,6 @@
       gap: 8px;
       align-items: center;
     }
-    .match-form select { width: 100%; }
     .vs { font-size: 11px; font-weight: bold; color: #facc15; text-align: center; }
     .live-scoreboard {
       display: grid;
@@ -72,25 +94,45 @@
       gap: 8px;
       align-items: center;
       margin-top: 12px;
-      padding: 10px;
+      padding: 12px 10px;
       background-color: #060b19;
       border: 1px solid #1e293b;
       border-radius: 8px;
     }
+    .live-scoreboard.is-live {
+      border-color: rgba(239, 68, 68, 0.55);
+      box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.15);
+    }
     .side-box { text-align: center; }
     .side-name { font-size: 11px; color: #94a3b8; font-weight: 700; display: block; margin-bottom: 4px; }
-    .live-score-num { font-size: 26px; font-weight: 800; color: #facc15; display: block; margin-bottom: 6px; }
+    .live-score-num { font-size: 28px; font-weight: 800; color: #facc15; display: block; margin-bottom: 6px; }
     .step-row { display: flex; justify-content: center; gap: 5px; }
-    .live-badge {
-      display: inline-block;
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
       font-size: 10px;
       font-weight: 800;
-      padding: 3px 7px;
+      padding: 4px 8px;
       border-radius: 999px;
+      background-color: rgba(148, 163, 184, 0.15);
+      color: #cbd5e1;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      margin-bottom: 4px;
+    }
+    .status-pill.live {
       background-color: rgba(239, 68, 68, 0.2);
       color: #f87171;
-      border: 1px solid rgba(239, 68, 68, 0.4);
-      margin-bottom: 4px;
+      border-color: rgba(239, 68, 68, 0.45);
+    }
+    .live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: #94a3b8;
+    }
+    .status-pill.live .live-dot {
+      background-color: #ef4444;
     }
     .error { color: #f87171; font-size: 12px; margin: 6px 0 0 0; }
     .table-card { padding: 6px; overflow-x: auto; }
@@ -113,43 +155,49 @@
       <h1>🏆 eFOOTBALL WORLD CUP</h1>
       <p class="subtitle">24 NATIONS • 1 CHAMPION • DEC 5, 2026</p>
     </div>
-    <button id="reset-btn" class="danger-btn">Reset All</button>
+    <button type="button" id="reset-btn" class="danger-btn">Reset All</button>
   </header>
 
   <section class="card">
-    <h2>Live Match & Result</h2>
+    <h2>Match Center</h2>
     <div class="match-form">
       <select id="home-team"></select>
       <span class="vs">VS</span>
       <select id="away-team"></select>
     </div>
 
-    <div class="live-scoreboard">
+    <div class="live-scoreboard" id="live-scoreboard">
       <div class="side-box">
         <span class="side-name" id="live-home-name">ARGENTINA</span>
         <span class="live-score-num" id="live-home-score">0</span>
         <div class="step-row">
-          <button type="button" id="home-plus-btn" class="goal-btn">+1 Goal</button>
-          <button type="button" id="home-minus-btn" class="undo-btn">-1</button>
+          <button type="button" id="home-plus-btn" class="goal-btn" disabled>+1 Goal</button>
+          <button type="button" id="home-minus-btn" class="undo-btn" disabled>-1</button>
         </div>
       </div>
 
       <div class="side-box">
-        <span class="live-badge" id="live-status-badge">STANDBY</span>
-        <div style="font-size: 12px; font-weight: 700; color: #94a3b8;">LIVE SCORE</div>
+        <span class="status-pill" id="live-status-pill">
+          <span class="live-dot"></span>
+          <span id="live-status-text">STANDBY</span>
+        </span>
+        <div style="font-size: 11px; font-weight: 700; color: #94a3b8;">AS IT STANDS</div>
       </div>
 
       <div class="side-box">
         <span class="side-name" id="live-away-name">NORWAY</span>
         <span class="live-score-num" id="live-away-score">0</span>
         <div class="step-row">
-          <button type="button" id="away-plus-btn" class="goal-btn">+1 Goal</button>
-          <button type="button" id="away-minus-btn" class="undo-btn">-1</button>
+          <button type="button" id="away-plus-btn" class="goal-btn" disabled>+1 Goal</button>
+          <button type="button" id="away-minus-btn" class="undo-btn" disabled>-1</button>
         </div>
       </div>
     </div>
 
-    <button id="submit-match-btn" class="full-btn">Finish & Save Match</button>
+    <div class="action-row">
+      <button type="button" id="start-match-btn" class="start-btn">Start Match</button>
+      <button type="button" id="finish-match-btn" class="finish-btn" disabled>Finish & Save</button>
+    </div>
     <p id="error-msg" class="error"></p>
   </section>
 
@@ -174,7 +222,7 @@
   <section class="card">
     <div class="history-header">
       <h2>Match Results</h2>
-      <button id="undo-btn" class="undo-btn">Undo Last</button>
+      <button type="button" id="undo-btn" class="undo-btn">Undo Last</button>
     </div>
     <ul id="history-list"></ul>
   </section>
@@ -185,15 +233,14 @@
 
     // Paste your Firebase config from Firebase Console -> Project Settings
     const firebaseConfig = {
-      apiKey: "YOUR_API_KEY",
-      authDomain: "YOUR_PROJECT.firebaseapp.com",
-      databaseURL: "https://YOUR_PROJECT-default-rtdb.firebaseio.com",
-      projectId: "YOUR_PROJECT_ID",
-      storageBucket: "YOUR_PROJECT.appspot.com",
-      messagingSenderId: "YOUR_SENDER_ID",
-      appId: "YOUR_APP_ID"
-    };
-
+  apiKey: "paste-your-apiKey-here",
+  authDomain: "paste-your-authDomain-here",
+  databaseURL: "paste-your-databaseURL-here",
+  projectId: "paste-your-projectId-here",
+  storageBucket: "paste-your-storageBucket-here",
+  messagingSenderId: "paste-your-messagingSenderId-here",
+  appId: "paste-your-appId-here"
+    ⁠};⁠
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
 
@@ -206,12 +253,15 @@
     const homeMinusBtn = document.getElementById("home-minus-btn");
     const awayPlusBtn = document.getElementById("away-plus-btn");
     const awayMinusBtn = document.getElementById("away-minus-btn");
+    const startMatchBtn = document.getElementById("start-match-btn");
+    const finishMatchBtn = document.getElementById("finish-match-btn");
+    const liveScoreboard = document.getElementById("live-scoreboard");
     const liveHomeName = document.getElementById("live-home-name");
     const liveAwayName = document.getElementById("live-away-name");
     const liveHomeScore = document.getElementById("live-home-score");
     const liveAwayScore = document.getElementById("live-away-score");
-    const liveStatusBadge = document.getElementById("live-status-badge");
-    const submitMatchBtn = document.getElementById("submit-match-btn");
+    const liveStatusPill = document.getElementById("live-status-pill");
+    const liveStatusText = document.getElementById("live-status-text");
     const tableBody = document.getElementById("table-body");
     const historyList = document.getElementById("history-list");
     const errorMsg = document.getElementById("error-msg");
@@ -258,7 +308,7 @@
       away: "NORWAY",
       homeGoals: 0,
       awayGoals: 0,
-      active: false
+      isLive: false
     };
 
     let matches = [];
@@ -277,12 +327,13 @@
       });
     }
 
-    function applyMatch(teamsList, m, countPlayed) {
+    // Applies a match result once: Win = 3 pts, Draw = 1 pt, Loss = 0 pts
+    function applyMatchOnce(teamsList, m, countAsPlayedMatch) {
       const home = teamsList.find(t => t.nation === m.home);
       const away = teamsList.find(t => t.nation === m.away);
       if (!home || !away) return;
 
-      if (countPlayed) {
+      if (countAsPlayedMatch) {
         home.mp += 1;
         away.mp += 1;
       }
@@ -294,46 +345,31 @@
 
       if (m.homeGoals > m.awayGoals) {
         home.w += 1;
+        home.pts += 3;
         away.l += 1;
-        if (countPlayed) home.pts += 3;
       } else if (m.awayGoals > m.homeGoals) {
         away.w += 1;
+        away.pts += 3;
         home.l += 1;
-        if (countPlayed) away.pts += 3;
       } else {
         home.d += 1;
+        home.pts += 1;
         away.d += 1;
-        if (countPlayed) {
-          home.pts += 1;
-          away.pts += 1;
-        }
+        away.pts += 1;
       }
     }
 
     function recalculateAndRender() {
       const teams = createFreshTeams();
 
-      matches.forEach(m => applyMatch(teams, m, true));
+      // 1. Finished matches
+      matches.forEach(m => applyMatchOnce(teams, m, true));
 
-      const hasLiveGoals = liveMatch.active || liveMatch.homeGoals > 0 || liveMatch.awayGoals > 0;
-      if (hasLiveGoals && liveMatch.home !== liveMatch.away) {
-        applyMatch(teams, liveMatch, false);
+      // 2. Live "As It Stands" preview only while match is officially LIVE
+      const matchIsLive = Boolean(liveMatch.isLive) && liveMatch.home !== liveMatch.away;
+      if (matchIsLive) {
+        applyMatchOnce(teams, liveMatch, false);
       }
-
-      teams.forEach(t => {
-        t.pts = (t.w * 3) + t.d;
-        if (hasLiveGoals && liveMatch.home !== liveMatch.away) {
-          if (t.nation === liveMatch.home || t.nation === liveMatch.away) {
-            if (liveMatch.homeGoals > liveMatch.awayGoals) {
-              if (t.nation === liveMatch.home) t.pts += 3;
-            } else if (liveMatch.awayGoals > liveMatch.homeGoals) {
-              if (t.nation === liveMatch.away) t.pts += 3;
-            } else {
-              t.pts += 1;
-            }
-          }
-        }
-      });
 
       teams.sort((a, b) => {
         const gdA = a.gf - a.ga;
@@ -345,11 +381,24 @@
 
       homeSelect.value = liveMatch.home;
       awaySelect.value = liveMatch.away;
+      homeSelect.disabled = matchIsLive;
+      awaySelect.disabled = matchIsLive;
+
       liveHomeName.textContent = liveMatch.home;
       liveAwayName.textContent = liveMatch.away;
       liveHomeScore.textContent = liveMatch.homeGoals;
       liveAwayScore.textContent = liveMatch.awayGoals;
-      liveStatusBadge.textContent = hasLiveGoals ? "LIVE" : "STANDBY";
+
+      liveScoreboard.classList.toggle("is-live", matchIsLive);
+      liveStatusPill.classList.toggle("live", matchIsLive);
+      liveStatusText.textContent = matchIsLive ? "LIVE" : "STANDBY";
+
+      startMatchBtn.disabled = matchIsLive;
+      finishMatchBtn.disabled = !matchIsLive;
+      homePlusBtn.disabled = !matchIsLive;
+      homeMinusBtn.disabled = !matchIsLive || liveMatch.homeGoals <= 0;
+      awayPlusBtn.disabled = !matchIsLive;
+      awayMinusBtn.disabled = !matchIsLive || liveMatch.awayGoals <= 0;
 
       tableBody.innerHTML = "";
       teams.forEach((t, index) => {
@@ -385,43 +434,38 @@
       await set(liveMatchRef, nextState);
     }
 
-    homeSelect.addEventListener("change", async () => {
-      if (homeSelect.value === awaySelect.value) {
-        errorMsg.textContent = "Select two different nations.";
-        return;
-      }
+    homeSelect.addEventListener("change", () => {
+      liveMatch.home = homeSelect.value;
       errorMsg.textContent = "";
-      await pushLiveMatch({
-        ...liveMatch,
-        home: homeSelect.value,
-        homeGoals: 0,
-        awayGoals: 0,
-        active: true
-      });
+      liveHomeName.textContent = liveMatch.home;
     });
 
-    awaySelect.addEventListener("change", async () => {
-      if (homeSelect.value === awaySelect.value) {
-        errorMsg.textContent = "Select two different nations.";
+    awaySelect.addEventListener("change", () => {
+      liveMatch.away = awaySelect.value;
+      errorMsg.textContent = "";
+      liveAwayName.textContent = liveMatch.away;
+    });
+
+    startMatchBtn.addEventListener("click", async () => {
+      const home = homeSelect.value;
+      const away = awaySelect.value;
+      if (home === away) {
+        errorMsg.textContent = "Select two different nations to start the match.";
         return;
       }
       errorMsg.textContent = "";
       await pushLiveMatch({
-        ...liveMatch,
-        away: awaySelect.value,
+        home,
+        away,
         homeGoals: 0,
         awayGoals: 0,
-        active: true
+        isLive: true
       });
     });
 
     async function changeGoal(side, delta) {
-      if (liveMatch.home === liveMatch.away) {
-        errorMsg.textContent = "Select two different nations.";
-        return;
-      }
-      errorMsg.textContent = "";
-      const next = { ...liveMatch, active: true };
+      if (!liveMatch.isLive) return;
+      const next = { ...liveMatch };
       if (side === "home") {
         next.homeGoals = Math.max(0, next.homeGoals + delta);
       } else {
@@ -435,22 +479,9 @@
     awayPlusBtn.addEventListener("click", () => changeGoal("away", 1));
     awayMinusBtn.addEventListener("click", () => changeGoal("away", -1));
 
-    submitMatchBtn.addEventListener("click", async () => {
-      const home = homeSelect.value;
-      const away = awaySelect.value;
-      const homeGoals = parseInt(liveMatch.homeGoals, 10);
-      const awayGoals = parseInt(liveMatch.awayGoals, 10);
-
-      if (home === away) {
-        errorMsg.textContent = "Select two different nations.";
-        return;
-      }
-      if (isNaN(homeGoals) || isNaN(awayGoals) || homeGoals < 0 || awayGoals < 0) {
-        errorMsg.textContent = "Enter valid goal numbers.";
-        return;
-      }
-
-      errorMsg.textContent = "";
+    finishMatchBtn.addEventListener("click", async () => {
+      if (!liveMatch.isLive) return;
+      const { home, away, homeGoals, awayGoals } = liveMatch;
       const updatedMatches = [...matches, { home, away, homeGoals, awayGoals }];
       await set(matchesRef, updatedMatches);
       await pushLiveMatch({
@@ -458,7 +489,7 @@
         away,
         homeGoals: 0,
         awayGoals: 0,
-        active: false
+        isLive: false
       });
     });
 
