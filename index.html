@@ -80,7 +80,7 @@
   <header>
     <div>
       <h1>🏆 eFOOTBALL WORLD CUP</h1>
-      <p class="subtitle">24 NATIONS • 1 CHAMPION • DEC 5, 2026</p>
+      <p class="subtitle">26 NATIONS • 1 CHAMPION • DEC 5, 2026</p>
     </div>
     <button id="reset-btn" class="danger-btn">Reset All</button>
   </header>
@@ -160,7 +160,9 @@
       { nation: "MEXICO", player: "@Charles Okpala" },
       { nation: "SCOTLAND", player: "@Efootball 2" },
       { nation: "TUNISIA", player: "@Toxic talker" },
-      { nation: "DR CONGO", player: "@ÇŸPHÈR" }
+      { nation: "DR CONGO", player: "@ÇŸPHÈR" },
+      { nation: "ALGERIA", player: "@Isaac" },
+      { nation: "COLOMBIA", player: "@Joski" }
     ];
 
     function createFreshTeams() {
@@ -291,38 +293,34 @@
       matches = [];
       saveData();
       recalculateAndRender();
-  });
-  const ADMIN_PIN = "2026"; // Change this to your PIN
-  let isAdminUnlocked = false;
+    });
 
-   document.addEventListener("click", function (e) {
+    const ADMIN_PIN = "2026"; // Change this to your PIN
+    let isAdminUnlocked = false;
 
+    document.addEventListener("click", function (e) {
+      const btn = e.target.closest("button");
+      if (!btn) return;
 
+      const label = btn.textContent.trim().toLowerCase();
+      if (label.includes("update standings") || label.includes("reset all") || label.includes("undo last")) {
+        if (isAdminUnlocked) return;
 
-
-  
-    const btn = e.target.closest("button");
-    if (!btn) return;
-
-    const label = btn.textContent.trim().toLowerCase();
-    if (label.includes("update standings") || label.includes("reset all")) {
-      if (isAdminUnlocked) return;
-
-      const entered = prompt("Enter Admin PIN:");
-      if (entered !== null && entered.trim() === ADMIN_PIN) {
-        isAdminUnlocked = true;
-      } else {
-        e.stopImmediatePropagation();
-        e.preventDefault();
-        if (entered !== null) {
-          alert("Wrong PIN. Only the admin can do this.");
+        const entered = prompt("Enter Admin PIN:");
+        if (entered !== null && entered.trim() === ADMIN_PIN) {
+          isAdminUnlocked = true;
+        } else {
+          e.stopImmediatePropagation();
+          e.preventDefault();
+          if (entered !== null) {
+            alert("Wrong PIN. Only the admin can do this.");
+          }
         }
       }
-    }
-  }, true);
-
+    }, true);
 
     populateDropdowns();
     recalculateAndRender();
   </script>
 </body>
+</html>
