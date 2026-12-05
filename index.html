@@ -72,14 +72,109 @@
     .match-form input { width: 100%; text-align: center; font-weight: bold; }
     .vs { font-size: 11px; font-weight: bold; color: #facc15; }
     .error { color: #f87171; font-size: 12px; margin: 6px 0 0 0; }
-    .table-card { padding: 6px; overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 12px; text-align: center; }
-    th { color: #94a3b8; padding: 8px 3px; border-bottom: 1px solid #334155; font-size: 11px; }
-    td { padding: 8px 3px; border-bottom: 1px solid #1e293b; vertical-align: middle; }
-    .left { text-align: left; padding-left: 6px; }
-    .nation { font-weight: 700; color: #f8fafc; display: block; }
-    .player { font-size: 11px; color: #94a3b8; }
-    .pts { font-weight: bold; color: #facc15; font-size: 13px; }
+
+    /* Standings Filter Pills */
+    .table-card { padding: 8px 6px 6px 6px; overflow-x: auto; }
+    .filter-tabs {
+      display: flex;
+      gap: 6px;
+      padding: 2px 4px 10px 4px;
+      border-bottom: 1px solid #1e293b;
+      margin-bottom: 4px;
+    }
+    .tab-pill {
+      background-color: #060b19;
+      color: #94a3b8;
+      border: 1px solid #334155;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      transition: all 0.15s ease;
+    }
+    .tab-pill.active {
+      background: linear-gradient(90deg, #eab308, #ca8a04);
+      color: #060b19;
+      border-color: #facc15;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+    th {
+      color: #94a3b8;
+      padding: 7px 2px;
+      border-bottom: 1px solid #334155;
+      font-size: 10.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    td {
+      padding: 8px 2px;
+      border-bottom: 1px solid #1e293b;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+    .left {
+      text-align: left;
+      padding-left: 4px;
+      max-width: 118px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .nation {
+      font-weight: 700;
+      color: #f8fafc;
+      display: block;
+      font-size: 11.5px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .player {
+      font-size: 10px;
+      color: #94a3b8;
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .goals-col {
+      color: #cbd5e1;
+      font-weight: 600;
+      font-size: 11px;
+    }
+    .pts {
+      font-weight: 800;
+      color: #facc15;
+      font-size: 12.5px;
+      padding-right: 4px;
+    }
+
+    /* Form Badges in Table */
+    .form-pills {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+    }
+    .form-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 800;
+    }
+    .form-w { background-color: #16a34a; color: #ffffff; }
+    .form-d { background-color: #475569; color: #f8fafc; }
+    .form-l { background-color: #dc2626; color: #ffffff; }
+    .form-empty { color: #64748b; font-size: 11px; }
 
     /* Clickable Team Rows */
     .team-row {
@@ -93,7 +188,7 @@
     .tap-hint {
       font-size: 10px;
       color: #64748b;
-      margin-left: 4px;
+      margin-left: 3px;
       font-weight: 600;
     }
 
@@ -102,11 +197,11 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 24px;
-      height: 22px;
+      width: 22px;
+      height: 21px;
       border-radius: 5px;
       font-weight: 700;
-      font-size: 11px;
+      font-size: 10.5px;
       color: #cbd5e1;
     }
     .rank-top5 {
@@ -279,8 +374,14 @@
   </section>
 
   <section class="card table-card">
+    <div class="filter-tabs" role="tablist" aria-label="Standings View">
+      <button type="button" class="tab-pill active" data-view="overall">OVERALL</button>
+      <button type="button" class="tab-pill" data-view="home">HOME</button>
+      <button type="button" class="tab-pill" data-view="away">AWAY</button>
+      <button type="button" class="tab-pill" data-view="form">FORM</button>
+    </div>
     <table>
-      <thead>
+      <thead id="table-head">
         <tr>
           <th>#</th>
           <th class="left">Nation / Player</th>
@@ -288,6 +389,7 @@
           <th>W</th>
           <th>D</th>
           <th>L</th>
+          <th>G</th>
           <th>GD</th>
           <th>PTS</th>
         </tr>
@@ -347,12 +449,14 @@
     const homeScoreInput = document.getElementById("home-score");
     const awayScoreInput = document.getElementById("away-score");
     const submitMatchBtn = document.getElementById("submit-match-btn");
+    const tableHead = document.getElementById("table-head");
     const tableBody = document.getElementById("table-body");
     const historyList = document.getElementById("history-list");
     const errorMsg = document.getElementById("error-msg");
     const resetBtn = document.getElementById("reset-btn");
     const undoBtn = document.getElementById("undo-btn");
     const syncStatusEl = document.getElementById("sync-status");
+    const filterTabs = document.querySelectorAll(".tab-pill");
 
     const teamModal = document.getElementById("team-modal");
     const modalTeamTitle = document.getElementById("modal-team-title");
@@ -389,19 +493,35 @@
       { nation: "COLOMBIA", flag: "🇨🇴", player: "@Joski" }
     ];
 
+    function createEmptyStatBucket() {
+      return { mp: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0 };
+    }
+
     function createFreshTeams() {
       return initialRoster.map(entry => ({
         nation: entry.nation,
         flag: entry.flag,
         player: entry.player,
-        mp: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0
+        overall: createEmptyStatBucket(),
+        home: createEmptyStatBucket(),
+        away: createEmptyStatBucket(),
+        form: []
       }));
     }
 
     let teams = createFreshTeams();
     let matches = [];
+    let activeView = "overall";
     let db = null;
     let matchesRef = null;
+
+    filterTabs.forEach(tab => {
+      tab.addEventListener("click", () => {
+        activeView = tab.dataset.view;
+        filterTabs.forEach(t => t.classList.toggle("active", t === tab));
+        recalculateAndRender();
+      });
+    });
 
     function getRosterInfo(nationName) {
       return initialRoster.find(r => r.nation === nationName) || {
@@ -516,6 +636,21 @@
       });
     }
 
+    function applyMatchToBucket(bucket, gf, ga) {
+      bucket.mp += 1;
+      bucket.gf += gf;
+      bucket.ga += ga;
+      if (gf > ga) {
+        bucket.w += 1;
+        bucket.pts += 3;
+      } else if (gf < ga) {
+        bucket.l += 1;
+      } else {
+        bucket.d += 1;
+        bucket.pts += 1;
+      }
+    }
+
     function recalculateAndRender() {
       teams = createFreshTeams();
 
@@ -524,31 +659,68 @@
         const away = teams.find(t => t.nation === m.away);
         if (!home || !away) return;
 
-        home.mp += 1; away.mp += 1;
-        home.gf += m.homeGoals; home.ga += m.awayGoals;
-        away.gf += m.awayGoals; away.ga += m.homeGoals;
+        applyMatchToBucket(home.overall, m.homeGoals, m.awayGoals);
+        applyMatchToBucket(home.home, m.homeGoals, m.awayGoals);
+
+        applyMatchToBucket(away.overall, m.awayGoals, m.homeGoals);
+        applyMatchToBucket(away.away, m.awayGoals, m.homeGoals);
 
         if (m.homeGoals > m.awayGoals) {
-          home.w += 1; home.pts += 3; away.l += 1;
+          home.form.push("W");
+          away.form.push("L");
         } else if (m.awayGoals > m.homeGoals) {
-          away.w += 1; away.pts += 3; home.l += 1;
+          away.form.push("W");
+          home.form.push("L");
         } else {
-          home.d += 1; away.d += 1; home.pts += 1; away.pts += 1;
+          home.form.push("D");
+          away.form.push("D");
         }
       });
 
+      const statKey = activeView === "form" ? "overall" : activeView;
+
       teams.sort((a, b) => {
-        const gdA = a.gf - a.ga;
-        const gdB = b.gf - b.ga;
-        if (b.pts !== a.pts) return b.pts - a.pts;
+        const statA = a[statKey];
+        const statB = b[statKey];
+        const gdA = statA.gf - statA.ga;
+        const gdB = statB.gf - statB.ga;
+        if (statB.pts !== statA.pts) return statB.pts - statA.pts;
         if (gdB !== gdA) return gdB - gdA;
-        return b.gf - a.gf;
+        if (statB.gf !== statA.gf) return statB.gf - statA.gf;
+        return a.nation.localeCompare(b.nation);
       });
+
+      if (activeView === "form") {
+        tableHead.innerHTML = `
+          <tr>
+            <th>#</th>
+            <th class="left">Nation / Player</th>
+            <th>MP</th>
+            <th>LAST 5</th>
+            <th>PTS</th>
+          </tr>
+        `;
+      } else {
+        tableHead.innerHTML = `
+          <tr>
+            <th>#</th>
+            <th class="left">Nation / Player</th>
+            <th>MP</th>
+            <th>W</th>
+            <th>D</th>
+            <th>L</th>
+            <th>G</th>
+            <th>GD</th>
+            <th>PTS</th>
+          </tr>
+        `;
+      }
 
       tableBody.innerHTML = "";
       teams.forEach((t, index) => {
         const rank = index + 1;
-        const gd = t.gf - t.ga;
+        const stats = t[statKey];
+        const gd = stats.gf - stats.ga;
         const gdText = gd > 0 ? "+" + gd : gd;
 
         let badgeClass = "rank-badge";
@@ -559,19 +731,43 @@
         const row = document.createElement("tr");
         row.className = "team-row";
         row.title = `Tap to view ${t.nation}'s played games`;
-        row.innerHTML = `
-          <td><span class="${badgeClass}">${rank}.</span></td>
-          <td class="left">
-            <span class="nation">${t.flag} ${t.nation}<span class="tap-hint">›</span></span>
-            <span class="player">${t.player}</span>
-          </td>
-          <td>${t.mp}</td>
-          <td>${t.w}</td>
-          <td>${t.d}</td>
-          <td>${t.l}</td>
-          <td>${gdText}</td>
-          <td class="pts">${t.pts}</td>
-        `;
+
+        if (activeView === "form") {
+          const lastFive = t.form.slice(-5);
+          const formHtml = lastFive.length === 0
+            ? `<span class="form-empty">—</span>`
+            : `<div class="form-pills">${lastFive.map(res => {
+                const cls = res === "W" ? "form-w" : res === "D" ? "form-d" : "form-l";
+                return `<span class="form-badge ${cls}">${res}</span>`;
+              }).join("")}</div>`;
+
+          row.innerHTML = `
+            <td><span class="${badgeClass}">${rank}.</span></td>
+            <td class="left">
+              <span class="nation">${t.flag} ${t.nation}<span class="tap-hint">›</span></span>
+              <span class="player">${t.player}</span>
+            </td>
+            <td>${stats.mp}</td>
+            <td>${formHtml}</td>
+            <td class="pts">${stats.pts}</td>
+          `;
+        } else {
+          row.innerHTML = `
+            <td><span class="${badgeClass}">${rank}.</span></td>
+            <td class="left">
+              <span class="nation">${t.flag} ${t.nation}<span class="tap-hint">›</span></span>
+              <span class="player">${t.player}</span>
+            </td>
+            <td>${stats.mp}</td>
+            <td>${stats.w}</td>
+            <td>${stats.d}</td>
+            <td>${stats.l}</td>
+            <td class="goals-col">${stats.gf}:${stats.ga}</td>
+            <td>${gdText}</td>
+            <td class="pts">${stats.pts}</td>
+          `;
+        }
+
         row.addEventListener("click", () => openTeamHistoryModal(t));
         tableBody.appendChild(row);
       });
