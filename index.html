@@ -13,6 +13,88 @@
       margin: 0;
       padding: 12px;
     }
+
+    /* Splash Screen Overlay (ŁăMbĂ + Arrow + Ronaldo Boot + Efootball World Cup) */
+    #splash-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 48px 20px 36px 20px;
+      background:
+        radial-gradient(circle at 50% 48%, rgba(234, 179, 8, 0.14), transparent 58%),
+        linear-gradient(180deg, #091326 0%, #050a16 100%);
+      opacity: 1;
+      transition: opacity 0.55s ease, visibility 0.55s ease;
+    }
+    #splash-screen.splash-hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .splash-top {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-top: 24px;
+    }
+    .splash-brand-name {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(38px, 11vw, 54px);
+      font-weight: 700;
+      letter-spacing: 2px;
+      line-height: 1.05;
+      background: linear-gradient(180deg, #fef08a 0%, #eab308 52%, #a16207 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 4px 14px rgba(234, 179, 8, 0.35));
+    }
+    .splash-arrow-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: min(320px, 84vw);
+      margin-top: 6px;
+      color: #eab308;
+      filter: drop-shadow(0 2px 8px rgba(234, 179, 8, 0.35));
+    }
+    .splash-center {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      max-width: 360px;
+      flex: 1;
+    }
+    .splash-boot-img {
+      width: 100%;
+      max-height: 310px;
+      object-fit: contain;
+      filter: drop-shadow(0 12px 26px rgba(234, 179, 8, 0.32));
+      animation: bootPulse 1.6s ease-in-out infinite alternate;
+    }
+    @keyframes bootPulse {
+      from { transform: scale(0.98) translateY(2px); }
+      to { transform: scale(1.02) translateY(-3px); }
+    }
+    .splash-footer {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      color: #eab308;
+      opacity: 0.95;
+    }
+
     header {
       display: flex;
       justify-content: space-between;
@@ -351,6 +433,30 @@
 </head>
 <body>
 
+  <div id="splash-screen" aria-hidden="true">
+    <div class="splash-top">
+      <div class="splash-brand-name">ŁăMbĂ</div>
+      <div class="splash-arrow-divider">
+        <svg viewBox="0 0 320 34" width="100%" height="34" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M18 17H296" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M284 9L302 17L284 25" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M160 6C155 11 151 14 146 17C151 20 155 23 160 28C165 23 169 20 174 17C169 14 165 11 160 6Z" fill="currentColor"/>
+          <path d="M118 17C126 11 134 11 142 17C134 23 126 23 118 17Z" stroke="currentColor" stroke-width="1.6"/>
+          <path d="M202 17C194 11 186 11 178 17C186 23 194 23 202 17Z" stroke="currentColor" stroke-width="1.6"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="splash-center">
+      <img src="splash-boot.png" alt="Cristiano Ronaldo Boot" class="splash-boot-img">
+    </div>
+
+    <div class="splash-footer">
+      <span>Efootball World Cup</span>
+      <span>🌐</span>
+    </div>
+  </div>
+
   <header>
     <div>
       <h1>🏆 eFOOTBALL WORLD CUP</h1>
@@ -428,6 +534,20 @@
       <div id="modal-games-list"></div>
     </div>
   </div>
+
+  <script>
+    (function initSplashScreen() {
+      const splash = document.getElementById("splash-screen");
+      if (!splash) return;
+
+      setTimeout(() => {
+        splash.classList.add("splash-hide");
+        setTimeout(() => {
+          splash.remove();
+        }, 600);
+      }, 2200);
+    })();
+  </script>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
