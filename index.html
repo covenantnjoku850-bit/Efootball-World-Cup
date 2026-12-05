@@ -81,6 +81,22 @@
     .player { font-size: 11px; color: #94a3b8; }
     .pts { font-weight: bold; color: #facc15; font-size: 13px; }
 
+    /* Clickable Team Rows */
+    .team-row {
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+    .team-row:hover,
+    .team-row:active {
+      background-color: rgba(56, 189, 248, 0.1);
+    }
+    .tap-hint {
+      font-size: 10px;
+      color: #64748b;
+      margin-left: 4px;
+      font-weight: 600;
+    }
+
     /* Qualification Rank Badges (High-Contrast Dark Mode) */
     .rank-badge {
       display: inline-flex;
@@ -129,6 +145,113 @@
 
     ul { list-style: none; padding: 0; margin: 0; font-size: 12px; }
     li { padding: 7px 0; border-bottom: 1px solid #1e293b; color: #cbd5e1; }
+
+    /* Team Match History Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background-color: rgba(2, 6, 23, 0.82);
+      z-index: 1000;
+      padding: 16px;
+      overflow-y: auto;
+    }
+    .modal-backdrop.open {
+      display: block;
+    }
+    .modal-box {
+      max-width: 460px;
+      margin: 36px auto;
+      background-color: #11192e;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      border-bottom: 1px solid #1e293b;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+    .modal-title {
+      margin: 0;
+      font-size: 16px;
+      color: #facc15;
+    }
+    .modal-sub {
+      margin: 3px 0 0 0;
+      font-size: 11px;
+      color: #94a3b8;
+    }
+    .close-btn {
+      background-color: #1e293b;
+      color: #f8fafc;
+      padding: 6px 11px;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+    .team-game-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background-color: #060b19;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      padding: 9px 10px;
+      margin-bottom: 8px;
+      font-size: 12px;
+    }
+    .game-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .res-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 5px;
+      font-weight: 800;
+      font-size: 11px;
+      flex-shrink: 0;
+    }
+    .res-w { background-color: rgba(74, 222, 128, 0.18); color: #4ade80; border: 1px solid rgba(74, 222, 128, 0.4); }
+    .res-d { background-color: rgba(148, 163, 184, 0.18); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.35); }
+    .res-l { background-color: rgba(248, 113, 113, 0.18); color: #f87171; border: 1px solid rgba(248, 113, 113, 0.4); }
+    .opp-info {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .opp-name {
+      font-weight: 700;
+      color: #f8fafc;
+    }
+    .opp-player {
+      font-size: 11px;
+      color: #94a3b8;
+    }
+    .game-score {
+      font-weight: 800;
+      font-size: 13px;
+      color: #facc15;
+      white-space: nowrap;
+    }
+    .empty-games {
+      text-align: center;
+      color: #94a3b8;
+      font-size: 13px;
+      padding: 18px 8px;
+      margin: 0;
+    }
   </style>
 </head>
 <body>
@@ -174,7 +297,7 @@
     <div class="legend">
       <div class="legend-item">
         <span class="legend-dot dot-blue"></span>
-        <span><strong>1st – 5th: Prize Rewards</strong></span>
+        <span><strong>1st – 5th: Prize Rewards</strong> (Tap any team to view played games)</span>
       </div>
       <div class="rewards-list">
         1st: 20,000 • 2nd: 10,000 • 3rd: 5,000 • 4th: 3,000 • 5th: 2,000
@@ -189,6 +312,20 @@
     </div>
     <ul id="history-list"></ul>
   </section>
+
+  <!-- Team Match History Modal -->
+  <div id="team-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-team-title">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div>
+          <h3 id="modal-team-title" class="modal-title">Team Matches</h3>
+          <p id="modal-team-sub" class="modal-sub"></p>
+        </div>
+        <button id="close-modal-btn" class="close-btn">Close</button>
+      </div>
+      <div id="modal-games-list"></div>
+    </div>
+  </div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
@@ -216,6 +353,12 @@
     const resetBtn = document.getElementById("reset-btn");
     const undoBtn = document.getElementById("undo-btn");
     const syncStatusEl = document.getElementById("sync-status");
+
+    const teamModal = document.getElementById("team-modal");
+    const modalTeamTitle = document.getElementById("modal-team-title");
+    const modalTeamSub = document.getElementById("modal-team-sub");
+    const modalGamesList = document.getElementById("modal-games-list");
+    const closeModalBtn = document.getElementById("close-modal-btn");
 
     const initialRoster = [
       { nation: "ARGENTINA", flag: "🇦🇷", player: "@DEAD MAN" },
@@ -259,6 +402,71 @@
     let matches = [];
     let db = null;
     let matchesRef = null;
+
+    function getRosterInfo(nationName) {
+      return initialRoster.find(r => r.nation === nationName) || {
+        nation: nationName,
+        flag: "🏳️",
+        player: ""
+      };
+    }
+
+    function openTeamHistoryModal(team) {
+      const teamGames = matches
+        .map((m, idx) => ({ ...m, matchNumber: idx + 1 }))
+        .filter(m => m.home === team.nation || m.away === team.nation)
+        .reverse();
+
+      modalTeamTitle.textContent = `${team.flag} ${team.nation}`;
+      modalTeamSub.textContent = `${team.player} • ${teamGames.length} ${teamGames.length === 1 ? "Game" : "Games"} Played`;
+
+      if (teamGames.length === 0) {
+        modalGamesList.innerHTML = `<p class="empty-games">No matches played yet for ${team.nation}.</p>`;
+      } else {
+        modalGamesList.innerHTML = teamGames.map(g => {
+          const isHome = g.home === team.nation;
+          const gf = isHome ? g.homeGoals : g.awayGoals;
+          const ga = isHome ? g.awayGoals : g.homeGoals;
+          const oppName = isHome ? g.away : g.home;
+          const oppInfo = getRosterInfo(oppName);
+          const venueTag = isHome ? "Home" : "Away";
+
+          let resCode = "D";
+          let resClass = "res-d";
+          if (gf > ga) {
+            resCode = "W";
+            resClass = "res-w";
+          } else if (gf < ga) {
+            resCode = "L";
+            resClass = "res-l";
+          }
+
+          return `
+            <div class="team-game-item">
+              <div class="game-left">
+                <span class="res-badge ${resClass}">${resCode}</span>
+                <div class="opp-info">
+                  <div class="opp-name">vs ${oppInfo.flag} ${oppName}</div>
+                  <div class="opp-player">${oppInfo.player} • Match #${g.matchNumber} (${venueTag})</div>
+                </div>
+              </div>
+              <div class="game-score">${gf} - ${ga}</div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      teamModal.classList.add("open");
+    }
+
+    function closeTeamHistoryModal() {
+      teamModal.classList.remove("open");
+    }
+
+    closeModalBtn.addEventListener("click", closeTeamHistoryModal);
+    teamModal.addEventListener("click", (e) => {
+      if (e.target === teamModal) closeTeamHistoryModal();
+    });
 
     function setSyncStatus(text, type = "") {
       syncStatusEl.textContent = text;
@@ -349,10 +557,12 @@
         }
 
         const row = document.createElement("tr");
+        row.className = "team-row";
+        row.title = `Tap to view ${t.nation}'s played games`;
         row.innerHTML = `
           <td><span class="${badgeClass}">${rank}.</span></td>
           <td class="left">
-            <span class="nation">${t.flag} ${t.nation}</span>
+            <span class="nation">${t.flag} ${t.nation}<span class="tap-hint">›</span></span>
             <span class="player">${t.player}</span>
           </td>
           <td>${t.mp}</td>
@@ -362,6 +572,7 @@
           <td>${gdText}</td>
           <td class="pts">${t.pts}</td>
         `;
+        row.addEventListener("click", () => openTeamHistoryModal(t));
         tableBody.appendChild(row);
       });
 
