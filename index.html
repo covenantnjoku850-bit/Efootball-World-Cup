@@ -20,9 +20,18 @@
       margin-bottom: 12px;
       border-bottom: 1px solid #1e293b;
       padding-bottom: 10px;
+      gap: 8px;
     }
     h1 { font-size: 17px; margin: 0; color: #facc15; letter-spacing: 0.4px; }
     .subtitle { font-size: 11px; color: #94a3b8; margin: 3px 0 0 0; font-weight: 600; }
+    .sync-status {
+      font-size: 10px;
+      font-weight: 700;
+      margin-top: 4px;
+      color: #38bdf8;
+    }
+    .sync-status.live { color: #4ade80; }
+    .sync-status.warn { color: #fbbf24; }
     h2 { font-size: 13px; margin: 0 0 10px 0; color: #facc15; text-transform: uppercase; letter-spacing: 0.5px; }
     .card {
       background-color: #11192e;
@@ -40,6 +49,7 @@
       font-size: 13px;
     }
     button { border: none; border-radius: 6px; font-weight: bold; cursor: pointer; }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
     .full-btn {
       width: 100%;
       margin-top: 10px;
@@ -48,7 +58,7 @@
       color: #060b19;
       font-size: 14px;
     }
-    .danger-btn { background-color: #dc2626; color: white; padding: 6px 10px; font-size: 11px; }
+    .danger-btn { background-color: #dc2626; color: white; padding: 6px 10px; font-size: 11px; flex-shrink: 0; }
     .undo-btn { background-color: #334155; color: #f8fafc; padding: 5px 10px; font-size: 11px; }
     .history-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
     .history-header h2 { margin: 0; }
@@ -127,6 +137,7 @@
     <div>
       <h1>🏆 eFOOTBALL WORLD CUP</h1>
       <p class="subtitle">26 NATIONS • 1 CHAMPION • DEC 5, 2026</p>
+      <div id="sync-status" class="sync-status">Connecting live sync...</div>
     </div>
     <button id="reset-btn" class="danger-btn">Reset All</button>
   </header>
@@ -179,7 +190,21 @@
     <ul id="history-list"></ul>
   </section>
 
-  <script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDLd12CHVCaoOWb3EdRT1bJotXb6Y7-37Q",
+      authDomain: "efootball-world-cup.firebaseapp.com",
+      databaseURL: "https://efootball-world-cup-default-rtdb.firebaseio.com",
+      projectId: "efootball-world-cup",
+      storageBucket: "efootball-world-cup.firebasestorage.app",
+      messagingSenderId: "860479811036",
+      appId: "1:860479811036:web:112233ac26dd68a263f319",
+      measurementId: "G-T3YTR4GDND"
+    };
+
     const homeSelect = document.getElementById("home-team");
     const awaySelect = document.getElementById("away-team");
     const homeScoreInput = document.getElementById("home-score");
@@ -190,6 +215,7 @@
     const errorMsg = document.getElementById("error-msg");
     const resetBtn = document.getElementById("reset-btn");
     const undoBtn = document.getElementById("undo-btn");
+    const syncStatusEl = document.getElementById("sync-status");
 
     const initialRoster = [
       { nation: "ARGENTINA", flag: "🇦🇷", player: "@DEAD MAN" },
@@ -229,25 +255,50 @@
       }));
     }
 
-    let teams = JSON.parse(localStorage.getItem("efwcTeams")) || createFreshTeams();
-    let matches = JSON.parse(localStorage.getItem("efwcMatches")) || [];
+    let teams = createFreshTeams();
+    let matches = [];
+    let db = null;
+    let matchesRef = null;
 
-    teams.forEach(t => {
-      if (!t.flag) {
-        const found = initialRoster.find(r => r.nation === t.nation);
-        t.flag = found ? found.flag : "";
+    function setSyncStatus(text, type = "") {
+      syncStatusEl.textContent = text;
+      syncStatusEl.className = "sync-status" + (type ? ` ${type}` : "");
+    }
+
+    function normalizeMatches(rawMatches) {
+      if (!Array.isArray(rawMatches)) return [];
+      return rawMatches.filter(m =>
+        m &&
+        typeof m.home === "string" &&
+        typeof m.away === "string" &&
+        Number.isInteger(m.homeGoals) &&
+        Number.isInteger(m.awayGoals) &&
+        m.homeGoals >= 0 &&
+        m.awayGoals >= 0
+      );
+    }
+
+    function saveLocalBackup() {
+      try {
+        localStorage.setItem("efwcMatches", JSON.stringify(matches));
+      } catch (err) {
+        // Ignore storage errors
       }
-    });
+    }
 
-    function saveData() {
-      localStorage.setItem("efwcTeams", JSON.stringify(teams));
-      localStorage.setItem("efwcMatches", JSON.stringify(matches));
+    function loadLocalBackup() {
+      try {
+        const saved = JSON.parse(localStorage.getItem("efwcMatches"));
+        return normalizeMatches(saved);
+      } catch (err) {
+        return [];
+      }
     }
 
     function populateDropdowns() {
       homeSelect.innerHTML = "";
       awaySelect.innerHTML = "";
-      const sortedForMenu = [...teams].sort((a, b) => a.nation.localeCompare(b.nation));
+      const sortedForMenu = [...initialRoster].sort((a, b) => a.nation.localeCompare(b.nation));
 
       sortedForMenu.forEach((team, index) => {
         const label = `${team.flag} ${team.nation} (${team.player})`;
@@ -258,9 +309,7 @@
     }
 
     function recalculateAndRender() {
-      teams.forEach(t => {
-        t.mp = 0; t.w = 0; t.d = 0; t.l = 0; t.gf = 0; t.ga = 0; t.pts = 0;
-      });
+      teams = createFreshTeams();
 
       matches.forEach(m => {
         const home = teams.find(t => t.nation === m.home);
@@ -324,7 +373,54 @@
       });
     }
 
-    submitMatchBtn.addEventListener("click", () => {
+    async function persistMatches(nextMatches) {
+      const cleaned = normalizeMatches(nextMatches);
+      matches = cleaned;
+      saveLocalBackup();
+      recalculateAndRender();
+
+      if (!matchesRef) {
+        setSyncStatus("Local only — create Realtime DB in Firebase", "warn");
+        return;
+      }
+
+      try {
+        await set(matchesRef, cleaned);
+        setSyncStatus("Live across all phones", "live");
+      } catch (err) {
+        setSyncStatus("Sync error — check Realtime DB & rules", "warn");
+        errorMsg.textContent = "Could not sync to Firebase. Make sure Realtime Database is created.";
+      }
+    }
+
+    function initFirebaseSync() {
+      matches = loadLocalBackup();
+      recalculateAndRender();
+
+      try {
+        const app = initializeApp(firebaseConfig);
+        db = getDatabase(app);
+        matchesRef = ref(db, "efwc2026/matches");
+
+        onValue(
+          matchesRef,
+          (snapshot) => {
+            const val = snapshot.val();
+            matches = normalizeMatches(val || []);
+            saveLocalBackup();
+            recalculateAndRender();
+            setSyncStatus("Live across all phones", "live");
+          },
+          () => {
+            setSyncStatus("Local fallback — check Firebase Realtime DB", "warn");
+          }
+        );
+      } catch (err) {
+        setSyncStatus("Local fallback — Firebase unavailable", "warn");
+      }
+    }
+
+    submitMatchBtn.addEventListener("click", async () => {
       const home = homeSelect.value;
       const away = awaySelect.value;
       const homeGoals = parseInt(homeScoreInput.value, 10);
@@ -340,31 +436,32 @@
       }
 
       errorMsg.textContent = "";
-      matches.push({ home, away, homeGoals, awayGoals });
+      const updated = [...matches, { home, away, homeGoals, awayGoals }];
       homeScoreInput.value = 0;
       awayScoreInput.value = 0;
 
-      saveData();
-      recalculateAndRender();
+      submitMatchBtn.disabled = true;
+      await persistMatches(updated);
+      submitMatchBtn.disabled = false;
     });
 
-    undoBtn.addEventListener("click", () => {
+    undoBtn.addEventListener("click", async () => {
       if (matches.length === 0) return;
-      matches.pop();
-      saveData();
-      recalculateAndRender();
+      errorMsg.textContent = "";
+      const updated = matches.slice(0, -1);
+      undoBtn.disabled = true;
+      await persistMatches(updated);
+      undoBtn.disabled = false;
     });
 
-    resetBtn.addEventListener("click", () => {
-      localStorage.removeItem("efwcTeams");
-      localStorage.removeItem("efwcMatches");
-      teams = createFreshTeams();
-      matches = [];
-      saveData();
-      recalculateAndRender();
+    resetBtn.addEventListener("click", async () => {
+      errorMsg.textContent = "";
+      resetBtn.disabled = true;
+      await persistMatches([]);
+      resetBtn.disabled = false;
     });
 
-    const ADMIN_PIN = "2026"; // Change this to your PIN
+    const ADMIN_PIN = "2026";
     let isAdminUnlocked = false;
 
     document.addEventListener("click", function (e) {
@@ -389,7 +486,7 @@
     }, true);
 
     populateDropdowns();
-    recalculateAndRender();
+    initFirebaseSync();
   </script>
 </body>
 </html>
