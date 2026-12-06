@@ -195,16 +195,80 @@
     .vs { font-size: 11px; font-weight: bold; color: #facc15; }
     .error { color: #f87171; font-size: 12px; margin: 6px 0 0 0; }
 
-    /* Standings Filter Pills */
+    /* First-Round Progress Banner */
+    .round-banner {
+      margin: 0 4px 10px 4px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      background-color: rgba(234, 179, 8, 0.12);
+      border: 1px solid rgba(234, 179, 8, 0.35);
+      color: #facc15;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .round-banner.complete {
+      background-color: rgba(74, 222, 128, 0.14);
+      border-color: rgba(74, 222, 128, 0.45);
+      color: #4ade80;
+    }
+    .round-sub {
+      font-size: 10px;
+      color: #94a3b8;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    /* Standings Filter Pills & Match Week Pills */
     .table-card { padding: 8px 6px 6px 6px; overflow-x: auto; }
     .filter-tabs {
       display: flex;
       gap: 6px;
       padding: 2px 4px 10px 4px;
       border-bottom: 1px solid #1e293b;
-      margin-bottom: 4px;
+      margin-bottom: 8px;
+      overflow-x: auto;
     }
+    .mw-filter-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 4px 10px 4px;
+      margin-bottom: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .mw-filter-row::-webkit-scrollbar { display: none; }
+    .mw-filter-label {
+      font-size: 10px;
+      font-weight: 800;
+      color: #94a3b8;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+    .mw-pill {
+      flex: 0 0 auto;
+      background-color: #060b19;
+      color: #cbd5e1;
+      border: 1px solid #334155;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 10.5px;
+      font-weight: 700;
+      transition: all 0.15s ease;
+    }
+    .mw-pill.active {
+      background-color: rgba(250, 204, 21, 0.18);
+      color: #facc15;
+      border-color: #facc15;
+    }
+
     .tab-pill {
+      flex: 0 0 auto;
       background-color: #060b19;
       color: #94a3b8;
       border: 1px solid #334155;
@@ -219,6 +283,31 @@
       background: linear-gradient(90deg, #eab308, #ca8a04);
       color: #060b19;
       border-color: #facc15;
+    }
+
+    .mw-separator-row td {
+      background-color: #091124;
+      color: #facc15;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      text-align: left;
+      padding: 6px 8px;
+      border-bottom: 1px solid #334155;
+    }
+    .mw-tag {
+      display: inline-block;
+      padding: 2px 5px;
+      border-radius: 4px;
+      background-color: rgba(250, 204, 21, 0.12);
+      color: #facc15;
+      font-size: 9.5px;
+      font-weight: 800;
+    }
+    .mw-tag.empty {
+      background-color: transparent;
+      color: #64748b;
     }
 
     table {
@@ -245,7 +334,7 @@
     .left {
       text-align: left;
       padding-left: 4px;
-      max-width: 118px;
+      max-width: 112px;
       overflow: hidden;
       text-overflow: ellipsis;
     }
@@ -564,17 +653,26 @@
     </section>
 
     <section class="card table-card">
+      <div id="round-progress-banner" class="round-banner">
+        <span id="round-progress-text">ROUND 1: 0/26 TEAMS COMPLETED</span>
+        <span id="round-progress-sub" class="round-sub">0/25 games</span>
+      </div>
+
       <div class="filter-tabs" role="tablist" aria-label="Standings View">
         <button type="button" class="tab-pill active" data-view="overall">OVERALL</button>
         <button type="button" class="tab-pill" data-view="home">HOME</button>
         <button type="button" class="tab-pill" data-view="away">AWAY</button>
         <button type="button" class="tab-pill" data-view="form">FORM</button>
       </div>
+
+      <div id="mw-filter-row" class="mw-filter-row" aria-label="Filter by Match Week"></div>
+
       <table>
         <thead id="table-head">
           <tr>
             <th>#</th>
             <th class="left">Nation / Player</th>
+            <th>MW</th>
             <th>MP</th>
             <th>W</th>
             <th>D</th>
@@ -668,6 +766,10 @@
     const tableHead = document.getElementById("table-head");
     const tableBody = document.getElementById("table-body");
     const historyContainer = document.getElementById("history-container");
+    const mwFilterRow = document.getElementById("mw-filter-row");
+    const roundBannerEl = document.getElementById("round-progress-banner");
+    const roundTextEl = document.getElementById("round-progress-text");
+    const roundSubEl = document.getElementById("round-progress-sub");
     const errorMsg = document.getElementById("error-msg");
     const resetBtn = document.getElementById("reset-btn");
     const undoBtn = document.getElementById("undo-btn");
@@ -709,6 +811,8 @@
       { nation: "COLOMBIA", flag: "🇨🇴", player: "@Joski" }
     ];
 
+    const FIRST_ROUND_MATCHES_PER_TEAM = initialRoster.length - 1; // 25 in a single round-robin
+
     function createEmptyStatBucket() {
       return { mp: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0 };
     }
@@ -721,13 +825,15 @@
         overall: createEmptyStatBucket(),
         home: createEmptyStatBucket(),
         away: createEmptyStatBucket(),
-        form: []
+        form: [],
+        lastWeek: null
       }));
     }
 
     let teams = createFreshTeams();
     let matches = [];
     let activeView = "overall";
+    let activeWeekFilter = "ALL"; // "ALL" or integer week number
     let activePage = "standings";
     let db = null;
     let matchesRef = null;
@@ -757,6 +863,65 @@
         return match.week;
       }
       return Math.floor(index / MATCHES_PER_WEEK) + 1;
+    }
+
+    function getAvailableWeeks() {
+      const weekSet = new Set([1, 2, 3, 4, 5]);
+      matches.forEach((m, idx) => {
+        weekSet.add(getMatchWeek(m, idx));
+      });
+      return Array.from(weekSet).sort((a, b) => a - b);
+    }
+
+    function renderWeekFilterPills() {
+      const weeks = getAvailableWeeks();
+      if (activeWeekFilter !== "ALL" && !weeks.includes(Number(activeWeekFilter))) {
+        activeWeekFilter = "ALL";
+      }
+
+      mwFilterRow.innerHTML = `<span class="mw-filter-label">Week:</span>`;
+
+      const allBtn = document.createElement("button");
+      allBtn.type = "button";
+      allBtn.className = "mw-pill" + (activeWeekFilter === "ALL" ? " active" : "");
+      allBtn.textContent = "ALL";
+      allBtn.addEventListener("click", () => {
+        activeWeekFilter = "ALL";
+        renderWeekFilterPills();
+        recalculateAndRender();
+      });
+      mwFilterRow.appendChild(allBtn);
+
+      weeks.forEach(w => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "mw-pill" + (Number(activeWeekFilter) === w ? " active" : "");
+        btn.textContent = `MW ${w}`;
+        btn.addEventListener("click", () => {
+          activeWeekFilter = w;
+          renderWeekFilterPills();
+          recalculateAndRender();
+        });
+        mwFilterRow.appendChild(btn);
+      });
+    }
+
+    function updateFirstRoundBanner(allTeams) {
+      const totalTeams = allTeams.length;
+      const completedTeams = allTeams.filter(t => t.overall.mp >= FIRST_ROUND_MATCHES_PER_TEAM).length;
+      const minGamesPlayed = totalTeams > 0
+        ? Math.min(...allTeams.map(t => Math.min(t.overall.mp, FIRST_ROUND_MATCHES_PER_TEAM)))
+        : 0;
+
+      if (totalTeams > 0 && completedTeams === totalTeams) {
+        roundBannerEl.className = "round-banner complete";
+        roundTextEl.textContent = `FIRST ROUND COMPLETE • ALL ${totalTeams}/${totalTeams} TEAMS PLAYED`;
+        roundSubEl.textContent = `${FIRST_ROUND_MATCHES_PER_TEAM}/${FIRST_ROUND_MATCHES_PER_TEAM} games each`;
+      } else {
+        roundBannerEl.className = "round-banner";
+        roundTextEl.textContent = `FIRST ROUND • ${completedTeams}/${totalTeams} TEAMS FINISHED`;
+        roundSubEl.textContent = `Min ${minGamesPlayed}/${FIRST_ROUND_MATCHES_PER_TEAM} games`;
+      }
     }
 
     function getRosterInfo(nationName) {
@@ -932,11 +1097,32 @@
 
     function recalculateAndRender() {
       teams = createFreshTeams();
+      const filteredWeekNum = activeWeekFilter === "ALL" ? null : Number(activeWeekFilter);
 
-      matches.forEach(m => {
+      matches.forEach((m, idx) => {
+        const weekNum = getMatchWeek(m, idx);
         const home = teams.find(t => t.nation === m.home);
         const away = teams.find(t => t.nation === m.away);
         if (!home || !away) return;
+
+        // Always track overall MP for first-round completion banner
+        home.overall.mp += 1;
+        away.overall.mp += 1;
+
+        // Track latest match week played per team
+        if (home.lastWeek === null || weekNum >= home.lastWeek) home.lastWeek = weekNum;
+        if (away.lastWeek === null || weekNum >= away.lastWeek) away.lastWeek = weekNum;
+
+        // Apply stats only if match belongs to selected week filter (or ALL)
+        if (filteredWeekNum !== null && weekNum !== filteredWeekNum) {
+          return;
+        }
+
+        // Reset overall mp count before re-adding filtered matches so displayed MP matches the selected week
+        if (filteredWeekNum !== null) {
+          home.overall.mp -= 1;
+          away.overall.mp -= 1;
+        }
 
         applyMatchToBucket(home.overall, m.homeGoals, m.awayGoals);
         applyMatchToBucket(home.home, m.homeGoals, m.awayGoals);
@@ -956,6 +1142,24 @@
         }
       });
 
+      // When filtering by a specific week, teams that didn't play that week should show 0 MP in that week
+      if (filteredWeekNum !== null) {
+        teams.forEach(t => {
+          const playedInWeek = matches.some((m, idx) =>
+            getMatchWeek(m, idx) === filteredWeekNum && (m.home === t.nation || m.away === t.nation)
+          );
+          if (!playedInWeek) {
+            t.overall = createEmptyStatBucket();
+            t.home = createEmptyStatBucket();
+            t.away = createEmptyStatBucket();
+            t.form = [];
+          }
+        });
+      }
+
+      updateFirstRoundBanner(teams);
+      renderWeekFilterPills();
+
       const statKey = activeView === "form" ? "overall" : activeView;
 
       teams.sort((a, b) => {
@@ -974,6 +1178,7 @@
           <tr>
             <th>#</th>
             <th class="left">Nation / Player</th>
+            <th>MW</th>
             <th>MP</th>
             <th>LAST 5</th>
             <th>PTS</th>
@@ -984,6 +1189,7 @@
           <tr>
             <th>#</th>
             <th class="left">Nation / Player</th>
+            <th>MW</th>
             <th>MP</th>
             <th>W</th>
             <th>D</th>
@@ -996,6 +1202,15 @@
       }
 
       tableBody.innerHTML = "";
+      const colSpanCount = activeView === "form" ? 6 : 10;
+
+      if (filteredWeekNum !== null) {
+        const sepRow = document.createElement("tr");
+        sepRow.className = "mw-separator-row";
+        sepRow.innerHTML = `<td colspan="${colSpanCount}">MATCH WEEK ${filteredWeekNum} STANDINGS</td>`;
+        tableBody.appendChild(sepRow);
+      }
+
       teams.forEach((t, index) => {
         const rank = index + 1;
         const stats = t[statKey];
@@ -1006,6 +1221,10 @@
         if (rank <= 5) {
           badgeClass += " rank-top5";
         }
+
+        const mwDisplay = filteredWeekNum !== null
+          ? `<span class="mw-tag">MW ${filteredWeekNum}</span>`
+          : (t.lastWeek ? `<span class="mw-tag">MW ${t.lastWeek}</span>` : `<span class="mw-tag empty">—</span>`);
 
         const row = document.createElement("tr");
         row.className = "team-row";
@@ -1026,6 +1245,7 @@
               <span class="nation">${t.flag} ${t.nation}<span class="tap-hint">›</span></span>
               <span class="player">${t.player}</span>
             </td>
+            <td>${mwDisplay}</td>
             <td>${stats.mp}</td>
             <td>${formHtml}</td>
             <td class="pts">${stats.pts}</td>
@@ -1037,6 +1257,7 @@
               <span class="nation">${t.flag} ${t.nation}<span class="tap-hint">›</span></span>
               <span class="player">${t.player}</span>
             </td>
+            <td>${mwDisplay}</td>
             <td>${stats.mp}</td>
             <td>${stats.w}</td>
             <td>${stats.d}</td>
