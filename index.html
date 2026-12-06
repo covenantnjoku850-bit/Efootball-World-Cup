@@ -88,7 +88,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       border-bottom: 1px solid #1e293b;
       padding-bottom: 10px;
       gap: 8px;
@@ -104,6 +104,31 @@
     .sync-status.live { color: #4ade80; }
     .sync-status.warn { color: #fbbf24; }
     h2 { font-size: 13px; margin: 0 0 10px 0; color: #facc15; text-transform: uppercase; letter-spacing: 0.5px; }
+
+    /* Top Page Switcher (Standings vs Match History) */
+    .page-nav {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .page-tab {
+      background-color: #11192e;
+      color: #94a3b8;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 9px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      transition: all 0.15s ease;
+    }
+    .page-tab.active {
+      background: linear-gradient(90deg, #eab308, #ca8a04);
+      color: #060b19;
+      border-color: #facc15;
+    }
+
     .card {
       background-color: #11192e;
       border: 1px solid #1e293b;
@@ -130,9 +155,35 @@
       font-size: 14px;
     }
     .danger-btn { background-color: #dc2626; color: white; padding: 6px 10px; font-size: 11px; flex-shrink: 0; }
-    .undo-btn { background-color: #334155; color: #f8fafc; padding: 5px 10px; font-size: 11px; }
-    .history-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .undo-btn { background-color: #334155; color: #f8fafc; padding: 6px 11px; font-size: 11px; }
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
     .history-header h2 { margin: 0; }
+
+    .form-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .form-top-row label {
+      font-size: 11px;
+      color: #94a3b8;
+      font-weight: 700;
+    }
+    .mw-select {
+      padding: 5px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #facc15;
+    }
+
     .match-form {
       display: grid;
       grid-template-columns: 1fr 48px auto 48px 1fr;
@@ -309,8 +360,36 @@
       line-height: 1.5;
     }
 
+    /* Match History Page & Match Week Sections */
+    .mw-group {
+      margin-bottom: 14px;
+    }
+    .mw-group:last-child {
+      margin-bottom: 0;
+    }
+    .mw-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: #facc15;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      padding: 6px 8px;
+      background-color: #091124;
+      border-left: 3px solid #eab308;
+      border-radius: 4px;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .mw-count {
+      font-size: 10px;
+      color: #94a3b8;
+      font-weight: 600;
+    }
     ul { list-style: none; padding: 0; margin: 0; font-size: 12px; }
-    li { padding: 7px 0; border-bottom: 1px solid #1e293b; color: #cbd5e1; }
+    li { padding: 8px 6px; border-bottom: 1px solid #1e293b; color: #e2e8f0; }
+    li:last-child { border-bottom: none; }
 
     /* Team Match History Modal */
     .modal-backdrop {
@@ -451,60 +530,84 @@
     <button id="reset-btn" class="danger-btn">Reset All</button>
   </header>
 
-  <section class="card">
-    <h2>Record Match Result</h2>
-    <div class="match-form">
-      <select id="home-team"></select>
-      <input type="number" id="home-score" min="0" value="0">
-      <span class="vs">VS</span>
-      <input type="number" id="away-score" min="0" value="0">
-      <select id="away-team"></select>
-    </div>
-    <button id="submit-match-btn" class="full-btn">Update Standings</button>
-    <p id="error-msg" class="error"></p>
-  </section>
+  <nav class="page-nav" aria-label="Main Pages">
+    <button type="button" id="nav-standings" class="page-tab active" data-page="standings">STANDINGS</button>
+    <button type="button" id="nav-history" class="page-tab" data-page="history">MATCH HISTORY</button>
+  </nav>
 
-  <section class="card table-card">
-    <div class="filter-tabs" role="tablist" aria-label="Standings View">
-      <button type="button" class="tab-pill active" data-view="overall">OVERALL</button>
-      <button type="button" class="tab-pill" data-view="home">HOME</button>
-      <button type="button" class="tab-pill" data-view="away">AWAY</button>
-      <button type="button" class="tab-pill" data-view="form">FORM</button>
-    </div>
-    <table>
-      <thead id="table-head">
-        <tr>
-          <th>#</th>
-          <th class="left">Nation / Player</th>
-          <th>MP</th>
-          <th>W</th>
-          <th>D</th>
-          <th>L</th>
-          <th>G</th>
-          <th>GD</th>
-          <th>PTS</th>
-        </tr>
-      </thead>
-      <tbody id="table-body"></tbody>
-    </table>
-    <div class="legend">
-      <div class="legend-item">
-        <span class="legend-dot dot-blue"></span>
-        <span><strong>1st – 5th: Prize Rewards</strong> (Tap any team to view played games)</span>
+  <!-- PAGE 1: STANDINGS & MATCH RECORDER -->
+  <div id="standings-page">
+    <section class="card">
+      <div class="form-top-row">
+        <h2 style="margin: 0;">Record Match Result</h2>
+        <div>
+          <label for="match-week-select">Week:</label>
+          <select id="match-week-select" class="mw-select">
+            <option value="auto" selected>Auto (Every 13)</option>
+            <option value="1">Match Week 1</option>
+            <option value="2">Match Week 2</option>
+            <option value="3">Match Week 3</option>
+            <option value="4">Match Week 4</option>
+            <option value="5">Match Week 5</option>
+          </select>
+        </div>
       </div>
-      <div class="rewards-list">
-        1st: 20,000 • 2nd: 10,000 • 3rd: 5,000 • 4th: 3,000 • 5th: 2,000
+      <div class="match-form">
+        <select id="home-team"></select>
+        <input type="number" id="home-score" min="0" value="0">
+        <span class="vs">VS</span>
+        <input type="number" id="away-score" min="0" value="0">
+        <select id="away-team"></select>
       </div>
-    </div>
-  </section>
+      <button id="submit-match-btn" class="full-btn">Update Standings</button>
+      <p id="error-msg" class="error"></p>
+    </section>
 
-  <section class="card">
-    <div class="history-header">
-      <h2>Match Results</h2>
-      <button id="undo-btn" class="undo-btn">Undo Last</button>
-    </div>
-    <ul id="history-list"></ul>
-  </section>
+    <section class="card table-card">
+      <div class="filter-tabs" role="tablist" aria-label="Standings View">
+        <button type="button" class="tab-pill active" data-view="overall">OVERALL</button>
+        <button type="button" class="tab-pill" data-view="home">HOME</button>
+        <button type="button" class="tab-pill" data-view="away">AWAY</button>
+        <button type="button" class="tab-pill" data-view="form">FORM</button>
+      </div>
+      <table>
+        <thead id="table-head">
+          <tr>
+            <th>#</th>
+            <th class="left">Nation / Player</th>
+            <th>MP</th>
+            <th>W</th>
+            <th>D</th>
+            <th>L</th>
+            <th>G</th>
+            <th>GD</th>
+            <th>PTS</th>
+          </tr>
+        </thead>
+        <tbody id="table-body"></tbody>
+      </table>
+      <div class="legend">
+        <div class="legend-item">
+          <span class="legend-dot dot-blue"></span>
+          <span><strong>1st – 5th: Prize Rewards</strong> (Tap any team to view played games)</span>
+        </div>
+        <div class="rewards-list">
+          1st: 20,000 • 2nd: 10,000 • 3rd: 5,000 • 4th: 3,000 • 5th: 2,000
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- PAGE 2: DEDICATED MATCH HISTORY BY MATCH WEEK -->
+  <div id="history-page" style="display: none;">
+    <section class="card">
+      <div class="history-header">
+        <h2>Match History</h2>
+        <button id="undo-btn" class="undo-btn">Undo Last</button>
+      </div>
+      <div id="history-container"></div>
+    </section>
+  </div>
 
   <!-- Team Match History Modal -->
   <div id="team-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-team-title">
@@ -549,14 +652,22 @@
       measurementId: "G-T3YTR4GDND"
     };
 
+    const MATCHES_PER_WEEK = 13; // 26 nations / 2 = 13 matches per full round
+
+    const navStandings = document.getElementById("nav-standings");
+    const navHistory = document.getElementById("nav-history");
+    const standingsPage = document.getElementById("standings-page");
+    const historyPage = document.getElementById("history-page");
+
     const homeSelect = document.getElementById("home-team");
     const awaySelect = document.getElementById("away-team");
+    const matchWeekSelect = document.getElementById("match-week-select");
     const homeScoreInput = document.getElementById("home-score");
     const awayScoreInput = document.getElementById("away-score");
     const submitMatchBtn = document.getElementById("submit-match-btn");
     const tableHead = document.getElementById("table-head");
     const tableBody = document.getElementById("table-body");
-    const historyList = document.getElementById("history-list");
+    const historyContainer = document.getElementById("history-container");
     const errorMsg = document.getElementById("error-msg");
     const resetBtn = document.getElementById("reset-btn");
     const undoBtn = document.getElementById("undo-btn");
@@ -617,8 +728,21 @@
     let teams = createFreshTeams();
     let matches = [];
     let activeView = "overall";
+    let activePage = "standings";
     let db = null;
     let matchesRef = null;
+
+    function switchPage(pageName) {
+      activePage = pageName;
+      const isHistory = pageName === "history";
+      standingsPage.style.display = isHistory ? "none" : "block";
+      historyPage.style.display = isHistory ? "block" : "none";
+      navStandings.classList.toggle("active", !isHistory);
+      navHistory.classList.toggle("active", isHistory);
+    }
+
+    navStandings.addEventListener("click", () => switchPage("standings"));
+    navHistory.addEventListener("click", () => switchPage("history"));
 
     filterTabs.forEach(tab => {
       tab.addEventListener("click", () => {
@@ -627,6 +751,13 @@
         recalculateAndRender();
       });
     });
+
+    function getMatchWeek(match, index) {
+      if (match && Number.isInteger(match.week) && match.week >= 1) {
+        return match.week;
+      }
+      return Math.floor(index / MATCHES_PER_WEEK) + 1;
+    }
 
     function getRosterInfo(nationName) {
       return initialRoster.find(r => r.nation === nationName) || {
@@ -638,7 +769,7 @@
 
     function openTeamHistoryModal(team) {
       const teamGames = matches
-        .map((m, idx) => ({ ...m, matchNumber: idx + 1 }))
+        .map((m, idx) => ({ ...m, matchNumber: idx + 1, weekNum: getMatchWeek(m, idx) }))
         .filter(m => m.home === team.nation || m.away === team.nation)
         .reverse();
 
@@ -672,7 +803,7 @@
                 <span class="res-badge ${resClass}">${resCode}</span>
                 <div class="opp-info">
                   <div class="opp-name">vs ${oppInfo.flag} ${oppName}</div>
-                  <div class="opp-player">${oppInfo.player} • Match #${g.matchNumber} (${venueTag})</div>
+                  <div class="opp-player">${oppInfo.player} • MW ${g.weekNum} (${venueTag})</div>
                 </div>
               </div>
               <div class="game-score">${gf} - ${ga}</div>
@@ -700,15 +831,23 @@
 
     function normalizeMatches(rawMatches) {
       if (!Array.isArray(rawMatches)) return [];
-      return rawMatches.filter(m =>
-        m &&
-        typeof m.home === "string" &&
-        typeof m.away === "string" &&
-        Number.isInteger(m.homeGoals) &&
-        Number.isInteger(m.awayGoals) &&
-        m.homeGoals >= 0 &&
-        m.awayGoals >= 0
-      );
+      return rawMatches
+        .filter(m =>
+          m &&
+          typeof m.home === "string" &&
+          typeof m.away === "string" &&
+          Number.isInteger(m.homeGoals) &&
+          Number.isInteger(m.awayGoals) &&
+          m.homeGoals >= 0 &&
+          m.awayGoals >= 0
+        )
+        .map(m => ({
+          home: m.home,
+          away: m.away,
+          homeGoals: m.homeGoals,
+          awayGoals: m.awayGoals,
+          ...(Number.isInteger(m.week) && m.week >= 1 ? { week: m.week } : {})
+        }));
     }
 
     function saveLocalBackup() {
@@ -754,6 +893,41 @@
         bucket.d += 1;
         bucket.pts += 1;
       }
+    }
+
+    function renderMatchHistoryByWeek() {
+      if (matches.length === 0) {
+        historyContainer.innerHTML = `<p class="empty-games">No matches recorded yet.</p>`;
+        return;
+      }
+
+      const grouped = new Map();
+      matches.forEach((m, idx) => {
+        const weekNum = getMatchWeek(m, idx);
+        if (!grouped.has(weekNum)) {
+          grouped.set(weekNum, []);
+        }
+        grouped.get(weekNum).push({ ...m, matchNumber: idx + 1 });
+      });
+
+      const sortedWeeks = Array.from(grouped.keys()).sort((a, b) => b - a);
+
+      historyContainer.innerHTML = sortedWeeks.map(weekNum => {
+        const weekMatches = [...grouped.get(weekNum)].reverse();
+        const itemsHtml = weekMatches.map(m =>
+          `<li>${m.home} ${m.homeGoals} - ${m.awayGoals} ${m.away}</li>`
+        ).join("");
+
+        return `
+          <div class="mw-group">
+            <div class="mw-title">
+              <span>MATCH WEEK ${weekNum}</span>
+              <span class="mw-count">${weekMatches.length} ${weekMatches.length === 1 ? "Match" : "Matches"}</span>
+            </div>
+            <ul>${itemsHtml}</ul>
+          </div>
+        `;
+      }).join("");
     }
 
     function recalculateAndRender() {
@@ -877,12 +1051,7 @@
         tableBody.appendChild(row);
       });
 
-      historyList.innerHTML = "";
-      [...matches].reverse().forEach(m => {
-        const li = document.createElement("li");
-        li.textContent = `${m.home} ${m.homeGoals} - ${m.awayGoals} ${m.away}`;
-        historyList.appendChild(li);
-      });
+      renderMatchHistoryByWeek();
     }
 
     async function persistMatches(nextMatches) {
@@ -937,6 +1106,7 @@
       const away = awaySelect.value;
       const homeGoals = parseInt(homeScoreInput.value, 10);
       const awayGoals = parseInt(awayScoreInput.value, 10);
+      const selectedWeek = matchWeekSelect.value;
 
       if (home === away) {
         errorMsg.textContent = "Select two different nations.";
@@ -948,7 +1118,12 @@
       }
 
       errorMsg.textContent = "";
-      const updated = [...matches, { home, away, homeGoals, awayGoals }];
+      const newMatch = { home, away, homeGoals, awayGoals };
+      if (selectedWeek !== "auto") {
+        newMatch.week = parseInt(selectedWeek, 10);
+      }
+
+      const updated = [...matches, newMatch];
       homeScoreInput.value = 0;
       awayScoreInput.value = 0;
 
