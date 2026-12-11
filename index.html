@@ -183,6 +183,15 @@
       color: #060b19;
       font-size: 14px;
     }
+    .queue-btn {
+      width: 100%;
+      margin-top: 7px;
+      padding: 9px;
+      background-color: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #475569;
+      font-size: 12px;
+    }
     .danger-btn { background-color: #dc2626; color: white; padding: 6px 10px; font-size: 11px; flex-shrink: 0; }
     .undo-btn { background-color: #334155; color: #f8fafc; padding: 6px 11px; font-size: 11px; }
     .history-header {
@@ -429,6 +438,16 @@
       background-color: rgba(248, 113, 113, 0.2);
       color: #fca5a5;
     }
+    .queued-tag {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 800;
+      background-color: rgba(250, 204, 21, 0.16);
+      color: #fde047;
+    }
 
     /* Team Match History Modal */
     .modal-backdrop {
@@ -604,6 +623,7 @@
         <select id="away-team"></select>
       </div>
       <button id="submit-match-btn" class="full-btn" data-admin-action="true">Update Standings</button>
+      <button type="button" id="queue-today-btn" class="queue-btn" data-admin-action="true">Queue Today's Match (Unplayed = Loss at 11PM)</button>
       <p id="error-msg" class="error"></p>
     </section>
 
@@ -716,6 +736,7 @@
     const homeScoreInput = document.getElementById("home-score");
     const awayScoreInput = document.getElementById("away-score");
     const submitMatchBtn = document.getElementById("submit-match-btn");
+    const queueTodayBtn = document.getElementById("queue-today-btn");
     const tableHead = document.getElementById("table-head");
     const tableBody = document.getElementById("table-body");
     const historyContainer = document.getElementById("history-container");
@@ -788,7 +809,7 @@
       };
     }
 
-    // Locked every day from 11:00 PM WAT (1380 min) until 8:00 AM WAT (480 min)
+    // Locked every day from 11:00 PM WAT until 8:00 AM WAT
     function isDailyLockActive(wat = getWatTimeInfo()) {
       return wat.minutesOfDay >= DAILY_LOCK_MINUTES || wat.minutesOfDay < DAILY_UNLOCK_MINUTES;
     }
@@ -864,6 +885,7 @@
 
     function openTeamHistoryModal(team) {
       const teamGames = matches
+        .filter(m => !m.unplayed || m.doubleForfeit)
         .map((m, idx) => ({ ...m, matchNumber: idx + 1, weekNum: getMatchWeek(m, idx) }))
         .filter(m => m.home === team.nation || m.away === team.nation)
         .reverse();
@@ -901,7 +923,7 @@
                 <span class="res-badge ${resClass}">${resCode}</span>
                 <div class="opp-info">
                   <div class="opp-name">vs ${oppInfo.flag} ${oppName}</div>
-                  <div class="opp-player">${oppInfo.player} • MW ${g.weekNum} (${venueTag})${g.doubleForfeit ? " • Double Loss" : ""}</div>
+                  <div class="opp-player">${oppInfo.player} • MW ${g.weekNum} (${venueTag})${g.doubleForfeit ? " • Unplayed Loss (11PM WAT)" : ""}</div>
                 </div>
               </div>
               <div class="game-score">${gf} - ${ga}</div>
@@ -981,14 +1003,12 @@
       });
     }
 
-    // Applies standard match stats, or double-loss stats when unplayed past 11:00 PM WAT
     function applyMatchToBucket(bucket, gf, ga, isDoubleLoss = false) {
       bucket.mp += 1;
       bucket.gf += gf;
       bucket.ga += ga;
       if (isDoubleLoss) {
         bucket.l += 1;
-        // 0 points awarded on double loss
       } else if (gf > ga) {
         bucket.w += 1;
         bucket.pts += 3;
@@ -1020,8 +1040,11 @@
       historyContainer.innerHTML = sortedWeeks.map(weekNum => {
         const weekMatches = [...grouped.get(weekNum)].reverse();
         const itemsHtml = weekMatches.map(m => {
+          if (m.unplayed && !m.doubleForfeit) {
+            return `<li>${m.home} vs ${m.away} <span class="queued-tag">QUEUED FOR TODAY (DUE 11PM WAT)</span></li>`;
+          }
           const badge = m.doubleForfeit
-            ? `<span class="forfeit-tag">DOUBLE LOSS (0-3)</span>`
+            ? `<span class="forfeit-tag">UNPLAYED LOSS (0-3)</span>`
             : "";
           return `<li>${m.home} ${m.homeGoals} - ${m.awayGoals} ${m.away}${badge}</li>`;
         }).join("");
@@ -1042,6 +1065,8 @@
       teams = createFreshTeams();
 
       matches.forEach(m => {
+        if (m.unplayed && !m.doubleForfeit) return;
+
         const home = teams.find(t => t.nation === m.home);
         const away = teams.find(t => t.nation === m.away);
         if (!home || !away) return;
@@ -1170,7 +1195,7 @@
       renderMatchHistoryByWeek();
     }
 
-    async function persistMatches(nextMatches, options = {}) {
+    async function persistMatches(nextMatches) {
       const cleaned = normalizeMatches(nextMatches);
       matches = cleaned;
       saveLocalBackup();
@@ -1181,8 +1206,6 @@
         return;
       }
 
-      if (options.skipRemote) return;
-
       try {
         await set(matchesRef, cleaned);
         setSyncStatus("Live across all phones", "live");
@@ -1192,7 +1215,7 @@
       }
     }
 
-    // At 11:00 PM WAT, any unplayed match for today gets a double loss (0-3 vs 0-3, 0 pts)
+    // At 11:00 PM WAT, any match queued for today that hasn't been played gets a double loss (0-3 vs 0-3, 0 pts)
     async function enforceDailyForfeitsIfDue(wat) {
       if (wat.minutesOfDay < DAILY_LOCK_MINUTES) return;
 
@@ -1296,7 +1319,7 @@
       } else if (locked) {
         scheduleBanner.classList.add("locked");
         scheduleBannerText.textContent =
-          "🔒 Table Locked (11:00 PM – 8:00 AM WAT): Nobody can update with PIN. Unplayed daily matches receive a double loss. Unlocks at 8:00 AM WAT.";
+          "🔒 Table Locked (11:00 PM – 8:00 AM WAT): Nobody can update with PIN. Unplayed daily matches receive a loss. Unlocks at 8:00 AM WAT.";
       }
 
       recalculateAndRender();
@@ -1328,6 +1351,41 @@
         setSyncStatus("Local fallback — Firebase unavailable", "warn");
       }
     }
+
+    queueTodayBtn.addEventListener("click", async () => {
+      if (isHardLocked()) {
+        errorMsg.textContent = "Table is locked (11:00 PM – 8:00 AM WAT or Thursday maintenance).";
+        return;
+      }
+
+      const home = homeSelect.value;
+      const away = awaySelect.value;
+      const selectedWeek = matchWeekSelect.value;
+      const wat = getWatTimeInfo();
+
+      if (home === away) {
+        errorMsg.textContent = "Select two different nations.";
+        return;
+      }
+
+      errorMsg.textContent = "";
+      const queuedMatch = {
+        home,
+        away,
+        homeGoals: 0,
+        awayGoals: 0,
+        dateKey: wat.dateKey,
+        unplayed: true
+      };
+      if (selectedWeek !== "auto") {
+        queuedMatch.week = parseInt(selectedWeek, 10);
+      }
+
+      queueTodayBtn.disabled = true;
+      await persistMatches([...matches, queuedMatch]);
+      queueTodayBtn.disabled = false;
+      applyLockStateToUi();
+    });
 
     submitMatchBtn.addEventListener("click", async () => {
       if (isHardLocked()) {
@@ -1401,8 +1459,12 @@
       if (!btn) return;
 
       const label = btn.textContent.trim().toLowerCase();
-      if (label.includes("update standings") || label.includes("reset all") || label.includes("undo last")) {
-        // Hard block during 11 PM - 8 AM WAT or Thursday 12 AM - 8 AM WAT even with PIN
+      if (
+        label.includes("update standings") ||
+        label.includes("reset all") ||
+        label.includes("undo last") ||
+        label.includes("queue today's match")
+      ) {
         if (isHardLocked()) {
           e.stopImmediatePropagation();
           e.preventDefault();
