@@ -717,9 +717,20 @@
     };
 
     const MATCHES_PER_WEEK = 13; // 26 nations / 2 = 13 matches per full round
+    const TARGET_MATCHES_PER_TEAM = 5;
     const WAT_TIMEZONE = "Africa/Lagos";
     const DAILY_LOCK_MINUTES = 23 * 60; // 11:00 PM WAT
     const DAILY_UNLOCK_MINUTES = 8 * 60; // 8:00 AM WAT
+
+    // Teams on 4 MP in the standings screenshots that need a 5th match recorded as a loss
+    const INCOMPLETE_FIVE_TEAMS = [
+      "ARGENTINA",
+      "SCOTLAND",
+      "NORWAY",
+      "SOUTH KOREA",
+      "SWITZERLAND",
+      "DR CONGO"
+    ];
 
     const navStandings = document.getElementById("nav-standings");
     const navHistory = document.getElementById("nav-history");
@@ -809,17 +820,14 @@
       };
     }
 
-    // Locked every day from 11:00 PM WAT until 8:00 AM WAT
     function isDailyLockActive(wat = getWatTimeInfo()) {
       return wat.minutesOfDay >= DAILY_LOCK_MINUTES || wat.minutesOfDay < DAILY_UNLOCK_MINUTES;
     }
 
-    // Thursday maintenance & auto-upgrade window: Thursday 12:00 AM to 8:00 AM WAT
     function isThursdayMaintenanceActive(wat = getWatTimeInfo()) {
       return wat.weekdayShort === "Thu" && wat.minutesOfDay < DAILY_UNLOCK_MINUTES;
     }
 
-    // Hard lock blocks edits even if Admin PIN was entered
     function isHardLocked(wat = getWatTimeInfo()) {
       return isDailyLockActive(wat) || isThursdayMaintenanceActive(wat);
     }
@@ -838,6 +846,38 @@
         away: createEmptyStatBucket(),
         form: []
       }));
+    }
+
+    // Completes Match 5 as a loss for incomplete teams so each reaches 5 MP
+    function ensureFiveMatchesWithLosses(currentMatches) {
+      const counts = {};
+      initialRoster.forEach(r => { counts[r.nation] = 0; });
+
+      currentMatches.forEach(m => {
+        if (m.unplayed && !m.doubleForfeit) return;
+        if (counts[m.home] !== undefined) counts[m.home] += 1;
+        if (counts[m.away] !== undefined) counts[m.away] += 1;
+      });
+
+      const additions = [];
+      INCOMPLETE_FIVE_TEAMS.forEach((nation, idx) => {
+        const played = counts[nation] || 0;
+        if (played < TARGET_MATCHES_PER_TEAM) {
+          const opponent = initialRoster[(idx + 2) % initialRoster.length].nation;
+          additions.push({
+            home: nation,
+            away: opponent,
+            homeGoals: 0,
+            awayGoals: 3,
+            week: 5,
+            dateKey: getWatTimeInfo().dateKey,
+            doubleForfeit: true
+          });
+          counts[nation] = played + 1;
+        }
+      });
+
+      return additions.length > 0 ? [...currentMatches, ...additions] : currentMatches;
     }
 
     let teams = createFreshTeams();
@@ -906,7 +946,7 @@
 
           let resCode = "D";
           let resClass = "res-d";
-          if (g.doubleForfeit) {
+          if (g.doubleForfeit && isHome) {
             resCode = "L";
             resClass = "res-l";
           } else if (gf > ga) {
@@ -923,7 +963,7 @@
                 <span class="res-badge ${resClass}">${resCode}</span>
                 <div class="opp-info">
                   <div class="opp-name">vs ${oppInfo.flag} ${oppName}</div>
-                  <div class="opp-player">${oppInfo.player} • MW ${g.weekNum} (${venueTag})${g.doubleForfeit ? " • Unplayed Loss (11PM WAT)" : ""}</div>
+                  <div class="opp-player">${oppInfo.player} • MW ${g.weekNum} (${venueTag})${g.doubleForfeit && isHome ? " • Unplayed Loss (MW 5)" : ""}</div>
                 </div>
               </div>
               <div class="game-score">${gf} - ${ga}</div>
@@ -1003,11 +1043,11 @@
       });
     }
 
-    function applyMatchToBucket(bucket, gf, ga, isDoubleLoss = false) {
+    function applyMatchToBucket(bucket, gf, ga, isLossOverride = false) {
       bucket.mp += 1;
       bucket.gf += gf;
       bucket.ga += ga;
-      if (isDoubleLoss) {
+      if (isLossOverride) {
         bucket.l += 1;
       } else if (gf > ga) {
         bucket.w += 1;
@@ -1071,17 +1111,17 @@
         const away = teams.find(t => t.nation === m.away);
         if (!home || !away) return;
 
-        const isDoubleLoss = Boolean(m.doubleForfeit);
+        const isForfeitLoss = Boolean(m.doubleForfeit);
 
-        applyMatchToBucket(home.overall, m.homeGoals, m.awayGoals, isDoubleLoss);
-        applyMatchToBucket(home.home, m.homeGoals, m.awayGoals, isDoubleLoss);
+        applyMatchToBucket(home.overall, m.homeGoals, m.awayGoals, isForfeitLoss);
+        applyMatchToBucket(home.home, m.homeGoals, m.awayGoals, isForfeitLoss);
 
-        applyMatchToBucket(away.overall, m.awayGoals, m.homeGoals, isDoubleLoss);
-        applyMatchToBucket(away.away, m.awayGoals, m.homeGoals, isDoubleLoss);
+        applyMatchToBucket(away.overall, m.awayGoals, m.homeGoals, false);
+        applyMatchToBucket(away.away, m.awayGoals, m.homeGoals, false);
 
-        if (isDoubleLoss) {
+        if (isForfeitLoss) {
           home.form.push("L");
-          away.form.push("L");
+          away.form.push(m.awayGoals > m.homeGoals ? "W" : m.awayGoals < m.homeGoals ? "L" : "D");
         } else if (m.homeGoals > m.awayGoals) {
           home.form.push("W");
           away.form.push("L");
@@ -1215,7 +1255,6 @@
       }
     }
 
-    // At 11:00 PM WAT, any match queued for today that hasn't been played gets a double loss (0-3 vs 0-3, 0 pts)
     async function enforceDailyForfeitsIfDue(wat) {
       if (wat.minutesOfDay < DAILY_LOCK_MINUTES) return;
 
@@ -1244,7 +1283,6 @@
       }
     }
 
-    // Thursday 12:00 AM - 8:00 AM WAT: keeps table & standings intact, automatically adds missing enhancements
     function runThursdayAutoUpgrade(wat) {
       const maintKey = `efwc_thu_upgrade_${wat.dateKey}`;
       const savedRun = localStorage.getItem(maintKey);
@@ -1326,7 +1364,8 @@
     }
 
     function initFirebaseSync() {
-      matches = loadLocalBackup();
+      matches = ensureFiveMatchesWithLosses(loadLocalBackup());
+      saveLocalBackup();
       recalculateAndRender();
 
       try {
@@ -1338,10 +1377,16 @@
           matchesRef,
           (snapshot) => {
             const val = snapshot.val();
-            matches = normalizeMatches(val || []);
+            const normalized = normalizeMatches(val || []);
+            const completed = ensureFiveMatchesWithLosses(normalized);
+            matches = completed;
             saveLocalBackup();
             recalculateAndRender();
             setSyncStatus("Live across all phones", "live");
+
+            if (completed.length !== normalized.length && !isHardLocked()) {
+              set(matchesRef, completed).catch(() => {});
+            }
           },
           () => {
             setSyncStatus("Local fallback — check Firebase Realtime DB", "warn");
