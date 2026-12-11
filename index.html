@@ -698,8 +698,11 @@
 
     const MATCHES_PER_WEEK = 13; // 26 nations / 2 = 13 matches per full round
     const WAT_TIMEZONE = "Africa/Lagos";
-    const DAILY_LOCK_MINUTES = 23 * 60; // 11:00 PM WAT
-    const DAILY_UNLOCK_MINUTES = 8 * 60; // 8:00 AM WAT
+    const DAILY_LOCK_MINUTES = 23 * 60; // 11:00 PM WAT (1380 min)
+    const DAILY_UNLOCK_MINUTES = 8 * 60; // 8:00 AM WAT (480 min)
+
+    const ADMIN_PIN = "2026";
+    const ELEVEN_OCLOCK_CODE = "1100"; // Special code used after 11:00 PM WAT auto-lock
 
     const navStandings = document.getElementById("nav-standings");
     const navHistory = document.getElementById("nav-history");
@@ -788,8 +791,8 @@
       };
     }
 
-    // Locked every day from 11:00 PM WAT (1380 min) until 8:00 AM WAT (480 min)
-    function isDailyLockActive(wat = getWatTimeInfo()) {
+    // Automatically locked at 11:00 PM WAT (1380 min) until 8:00 AM WAT (480 min)
+    function isElevenPmAutoLocked(wat = getWatTimeInfo()) {
       return wat.minutesOfDay >= DAILY_LOCK_MINUTES || wat.minutesOfDay < DAILY_UNLOCK_MINUTES;
     }
 
@@ -798,9 +801,9 @@
       return wat.weekdayShort === "Thu" && wat.minutesOfDay < DAILY_UNLOCK_MINUTES;
     }
 
-    // Hard lock blocks edits even if Admin PIN was entered
+    // Hard lock only blocks during Thursday maintenance (even with override code)
     function isHardLocked(wat = getWatTimeInfo()) {
-      return isDailyLockActive(wat) || isThursdayMaintenanceActive(wat);
+      return isThursdayMaintenanceActive(wat);
     }
 
     function createEmptyStatBucket() {
@@ -826,6 +829,9 @@
     let showWinRateCol = false;
     let db = null;
     let matchesRef = null;
+    let isAdminUnlocked = false;
+    let elevenPmCodeUnlocked = false;
+    let lastLockWindowKey = null;
 
     function switchPage(pageName) {
       activePage = pageName;
@@ -981,14 +987,12 @@
       });
     }
 
-    // Applies standard match stats, or double-loss stats when unplayed past 11:00 PM WAT
     function applyMatchToBucket(bucket, gf, ga, isDoubleLoss = false) {
       bucket.mp += 1;
       bucket.gf += gf;
       bucket.ga += ga;
       if (isDoubleLoss) {
         bucket.l += 1;
-        // 0 points awarded on double loss
       } else if (gf > ga) {
         bucket.w += 1;
         bucket.pts += 3;
@@ -1192,7 +1196,7 @@
       }
     }
 
-    // At 11:00 PM WAT, any unplayed match for today gets a double loss (0-3 vs 0-3, 0 pts)
+    // At 11:00 PM WAT, any unplayed match for today gets a double loss (0-3, 0 pts)
     async function enforceDailyForfeitsIfDue(wat) {
       if (wat.minutesOfDay < DAILY_LOCK_MINUTES) return;
 
@@ -1267,21 +1271,30 @@
 
     function applyLockStateToUi() {
       const wat = getWatTimeInfo();
-      const locked = isHardLocked(wat);
+      const isElevenLocked = isElevenPmAutoLocked(wat);
       const isThuMaint = isThursdayMaintenanceActive(wat);
+      const hardLocked = isHardLocked(wat);
       const upgrades = runThursdayAutoUpgrade(wat);
+
+      // Reset 11:00 PM override when transitioning into a new lock window
+      const currentLockWindowKey = isElevenLocked ? `${wat.dateKey}-${wat.minutesOfDay >= DAILY_LOCK_MINUTES ? "pm" : "am"}` : null;
+      if (currentLockWindowKey !== lastLockWindowKey) {
+        elevenPmCodeUnlocked = false;
+        lastLockWindowKey = currentLockWindowKey;
+      }
 
       enforceDailyForfeitsIfDue(wat);
 
+      const disableAll = hardLocked;
       const adminControls = document.querySelectorAll("[data-admin-action='true']");
       adminControls.forEach(el => {
-        el.disabled = locked;
+        el.disabled = disableAll;
       });
-      homeSelect.disabled = locked;
-      awaySelect.disabled = locked;
-      homeScoreInput.disabled = locked;
-      awayScoreInput.disabled = locked;
-      matchWeekSelect.disabled = locked;
+      homeSelect.disabled = disableAll;
+      awaySelect.disabled = disableAll;
+      homeScoreInput.disabled = disableAll;
+      awayScoreInput.disabled = disableAll;
+      matchWeekSelect.disabled = disableAll;
 
       scheduleBanner.className = "schedule-banner";
       scheduleUpgradeLog.textContent = "";
@@ -1289,14 +1302,15 @@
       if (isThuMaint) {
         scheduleBanner.classList.add("maintenance");
         scheduleBannerText.textContent =
-          "🛠️ Thursday Maintenance & Auto-Upgrade (12:00 AM – 8:00 AM WAT): Table preserved & locked even with Admin PIN until 8:00 AM WAT.";
+          "🛠️ Thursday Maintenance & Auto-Upgrade (12:00 AM – 8:00 AM WAT): Hard-locked until 8:00 AM WAT.";
         if (upgrades.length > 0) {
           scheduleUpgradeLog.textContent = "Auto-applied: " + upgrades.join(" • ");
         }
-      } else if (locked) {
+      } else if (isElevenLocked) {
         scheduleBanner.classList.add("locked");
-        scheduleBannerText.textContent =
-          "🔒 Table Locked (11:00 PM – 8:00 AM WAT): Nobody can update with PIN. Unplayed daily matches receive a double loss. Unlocks at 8:00 AM WAT.";
+        scheduleBannerText.textContent = elevenPmCodeUnlocked
+          ? "🔓 11:00 PM WAT Auto-Lock Overridden with Special Code (active until 8:00 AM WAT)."
+          : "🔒 Auto-Locked at 11:00 PM WAT (until 8:00 AM WAT): Enter your Special 11:00 PM Code when saving to override.";
       }
 
       recalculateAndRender();
@@ -1331,7 +1345,7 @@
 
     submitMatchBtn.addEventListener("click", async () => {
       if (isHardLocked()) {
-        errorMsg.textContent = "Table is locked (11:00 PM – 8:00 AM WAT or Thursday maintenance).";
+        errorMsg.textContent = "Table is in Thursday maintenance lock (12:00 AM – 8:00 AM WAT).";
         return;
       }
 
@@ -1369,7 +1383,7 @@
 
     undoBtn.addEventListener("click", async () => {
       if (isHardLocked()) {
-        errorMsg.textContent = "Table is locked right now.";
+        errorMsg.textContent = "Table is in Thursday maintenance lock right now.";
         return;
       }
       if (matches.length === 0) return;
@@ -1383,7 +1397,7 @@
 
     resetBtn.addEventListener("click", async () => {
       if (isHardLocked()) {
-        errorMsg.textContent = "Table is locked right now.";
+        errorMsg.textContent = "Table is in Thursday maintenance lock right now.";
         return;
       }
       errorMsg.textContent = "";
@@ -1393,21 +1407,35 @@
       applyLockStateToUi();
     });
 
-    const ADMIN_PIN = "2026";
-    let isAdminUnlocked = false;
-
     document.addEventListener("click", function (e) {
       const btn = e.target.closest("button");
       if (!btn) return;
 
       const label = btn.textContent.trim().toLowerCase();
       if (label.includes("update standings") || label.includes("reset all") || label.includes("undo last")) {
-        // Hard block during 11 PM - 8 AM WAT or Thursday 12 AM - 8 AM WAT even with PIN
-        if (isHardLocked()) {
+        const wat = getWatTimeInfo();
+
+        if (isHardLocked(wat)) {
           e.stopImmediatePropagation();
           e.preventDefault();
-          alert("Table is locked during 11:00 PM – 8:00 AM WAT (and Thursday 12:00 AM – 8:00 AM WAT maintenance). Even with the PIN, changes are blocked.");
+          alert("Table is hard-locked during Thursday maintenance (12:00 AM – 8:00 AM WAT).");
           return;
+        }
+
+        // If auto-locked at 11:00 PM WAT, require the special 11:00 PM override code first
+        if (isElevenPmAutoLocked(wat) && !elevenPmCodeUnlocked) {
+          const codeEntered = prompt("Auto-locked at 11:00 PM WAT. Enter Special 11:00 PM Override Code:");
+          if (codeEntered !== null && codeEntered.trim() === ELEVEN_OCLOCK_CODE) {
+            elevenPmCodeUnlocked = true;
+            applyLockStateToUi();
+          } else {
+            e.stopImmediatePropagation();
+            e.preventDefault();
+            if (codeEntered !== null) {
+              alert("Invalid 11:00 PM override code.");
+            }
+            return;
+          }
         }
 
         if (isAdminUnlocked) return;
