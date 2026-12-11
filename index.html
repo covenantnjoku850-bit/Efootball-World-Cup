@@ -1,976 +1,1479 @@
-<script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-  import { getDatabase, ref, set, get, onValue } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
-
-  const firebaseConfig = {
-    apiKey: "AIzaSyDLd12CHVCaoOWb3EdRT1bJotXb6Y7-37Q",
-    authDomain: "efootball-world-cup.firebaseapp.com",
-    databaseURL: "https://efootball-world-cup-default-rtdb.firebaseio.com",
-    projectId: "efootball-world-cup",
-    storageBucket: "efootball-world-cup.firebasestorage.app",
-    messagingSenderId: "860479811036",
-    appId: "1:860479811036:web:112233ac26dd68a263f319",
-    measurementId: "G-T3YTR4GDND"
-  };
-
-  // --- QUOTA & SCHEDULE SETTINGS ---
-  const DAILY_TARGET_MP = 5;              // Target MP per cutoff when USE_CUMULATIVE_DAY_QUOTA is false
-  const USE_CUMULATIVE_DAY_QUOTA = false; // Set true if Day 1 = 5, Day 2 = 10, Day 3 = 15, etc.
-  const TOURNAMENT_START_DATE = "2026-12-11";
-  const MATCHES_PER_WEEK = 13;
-  const WAT_TIMEZONE = "Africa/Lagos";
-
-  const DAILY_UNLOCK_MINUTES = 8 * 60;         // 8:00 AM WAT
-  const WARNING_START_MINUTES = 22 * 60 + 45;  // 10:45 PM WAT
-  const DAILY_LOCK_MINUTES = 23 * 60;          // 11:00 PM WAT
-
-  const ADMIN_PIN = "2026";
-  const SPECIAL_OVERRIDE_PIN = "9999"; // Change to your private special PIN
-
-  const navStandings = document.getElementById("nav-standings");
-  const navHistory = document.getElementById("nav-history");
-  const standingsPage = document.getElementById("standings-page");
-  const historyPage = document.getElementById("history-page");
-
-  const scheduleBanner = document.getElementById("schedule-banner");
-  const scheduleBannerText = document.getElementById("schedule-banner-text");
-  const scheduleUpgradeLog = document.getElementById("schedule-upgrade-log");
-
-  const homeSelect = document.getElementById("home-team");
-  const awaySelect = document.getElementById("away-team");
-  const matchWeekSelect = document.getElementById("match-week-select");
-  const homeScoreInput = document.getElementById("home-score");
-  const awayScoreInput = document.getElementById("away-score");
-  const submitMatchBtn = document.getElementById("submit-match-btn");
-  const queueTodayBtn = document.getElementById("queue-today-btn");
-  const tableHead = document.getElementById("table-head");
-  const tableBody = document.getElementById("table-body");
-  const historyContainer = document.getElementById("history-container");
-  const errorMsg = document.getElementById("error-msg");
-  const resetBtn = document.getElementById("reset-btn");
-  const undoBtn = document.getElementById("undo-btn");
-  const syncStatusEl = document.getElementById("sync-status");
-  const filterTabs = document.querySelectorAll(".tab-pill");
-
-  const teamModal = document.getElementById("team-modal");
-  const modalTeamTitle = document.getElementById("modal-team-title");
-  const modalTeamSub = document.getElementById("modal-team-sub");
-  const modalGamesList = document.getElementById("modal-games-list");
-  const closeModalBtn = document.getElementById("close-modal-btn");
-
-  const initialRoster = [
-    { nation: "ARGENTINA", flag: "🇦🇷", player: "@DEAD MAN" },
-    { nation: "NORWAY", flag: "🇳🇴", player: "@admin" },
-    { nation: "CAPE VERDE", flag: "🇨🇻", player: "@Desolo" },
-    { nation: "FRANCE", flag: "🇫🇷", player: "@Boy Alone" },
-    { nation: "PORTUGAL", flag: "🇵🇹", player: "@Franzt Ari" },
-    { nation: "BRAZIL", flag: "🇧🇷", player: "@Emrks" },
-    { nation: "SPAIN", flag: "🇪🇸", player: "@Ñédù Ñátiøñ" },
-    { nation: "CANADA", flag: "🇨🇦", player: "@Just Me" },
-    { nation: "JAPAN", flag: "🇯🇵", player: "@Sandra" },
-    { nation: "ENGLAND", flag: "🏴󠁧󠁢󠁥󠁮󠁧󠁿", player: "@Garnet" },
-    { nation: "MOROCCO", flag: "🇲🇦", player: "@cool" },
-    { nation: "GERMANY", flag: "🇩🇪", player: "@Verified .以撒." },
-    { nation: "SENEGAL", flag: "🇸🇳", player: "@Football" },
-    { nation: "CROATIA", flag: "🇭🇷", player: "@Lamba" },
-    { nation: "IRAQ", flag: "🇮🇶", player: "@Vincent Promise" },
-    { nation: "SWEDEN", flag: "🇸🇪", player: "@Ur Ex-boyfriend" },
-    { nation: "SWITZERLAND", flag: "🇨🇭", player: "@Pirates" },
-    { nation: "BELGIUM", flag: "🇧🇪", player: "@ELgerel" },
-    { nation: "TURKIYE", flag: "🇹🇷", player: "@chisome" },
-    { nation: "SOUTH KOREA", flag: "🇰🇷", player: "@Gambit" },
-    { nation: "MEXICO", flag: "🇲🇽", player: "@Charles Okpala" },
-    { nation: "SCOTLAND", flag: "🏴󠁧󠁢󠁳󠁣󠁴󠁿", player: "@Efootball 2" },
-    { nation: "TUNISIA", flag: "🇹🇳", player: "@Toxic talker" },
-    { nation: "DR CONGO", flag: "🇨🇩", player: "@ÇŸPHÈR" },
-    { nation: "ALGERIA", flag: "🇩🇿", player: "@Isaac" },
-    { nation: "COLOMBIA", flag: "🇨🇴", player: "@Joski" }
-  ];
-
-  function getWatTimeInfo(now = new Date()) {
-    const parts = new Intl.DateTimeFormat("en-GB", {
-      timeZone: WAT_TIMEZONE,
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit",
-      weekday: "short",
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: false
-    }).formatToParts(now);
-
-    const map = {};
-    for (const p of parts) {
-      if (p.type !== "literal") map[p.type] = p.value;
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>eFootball World Cup 2026</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background-color: #060b19;
+      color: #f8fafc;
+      margin: 0;
+      padding: 12px;
     }
 
-    const hour = Number(map.hour);
-    const minute = Number(map.minute);
-    const dateKey = `${map.year}-${map.month}-${map.day}`;
-    const minutesOfDay = hour * 60 + minute;
+    /* Splash Screen Overlay (ŁăMbĂ + Arrow + Efootball World Cup) */
+    #splash-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 56px 20px 42px 20px;
+      background:
+        radial-gradient(circle at 50% 45%, rgba(234, 179, 8, 0.14), transparent 60%),
+        linear-gradient(180deg, #091326 0%, #050a16 100%);
+      opacity: 1;
+      transition: opacity 0.55s ease, visibility 0.55s ease;
+    }
+    #splash-screen.splash-hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .splash-center {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      width: 100%;
+    }
+    .splash-brand-name {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(42px, 12vw, 58px);
+      font-weight: 700;
+      letter-spacing: 2px;
+      line-height: 1.05;
+      background: linear-gradient(180deg, #fef08a 0%, #eab308 52%, #a16207 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 4px 14px rgba(234, 179, 8, 0.35));
+      animation: logoPop 0.8s ease-out;
+    }
+    .splash-arrow-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: min(330px, 86vw);
+      margin-top: 8px;
+      color: #eab308;
+      filter: drop-shadow(0 2px 10px rgba(234, 179, 8, 0.38));
+      animation: logoPop 0.95s ease-out;
+    }
+    @keyframes logoPop {
+      from { opacity: 0; transform: translateY(8px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .splash-footer {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      color: #eab308;
+      opacity: 0.95;
+    }
 
-    const startMs = Date.parse(`${TOURNAMENT_START_DATE}T00:00:00Z`);
-    const currentMs = Date.parse(`${dateKey}T00:00:00Z`);
-    const diffDays = Math.max(0, Math.floor((currentMs - startMs) / 86400000));
-    const rawDay = diffDays + 1;
-    const effectiveDay = minutesOfDay < DAILY_UNLOCK_MINUTES ? Math.max(1, rawDay - 1) : rawDay;
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      border-bottom: 1px solid #1e293b;
+      padding-bottom: 10px;
+      gap: 8px;
+    }
+    h1 { font-size: 17px; margin: 0; color: #facc15; letter-spacing: 0.4px; }
+    .subtitle { font-size: 11px; color: #94a3b8; margin: 3px 0 0 0; font-weight: 600; }
+    .sync-status {
+      font-size: 10px;
+      font-weight: 700;
+      margin-top: 4px;
+      color: #38bdf8;
+    }
+    .sync-status.live { color: #4ade80; }
+    .sync-status.warn { color: #fbbf24; }
+    h2 { font-size: 13px; margin: 0 0 10px 0; color: #facc15; text-transform: uppercase; letter-spacing: 0.5px; }
 
-    const requiredMp = USE_CUMULATIVE_DAY_QUOTA
-      ? effectiveDay * DAILY_TARGET_MP
-      : DAILY_TARGET_MP;
+    /* Schedule / Lock / Maintenance Banner */
+    .schedule-banner {
+      display: none;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+    .schedule-banner.locked {
+      display: block;
+      background-color: rgba(220, 38, 38, 0.16);
+      border: 1px solid rgba(248, 113, 113, 0.5);
+      color: #fecaca;
+    }
+    .schedule-banner.maintenance {
+      display: block;
+      background-color: rgba(234, 179, 8, 0.15);
+      border: 1px solid rgba(250, 204, 21, 0.5);
+      color: #fef08a;
+    }
+    .upgrade-log {
+      font-size: 11px;
+      color: #cbd5e1;
+      margin-top: 4px;
+      font-weight: 500;
+    }
 
-    return {
-      dateKey,
-      weekdayShort: map.weekday,
-      hour,
-      minute,
-      minutesOfDay,
-      effectiveDay,
-      requiredMp
+    /* Top Page Switcher (Standings vs Match History) */
+    .page-nav {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .page-tab {
+      background-color: #11192e;
+      color: #94a3b8;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 9px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      transition: all 0.15s ease;
+    }
+    .page-tab.active {
+      background: linear-gradient(90deg, #eab308, #ca8a04);
+      color: #060b19;
+      border-color: #facc15;
+    }
+
+    .card {
+      background-color: #11192e;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    input, select {
+      background-color: #060b19;
+      color: white;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 9px 4px;
+      font-size: 13px;
+    }
+    button { border: none; border-radius: 6px; font-weight: bold; cursor: pointer; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .full-btn {
+      width: 100%;
+      margin-top: 10px;
+      padding: 11px;
+      background: linear-gradient(90deg, #eab308, #ca8a04);
+      color: #060b19;
+      font-size: 14px;
+    }
+    .queue-btn {
+      width: 100%;
+      margin-top: 7px;
+      padding: 9px;
+      background-color: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #475569;
+      font-size: 12px;
+    }
+    .danger-btn { background-color: #dc2626; color: white; padding: 6px 10px; font-size: 11px; flex-shrink: 0; }
+    .undo-btn { background-color: #334155; color: #f8fafc; padding: 6px 11px; font-size: 11px; }
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+    .history-header h2 { margin: 0; }
+
+    .form-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .form-top-row label {
+      font-size: 11px;
+      color: #94a3b8;
+      font-weight: 700;
+    }
+    .mw-select {
+      padding: 5px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #facc15;
+    }
+
+    .match-form {
+      display: grid;
+      grid-template-columns: 1fr 48px auto 48px 1fr;
+      gap: 5px;
+      align-items: center;
+    }
+    .match-form select { width: 100%; }
+    .match-form input { width: 100%; text-align: center; font-weight: bold; }
+    .vs { font-size: 11px; font-weight: bold; color: #facc15; }
+    .error { color: #f87171; font-size: 12px; margin: 6px 0 0 0; }
+
+    /* Standings Filter Pills */
+    .table-card { padding: 8px 6px 6px 6px; overflow-x: auto; }
+    .filter-tabs {
+      display: flex;
+      gap: 6px;
+      padding: 2px 4px 10px 4px;
+      border-bottom: 1px solid #1e293b;
+      margin-bottom: 4px;
+    }
+    .tab-pill {
+      background-color: #060b19;
+      color: #94a3b8;
+      border: 1px solid #334155;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      transition: all 0.15s ease;
+    }
+    .tab-pill.active {
+      background: linear-gradient(90deg, #eab308, #ca8a04);
+      color: #060b19;
+      border-color: #facc15;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+    th {
+      color: #94a3b8;
+      padding: 7px 2px;
+      border-bottom: 1px solid #334155;
+      font-size: 10.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    td {
+      padding: 8px 2px;
+      border-bottom: 1px solid #1e293b;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+    .left {
+      text-align: left;
+      padding-left: 4px;
+      max-width: 118px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .nation {
+      font-weight: 700;
+      color: #f8fafc;
+      display: block;
+      font-size: 11.5px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .player {
+      font-size: 10px;
+      color: #94a3b8;
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .goals-col {
+      color: #cbd5e1;
+      font-weight: 600;
+      font-size: 11px;
+    }
+    .pts {
+      font-weight: 800;
+      color: #facc15;
+      font-size: 12.5px;
+      padding-right: 4px;
+    }
+
+    /* Form Badges in Table */
+    .form-pills {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+    }
+    .form-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 800;
+    }
+    .form-w { background-color: #16a34a; color: #ffffff; }
+    .form-d { background-color: #475569; color: #f8fafc; }
+    .form-l { background-color: #dc2626; color: #ffffff; }
+    .form-empty { color: #64748b; font-size: 11px; }
+
+    /* Clickable Team Rows */
+    .team-row {
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+    .team-row:hover,
+    .team-row:active {
+      background-color: rgba(56, 189, 248, 0.1);
+    }
+    .tap-hint {
+      font-size: 10px;
+      color: #64748b;
+      margin-left: 3px;
+      font-weight: 600;
+    }
+
+    /* Qualification Rank Badges (High-Contrast Dark Mode) */
+    .rank-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 21px;
+      border-radius: 5px;
+      font-weight: 700;
+      font-size: 10.5px;
+      color: #cbd5e1;
+    }
+    .rank-top5 {
+      background-color: #1d6fd8;
+      color: #ffffff;
+      box-shadow: 0 1px 4px rgba(29, 111, 216, 0.45);
+    }
+
+    /* Reward Legend */
+    .legend {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 10px 8px 6px 8px;
+      font-size: 11px;
+      color: #94a3b8;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .legend-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .dot-blue { background-color: #1d6fd8; }
+    .rewards-list {
+      padding-left: 18px;
+      color: #cbd5e1;
+      line-height: 1.5;
+    }
+
+    /* Match History Page & Match Week Sections */
+    .mw-group {
+      margin-bottom: 14px;
+    }
+    .mw-group:last-child {
+      margin-bottom: 0;
+    }
+    .mw-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: #facc15;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      padding: 6px 8px;
+      background-color: #091124;
+      border-left: 3px solid #eab308;
+      border-radius: 4px;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .mw-count {
+      font-size: 10px;
+      color: #94a3b8;
+      font-weight: 600;
+    }
+    ul { list-style: none; padding: 0; margin: 0; font-size: 12px; }
+    li { padding: 8px 6px; border-bottom: 1px solid #1e293b; color: #e2e8f0; }
+    li:last-child { border-bottom: none; }
+    .forfeit-tag {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 800;
+      background-color: rgba(248, 113, 113, 0.2);
+      color: #fca5a5;
+    }
+    .queued-tag {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 800;
+      background-color: rgba(250, 204, 21, 0.16);
+      color: #fde047;
+    }
+
+    /* Team Match History Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background-color: rgba(2, 6, 23, 0.82);
+      z-index: 1000;
+      padding: 16px;
+      overflow-y: auto;
+    }
+    .modal-backdrop.open {
+      display: block;
+    }
+    .modal-box {
+      max-width: 460px;
+      margin: 36px auto;
+      background-color: #11192e;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      border-bottom: 1px solid #1e293b;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+    .modal-title {
+      margin: 0;
+      font-size: 16px;
+      color: #facc15;
+    }
+    .modal-sub {
+      margin: 3px 0 0 0;
+      font-size: 11px;
+      color: #94a3b8;
+    }
+    .close-btn {
+      background-color: #1e293b;
+      color: #f8fafc;
+      padding: 6px 11px;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+    .team-game-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background-color: #060b19;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      padding: 9px 10px;
+      margin-bottom: 8px;
+      font-size: 12px;
+    }
+    .game-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .res-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 5px;
+      font-weight: 800;
+      font-size: 11px;
+      flex-shrink: 0;
+    }
+    .res-w { background-color: rgba(74, 222, 128, 0.18); color: #4ade80; border: 1px solid rgba(74, 222, 128, 0.4); }
+    .res-d { background-color: rgba(148, 163, 184, 0.18); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.35); }
+    .res-l { background-color: rgba(248, 113, 113, 0.18); color: #f87171; border: 1px solid rgba(248, 113, 113, 0.4); }
+    .opp-info {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .opp-name {
+      font-weight: 700;
+      color: #f8fafc;
+    }
+    .opp-player {
+      font-size: 11px;
+      color: #94a3b8;
+    }
+    .game-score {
+      font-weight: 800;
+      font-size: 13px;
+      color: #facc15;
+      white-space: nowrap;
+    }
+    .empty-games {
+      text-align: center;
+      color: #94a3b8;
+      font-size: 13px;
+      padding: 18px 8px;
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="splash-screen" aria-hidden="true">
+    <div class="splash-center">
+      <div class="splash-brand-name">ŁăMbĂ</div>
+      <div class="splash-arrow-divider">
+        <svg viewBox="0 0 320 34" width="100%" height="34" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M18 17H296" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M284 9L302 17L284 25" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M160 6C155 11 151 14 146 17C151 20 155 23 160 28C165 23 169 20 174 17C169 14 165 11 160 6Z" fill="currentColor"/>
+          <path d="M118 17C126 11 134 11 142 17C134 23 126 23 118 17Z" stroke="currentColor" stroke-width="1.6"/>
+          <path d="M202 17C194 11 186 11 178 17C186 23 194 23 202 17Z" stroke="currentColor" stroke-width="1.6"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="splash-footer">
+      <span>Efootball World Cup</span>
+      <span>🌐</span>
+    </div>
+  </div>
+
+  <header>
+    <div>
+      <h1>🏆 eFOOTBALL WORLD CUP</h1>
+      <p class="subtitle">26 NATIONS • 1 CHAMPION • DEC 5, 2026</p>
+      <div id="sync-status" class="sync-status">Connecting live sync...</div>
+    </div>
+    <button id="reset-btn" class="danger-btn" data-admin-action="true">Reset All</button>
+  </header>
+
+  <div id="schedule-banner" class="schedule-banner" role="status" aria-live="polite">
+    <div id="schedule-banner-text"></div>
+    <div id="schedule-upgrade-log" class="upgrade-log"></div>
+  </div>
+
+  <nav class="page-nav" aria-label="Main Pages">
+    <button type="button" id="nav-standings" class="page-tab active" data-page="standings">STANDINGS</button>
+    <button type="button" id="nav-history" class="page-tab" data-page="history">MATCH HISTORY</button>
+  </nav>
+
+  <!-- PAGE 1: STANDINGS & MATCH RECORDER -->
+  <div id="standings-page">
+    <section class="card">
+      <div class="form-top-row">
+        <h2 style="margin: 0;">Record Match Result</h2>
+        <div>
+          <label for="match-week-select">Week:</label>
+          <select id="match-week-select" class="mw-select">
+            <option value="auto" selected>Auto (Every 13)</option>
+            <option value="1">Match Week 1</option>
+            <option value="2">Match Week 2</option>
+            <option value="3">Match Week 3</option>
+            <option value="4">Match Week 4</option>
+            <option value="5">Match Week 5</option>
+          </select>
+        </div>
+      </div>
+      <div class="match-form">
+        <select id="home-team"></select>
+        <input type="number" id="home-score" min="0" value="0">
+        <span class="vs">VS</span>
+        <input type="number" id="away-score" min="0" value="0">
+        <select id="away-team"></select>
+      </div>
+      <button id="submit-match-btn" class="full-btn" data-admin-action="true">Update Standings</button>
+      <button type="button" id="queue-today-btn" class="queue-btn" data-admin-action="true">Queue Today's Match (Unplayed = Loss at 11PM)</button>
+      <p id="error-msg" class="error"></p>
+    </section>
+
+    <section class="card table-card">
+      <div class="filter-tabs" role="tablist" aria-label="Standings View">
+        <button type="button" class="tab-pill active" data-view="overall">OVERALL</button>
+        <button type="button" class="tab-pill" data-view="home">HOME</button>
+        <button type="button" class="tab-pill" data-view="away">AWAY</button>
+        <button type="button" class="tab-pill" data-view="form">FORM</button>
+      </div>
+      <table>
+        <thead id="table-head">
+          <tr>
+            <th>#</th>
+            <th class="left">Nation / Player</th>
+            <th>MP</th>
+            <th>W</th>
+            <th>D</th>
+            <th>L</th>
+            <th>G</th>
+            <th>GD</th>
+            <th>PTS</th>
+          </tr>
+        </thead>
+        <tbody id="table-body"></tbody>
+      </table>
+      <div class="legend">
+        <div class="legend-item">
+          <span class="legend-dot dot-blue"></span>
+          <span><strong>1st – 5th: Prize Rewards</strong> (Tap any team to view played games)</span>
+        </div>
+        <div class="rewards-list">
+          1st: 20,000 • 2nd: 10,000 • 3rd: 5,000 • 4th: 3,000 • 5th: 2,000
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- PAGE 2: DEDICATED MATCH HISTORY BY MATCH WEEK -->
+  <div id="history-page" style="display: none;">
+    <section class="card">
+      <div class="history-header">
+        <h2>Match History</h2>
+        <button id="undo-btn" class="undo-btn" data-admin-action="true">Undo Last</button>
+      </div>
+      <div id="history-container"></div>
+    </section>
+  </div>
+
+  <!-- Team Match History Modal -->
+  <div id="team-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-team-title">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div>
+          <h3 id="modal-team-title" class="modal-title">Team Matches</h3>
+          <p id="modal-team-sub" class="modal-sub"></p>
+        </div>
+        <button id="close-modal-btn" class="close-btn">Close</button>
+      </div>
+      <div id="modal-games-list"></div>
+    </div>
+  </div>
+
+  <script>
+    (function initSplashScreen() {
+      const splash = document.getElementById("splash-screen");
+      if (!splash) return;
+
+      setTimeout(() => {
+        splash.classList.add("splash-hide");
+        setTimeout(() => {
+          splash.remove();
+        }, 600);
+      }, 2200);
+    })();
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDLd12CHVCaoOWb3EdRT1bJotXb6Y7-37Q",
+      authDomain: "efootball-world-cup.firebaseapp.com",
+      databaseURL: "https://efootball-world-cup-default-rtdb.firebaseio.com",
+      projectId: "efootball-world-cup",
+      storageBucket: "efootball-world-cup.firebasestorage.app",
+      messagingSenderId: "860479811036",
+      appId: "1:860479811036:web:112233ac26dd68a263f319",
+      measurementId: "G-T3YTR4GDND"
     };
-  }
 
-  function isWarningWindowActive(wat = getWatTimeInfo()) {
-    return wat.minutesOfDay >= WARNING_START_MINUTES && wat.minutesOfDay < DAILY_LOCK_MINUTES;
-  }
+    const MATCHES_PER_WEEK = 13; // 26 nations / 2 = 13 matches per full round
+    const WAT_TIMEZONE = "Africa/Lagos";
+    const DAILY_LOCK_MINUTES = 23 * 60; // 11:00 PM WAT
+    const DAILY_UNLOCK_MINUTES = 8 * 60; // 8:00 AM WAT
 
-  function isDailyLockActive(wat = getWatTimeInfo()) {
-    return wat.minutesOfDay >= DAILY_LOCK_MINUTES || wat.minutesOfDay < DAILY_UNLOCK_MINUTES;
-  }
+    const navStandings = document.getElementById("nav-standings");
+    const navHistory = document.getElementById("nav-history");
+    const standingsPage = document.getElementById("standings-page");
+    const historyPage = document.getElementById("history-page");
 
-  function isThursdayMaintenanceActive(wat = getWatTimeInfo()) {
-    return wat.weekdayShort === "Thu" && wat.minutesOfDay < DAILY_UNLOCK_MINUTES;
-  }
+    const scheduleBanner = document.getElementById("schedule-banner");
+    const scheduleBannerText = document.getElementById("schedule-banner-text");
+    const scheduleUpgradeLog = document.getElementById("schedule-upgrade-log");
 
-  function isHardLocked(wat = getWatTimeInfo()) {
-    return isDailyLockActive(wat) || isThursdayMaintenanceActive(wat);
-  }
+    const homeSelect = document.getElementById("home-team");
+    const awaySelect = document.getElementById("away-team");
+    const matchWeekSelect = document.getElementById("match-week-select");
+    const homeScoreInput = document.getElementById("home-score");
+    const awayScoreInput = document.getElementById("away-score");
+    const submitMatchBtn = document.getElementById("submit-match-btn");
+    const queueTodayBtn = document.getElementById("queue-today-btn");
+    const tableHead = document.getElementById("table-head");
+    const tableBody = document.getElementById("table-body");
+    const historyContainer = document.getElementById("history-container");
+    const errorMsg = document.getElementById("error-msg");
+    const resetBtn = document.getElementById("reset-btn");
+    const undoBtn = document.getElementById("undo-btn");
+    const syncStatusEl = document.getElementById("sync-status");
+    const filterTabs = document.querySelectorAll(".tab-pill");
 
-  function formatMinutesLeft(wat) {
-    const minsLeft = DAILY_LOCK_MINUTES - wat.minutesOfDay;
-    if (minsLeft <= 0) return "0m";
-    const h = Math.floor(minsLeft / 60);
-    const m = minsLeft % 60;
-    return h > 0 ? `${h}h ${m}m` : `${m}m`;
-  }
+    const teamModal = document.getElementById("team-modal");
+    const modalTeamTitle = document.getElementById("modal-team-title");
+    const modalTeamSub = document.getElementById("modal-team-sub");
+    const modalGamesList = document.getElementById("modal-games-list");
+    const closeModalBtn = document.getElementById("close-modal-btn");
 
-  function createEmptyStatBucket() {
-    return { mp: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0 };
-  }
+    const initialRoster = [
+      { nation: "ARGENTINA", flag: "🇦🇷", player: "@DEAD MAN" },
+      { nation: "NORWAY", flag: "🇳🇴", player: "@admin" },
+      { nation: "CAPE VERDE", flag: "🇨🇻", player: "@Desolo" },
+      { nation: "FRANCE", flag: "🇫🇷", player: "@Boy Alone" },
+      { nation: "PORTUGAL", flag: "🇵🇹", player: "@Franzt Ari" },
+      { nation: "BRAZIL", flag: "🇧🇷", player: "@Emrks" },
+      { nation: "SPAIN", flag: "🇪🇸", player: "@Ñédù Ñátiøñ" },
+      { nation: "CANADA", flag: "🇨🇦", player: "@Just Me" },
+      { nation: "JAPAN", flag: "🇯🇵", player: "@Sandra" },
+      { nation: "ENGLAND", flag: "🏴󠁧󠁢󠁥󠁮󠁧󠁿", player: "@Garnet" },
+      { nation: "MOROCCO", flag: "🇲🇦", player: "@cool" },
+      { nation: "GERMANY", flag: "🇩🇪", player: "@Verified .以撒." },
+      { nation: "SENEGAL", flag: "🇸🇳", player: "@Football" },
+      { nation: "CROATIA", flag: "🇭🇷", player: "@Lamba" },
+      { nation: "IRAQ", flag: "🇮🇶", player: "@Vincent Promise" },
+      { nation: "SWEDEN", flag: "🇸🇪", player: "@Ur Ex-boyfriend" },
+      { nation: "SWITZERLAND", flag: "🇨🇭", player: "@Pirates" },
+      { nation: "BELGIUM", flag: "🇧🇪", player: "@ELgerel" },
+      { nation: "TURKIYE", flag: "🇹🇷", player: "@chisome" },
+      { nation: "SOUTH KOREA", flag: "🇰🇷", player: "@Gambit" },
+      { nation: "MEXICO", flag: "🇲🇽", player: "@Charles Okpala" },
+      { nation: "SCOTLAND", flag: "🏴󠁧󠁢󠁳󠁣󠁴󠁿", player: "@Efootball 2" },
+      { nation: "TUNISIA", flag: "🇹🇳", player: "@Toxic talker" },
+      { nation: "DR CONGO", flag: "🇨🇩", player: "@ÇŸPHÈR" },
+      { nation: "ALGERIA", flag: "🇩🇿", player: "@Isaac" },
+      { nation: "COLOMBIA", flag: "🇨🇴", player: "@Joski" }
+    ];
 
-  function createFreshTeams() {
-    return initialRoster.map(entry => ({
-      nation: entry.nation,
-      flag: entry.flag,
-      player: entry.player,
-      overall: createEmptyStatBucket(),
-      home: createEmptyStatBucket(),
-      away: createEmptyStatBucket(),
-      form: []
-    }));
-  }
+    function getWatTimeInfo(now = new Date()) {
+      const parts = new Intl.DateTimeFormat("en-GB", {
+        timeZone: WAT_TIMEZONE,
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        weekday: "short",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false
+      }).formatToParts(now);
 
-  let teams = createFreshTeams();
-  let matches = [];
-  let activeView = "overall";
-  let activePage = "standings";
-  let showWinRateCol = false;
-  let db = null;
-  let matchesRef = null;
-  let firebaseReady = false;
-  let forfeitCheckInProgress = false;
-  let isAdminUnlocked = false;
-  let isSpecialOverrideActive = false;
+      const map = {};
+      for (const p of parts) {
+        if (p.type !== "literal") map[p.type] = p.value;
+      }
 
-  function isActionBlocked(wat = getWatTimeInfo()) {
-    if (isSpecialOverrideActive) return false;
-    return isHardLocked(wat);
-  }
+      const hour = Number(map.hour);
+      const minute = Number(map.minute);
+      return {
+        dateKey: `${map.year}-${map.month}-${map.day}`,
+        weekdayShort: map.weekday,
+        hour,
+        minute,
+        minutesOfDay: hour * 60 + minute
+      };
+    }
 
-  function switchPage(pageName) {
-    activePage = pageName;
-    const isHistory = pageName === "history";
-    standingsPage.style.display = isHistory ? "none" : "block";
-    historyPage.style.display = isHistory ? "block" : "none";
-    navStandings.classList.toggle("active", !isHistory);
-    navHistory.classList.toggle("active", isHistory);
-  }
+    // Locked every day from 11:00 PM WAT until 8:00 AM WAT
+    function isDailyLockActive(wat = getWatTimeInfo()) {
+      return wat.minutesOfDay >= DAILY_LOCK_MINUTES || wat.minutesOfDay < DAILY_UNLOCK_MINUTES;
+    }
 
-  navStandings.addEventListener("click", () => switchPage("standings"));
-  navHistory.addEventListener("click", () => switchPage("history"));
+    // Thursday maintenance & auto-upgrade window: Thursday 12:00 AM to 8:00 AM WAT
+    function isThursdayMaintenanceActive(wat = getWatTimeInfo()) {
+      return wat.weekdayShort === "Thu" && wat.minutesOfDay < DAILY_UNLOCK_MINUTES;
+    }
 
-  filterTabs.forEach(tab => {
-    tab.addEventListener("click", () => {
-      activeView = tab.dataset.view;
-      filterTabs.forEach(t => t.classList.toggle("active", t === tab));
-      recalculateAndRender();
+    // Hard lock blocks edits even if Admin PIN was entered
+    function isHardLocked(wat = getWatTimeInfo()) {
+      return isDailyLockActive(wat) || isThursdayMaintenanceActive(wat);
+    }
+
+    function createEmptyStatBucket() {
+      return { mp: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0 };
+    }
+
+    function createFreshTeams() {
+      return initialRoster.map(entry => ({
+        nation: entry.nation,
+        flag: entry.flag,
+        player: entry.player,
+        overall: createEmptyStatBucket(),
+        home: createEmptyStatBucket(),
+        away: createEmptyStatBucket(),
+        form: []
+      }));
+    }
+
+    let teams = createFreshTeams();
+    let matches = [];
+    let activeView = "overall";
+    let activePage = "standings";
+    let showWinRateCol = false;
+    let db = null;
+    let matchesRef = null;
+
+    function switchPage(pageName) {
+      activePage = pageName;
+      const isHistory = pageName === "history";
+      standingsPage.style.display = isHistory ? "none" : "block";
+      historyPage.style.display = isHistory ? "block" : "none";
+      navStandings.classList.toggle("active", !isHistory);
+      navHistory.classList.toggle("active", isHistory);
+    }
+
+    navStandings.addEventListener("click", () => switchPage("standings"));
+    navHistory.addEventListener("click", () => switchPage("history"));
+
+    filterTabs.forEach(tab => {
+      tab.addEventListener("click", () => {
+        activeView = tab.dataset.view;
+        filterTabs.forEach(t => t.classList.toggle("active", t === tab));
+        recalculateAndRender();
+      });
     });
-  });
 
-  function getMatchWeek(match, index) {
-    if (match && Number.isInteger(match.week) && match.week >= 1) {
-      return match.week;
+    function getMatchWeek(match, index) {
+      if (match && Number.isInteger(match.week) && match.week >= 1) {
+        return match.week;
+      }
+      return Math.floor(index / MATCHES_PER_WEEK) + 1;
     }
-    return Math.floor(index / MATCHES_PER_WEEK) + 1;
-  }
 
-  function getRosterInfo(nationName) {
-    return initialRoster.find(r => r.nation === nationName) || {
-      nation: nationName,
-      flag: "🏳️",
-      player: ""
-    };
-  }
+    function getRosterInfo(nationName) {
+      return initialRoster.find(r => r.nation === nationName) || {
+        nation: nationName,
+        flag: "🏳️",
+        player: ""
+      };
+    }
 
-  function isArgentinaVsScotland(m) {
-    const pair = [m.home, m.away].sort().join("|");
-    return pair === "ARGENTINA|SCOTLAND";
-  }
+    function openTeamHistoryModal(team) {
+      const teamGames = matches
+        .filter(m => !m.unplayed || m.doubleForfeit)
+        .map((m, idx) => ({ ...m, matchNumber: idx + 1, weekNum: getMatchWeek(m, idx) }))
+        .filter(m => m.home === team.nation || m.away === team.nation)
+        .reverse();
 
-  function openTeamHistoryModal(team) {
-    const teamGames = matches
-      .filter(m => !m.unplayed || m.doubleForfeit || m.singleForfeitLoss || m.walkoverWin)
-      .map((m, idx) => ({ ...m, matchNumber: idx + 1, weekNum: getMatchWeek(m, idx) }))
-      .filter(m => m.home === team.nation || m.away === team.nation)
-      .reverse();
+      modalTeamTitle.textContent = `${team.flag} ${team.nation}`;
+      modalTeamSub.textContent = `${team.player} • ${teamGames.length} ${teamGames.length === 1 ? "Game" : "Games"} Played`;
 
-    modalTeamTitle.textContent = `${team.flag} ${team.nation}`;
-    modalTeamSub.textContent = `${team.player} • ${teamGames.length} ${teamGames.length === 1 ? "Game" : "Games"} Played`;
+      if (teamGames.length === 0) {
+        modalGamesList.innerHTML = `<p class="empty-games">No matches played yet for ${team.nation}.</p>`;
+      } else {
+        modalGamesList.innerHTML = teamGames.map(g => {
+          const isHome = g.home === team.nation;
+          const gf = isHome ? g.homeGoals : g.awayGoals;
+          const ga = isHome ? g.awayGoals : g.homeGoals;
+          const oppName = isHome ? g.away : g.home;
+          const oppInfo = getRosterInfo(oppName);
+          const venueTag = isHome ? "Home" : "Away";
 
-    if (teamGames.length === 0) {
-      modalGamesList.innerHTML = `<p class="empty-games">No matches played yet for ${team.nation}.</p>`;
-    } else {
-      modalGamesList.innerHTML = teamGames.map(g => {
-        const isHome = g.home === team.nation;
-        const gf = isHome ? g.homeGoals : g.awayGoals;
-        const ga = isHome ? g.awayGoals : g.homeGoals;
-        const oppName = isHome ? g.away : g.home;
-        const oppInfo = getRosterInfo(oppName);
+          let resCode = "D";
+          let resClass = "res-d";
+          if (g.doubleForfeit) {
+            resCode = "L";
+            resClass = "res-l";
+          } else if (gf > ga) {
+            resCode = "W";
+            resClass = "res-w";
+          } else if (gf < ga) {
+            resCode = "L";
+            resClass = "res-l";
+          }
 
-        const isTeamWalkoverWin = Boolean(g.walkoverWin && g.winner === team.nation);
-        const isTeamForfeitLoss = Boolean(
-          g.singleForfeitLoss ||
-          g.doubleForfeit ||
-          (g.walkoverWin && g.winner && g.winner !== team.nation)
-        );
+          return `
+            <div class="team-game-item">
+              <div class="game-left">
+                <span class="res-badge ${resClass}">${resCode}</span>
+                <div class="opp-info">
+                  <div class="opp-name">vs ${oppInfo.flag} ${oppName}</div>
+                  <div class="opp-player">${oppInfo.player} • MW ${g.weekNum} (${venueTag})${g.doubleForfeit ? " • Unplayed Loss (11PM WAT)" : ""}</div>
+                </div>
+              </div>
+              <div class="game-score">${gf} - ${ga}</div>
+            </div>
+          `;
+        }).join("");
+      }
 
-        let resCode = "D";
-        let resClass = "res-d";
-        let venueTag = isHome ? "Home" : "Away";
+      teamModal.classList.add("open");
+    }
 
-        if (isTeamWalkoverWin) {
-          resCode = "W";
-          resClass = "res-w";
-          venueTag = "Walkover Win";
-        } else if (isTeamForfeitLoss) {
-          resCode = "L";
-          resClass = "res-l";
-          venueTag = "Forfeit Loss";
-        } else if (gf > ga) {
-          resCode = "W";
-          resClass = "res-w";
-        } else if (gf < ga) {
-          resCode = "L";
-          resClass = "res-l";
+    function closeTeamHistoryModal() {
+      teamModal.classList.remove("open");
+    }
+
+    closeModalBtn.addEventListener("click", closeTeamHistoryModal);
+    teamModal.addEventListener("click", (e) => {
+      if (e.target === teamModal) closeTeamHistoryModal();
+    });
+
+    function setSyncStatus(text, type = "") {
+      syncStatusEl.textContent = text;
+      syncStatusEl.className = "sync-status" + (type ? ` ${type}` : "");
+    }
+
+    function normalizeMatches(rawMatches) {
+      if (!Array.isArray(rawMatches)) return [];
+      return rawMatches
+        .filter(m =>
+          m &&
+          typeof m.home === "string" &&
+          typeof m.away === "string" &&
+          Number.isInteger(m.homeGoals) &&
+          Number.isInteger(m.awayGoals) &&
+          m.homeGoals >= 0 &&
+          m.awayGoals >= 0
+        )
+        .map(m => ({
+          home: m.home,
+          away: m.away,
+          homeGoals: m.homeGoals,
+          awayGoals: m.awayGoals,
+          ...(Number.isInteger(m.week) && m.week >= 1 ? { week: m.week } : {}),
+          ...(typeof m.dateKey === "string" ? { dateKey: m.dateKey } : {}),
+          ...(m.unplayed === true ? { unplayed: true } : {}),
+          ...(m.doubleForfeit === true ? { doubleForfeit: true } : {})
+        }));
+    }
+
+    function saveLocalBackup() {
+      try {
+        localStorage.setItem("efwcMatches", JSON.stringify(matches));
+      } catch (err) {
+        // Ignore storage errors
+      }
+    }
+
+    function loadLocalBackup() {
+      try {
+        const saved = JSON.parse(localStorage.getItem("efwcMatches"));
+        return normalizeMatches(saved);
+      } catch (err) {
+        return [];
+      }
+    }
+
+    function populateDropdowns() {
+      homeSelect.innerHTML = "";
+      awaySelect.innerHTML = "";
+      const sortedForMenu = [...initialRoster].sort((a, b) => a.nation.localeCompare(b.nation));
+
+      sortedForMenu.forEach((team, index) => {
+        const label = `${team.flag} ${team.nation} (${team.player})`;
+        homeSelect.add(new Option(label, team.nation));
+        awaySelect.add(new Option(label, team.nation));
+        if (index === 1) awaySelect.selectedIndex = 1;
+      });
+    }
+
+    function applyMatchToBucket(bucket, gf, ga, isDoubleLoss = false) {
+      bucket.mp += 1;
+      bucket.gf += gf;
+      bucket.ga += ga;
+      if (isDoubleLoss) {
+        bucket.l += 1;
+      } else if (gf > ga) {
+        bucket.w += 1;
+        bucket.pts += 3;
+      } else if (gf < ga) {
+        bucket.l += 1;
+      } else {
+        bucket.d += 1;
+        bucket.pts += 1;
+      }
+    }
+
+    function renderMatchHistoryByWeek() {
+      if (matches.length === 0) {
+        historyContainer.innerHTML = `<p class="empty-games">No matches recorded yet.</p>`;
+        return;
+      }
+
+      const grouped = new Map();
+      matches.forEach((m, idx) => {
+        const weekNum = getMatchWeek(m, idx);
+        if (!grouped.has(weekNum)) {
+          grouped.set(weekNum, []);
         }
+        grouped.get(weekNum).push({ ...m, matchNumber: idx + 1 });
+      });
 
-        const oppLabel = g.singleForfeitLoss
-          ? "🚫 Forfeited (Incomplete Before 11PM WAT)"
-          : `vs ${oppInfo.flag} ${oppName}`;
+      const sortedWeeks = Array.from(grouped.keys()).sort((a, b) => b - a);
+
+      historyContainer.innerHTML = sortedWeeks.map(weekNum => {
+        const weekMatches = [...grouped.get(weekNum)].reverse();
+        const itemsHtml = weekMatches.map(m => {
+          if (m.unplayed && !m.doubleForfeit) {
+            return `<li>${m.home} vs ${m.away} <span class="queued-tag">QUEUED FOR TODAY (DUE 11PM WAT)</span></li>`;
+          }
+          const badge = m.doubleForfeit
+            ? `<span class="forfeit-tag">UNPLAYED LOSS (0-3)</span>`
+            : "";
+          return `<li>${m.home} ${m.homeGoals} - ${m.awayGoals} ${m.away}${badge}</li>`;
+        }).join("");
 
         return `
-          <div class="team-game-item">
-            <div class="game-left">
-              <span class="res-badge ${resClass}">${resCode}</span>
-              <div class="opp-info">
-                <div class="opp-name">${oppLabel}</div>
-                <div class="opp-player">${g.singleForfeitLoss ? "Auto-Completed Forfeit" : oppInfo.player} • MW ${g.weekNum} (${venueTag})</div>
-              </div>
+          <div class="mw-group">
+            <div class="mw-title">
+              <span>MATCH WEEK ${weekNum}</span>
+              <span class="mw-count">${weekMatches.length} ${weekMatches.length === 1 ? "Match" : "Matches"}</span>
             </div>
-            <div class="game-score">${gf} - ${ga}</div>
+            <ul>${itemsHtml}</ul>
           </div>
         `;
       }).join("");
     }
 
-    teamModal.classList.add("open");
-  }
+    function recalculateAndRender() {
+      teams = createFreshTeams();
 
-  function closeTeamHistoryModal() {
-    teamModal.classList.remove("open");
-  }
+      matches.forEach(m => {
+        if (m.unplayed && !m.doubleForfeit) return;
 
-  closeModalBtn.addEventListener("click", closeTeamHistoryModal);
-  teamModal.addEventListener("click", (e) => {
-    if (e.target === teamModal) closeTeamHistoryModal();
-  });
+        const home = teams.find(t => t.nation === m.home);
+        const away = teams.find(t => t.nation === m.away);
+        if (!home || !away) return;
 
-  function setSyncStatus(text, type = "") {
-    syncStatusEl.textContent = text;
-    syncStatusEl.className = "sync-status" + (type ? ` ${type}` : "");
-  }
+        const isDoubleLoss = Boolean(m.doubleForfeit);
 
-  function normalizeMatches(rawMatches) {
-    if (!Array.isArray(rawMatches)) return [];
-    return rawMatches
-      .filter(m =>
-        m &&
-        typeof m.home === "string" &&
-        typeof m.away === "string" &&
-        Number.isInteger(m.homeGoals) &&
-        Number.isInteger(m.awayGoals) &&
-        m.homeGoals >= 0 &&
-        m.awayGoals >= 0
-      )
-      .map(m => ({
-        home: m.home,
-        away: m.away,
-        homeGoals: m.homeGoals,
-        awayGoals: m.awayGoals,
-        ...(Number.isInteger(m.week) && m.week >= 1 ? { week: m.week } : {}),
-        ...(typeof m.dateKey === "string" ? { dateKey: m.dateKey } : {}),
-        ...(typeof m.winner === "string" ? { winner: m.winner } : {}),
-        ...(m.unplayed === true ? { unplayed: true } : {}),
-        ...(m.doubleForfeit === true ? { doubleForfeit: true } : {}),
-        ...(m.singleForfeitLoss === true ? { singleForfeitLoss: true } : {}),
-        ...(m.walkoverWin === true ? { walkoverWin: true } : {})
-      }));
-  }
+        applyMatchToBucket(home.overall, m.homeGoals, m.awayGoals, isDoubleLoss);
+        applyMatchToBucket(home.home, m.homeGoals, m.awayGoals, isDoubleLoss);
 
-  function saveLocalBackup() {
-    try {
-      localStorage.setItem("efwcMatches", JSON.stringify(matches));
-    } catch (err) {
-      // Ignore storage errors
-    }
-  }
+        applyMatchToBucket(away.overall, m.awayGoals, m.homeGoals, isDoubleLoss);
+        applyMatchToBucket(away.away, m.awayGoals, m.homeGoals, isDoubleLoss);
 
-  function loadLocalBackup() {
-    try {
-      const saved = JSON.parse(localStorage.getItem("efwcMatches"));
-      return normalizeMatches(saved);
-    } catch (err) {
-      return [];
-    }
-  }
-
-  function populateDropdowns() {
-    homeSelect.innerHTML = "";
-    awaySelect.innerHTML = "";
-    const sortedForMenu = [...initialRoster].sort((a, b) => a.nation.localeCompare(b.nation));
-
-    sortedForMenu.forEach((team, index) => {
-      const label = `${team.flag} ${team.nation} (${team.player})`;
-      homeSelect.add(new Option(label, team.nation));
-      awaySelect.add(new Option(label, team.nation));
-      if (index === 1) awaySelect.selectedIndex = 1;
-    });
-  }
-
-  function applyMatchToBucket(bucket, gf, ga, forcedOutcome = null) {
-    bucket.mp += 1;
-    bucket.gf += gf;
-    bucket.ga += ga;
-
-    if (forcedOutcome === "L") {
-      bucket.l += 1;
-    } else if (forcedOutcome === "W") {
-      bucket.w += 1;
-      bucket.pts += 3;
-    } else if (gf > ga) {
-      bucket.w += 1;
-      bucket.pts += 3;
-    } else if (gf < ga) {
-      bucket.l += 1;
-    } else {
-      bucket.d += 1;
-      bucket.pts += 1;
-    }
-  }
-
-  function renderMatchHistoryByWeek() {
-    if (matches.length === 0) {
-      historyContainer.innerHTML = `<p class="empty-games">No matches recorded yet.</p>`;
-      return;
-    }
-
-    const grouped = new Map();
-    matches.forEach((m, idx) => {
-      const weekNum = getMatchWeek(m, idx);
-      if (!grouped.has(weekNum)) {
-        grouped.set(weekNum, []);
-      }
-      grouped.get(weekNum).push({ ...m, matchNumber: idx + 1 });
-    });
-
-    const sortedWeeks = Array.from(grouped.keys()).sort((a, b) => b - a);
-
-    historyContainer.innerHTML = sortedWeeks.map(weekNum => {
-      const weekMatches = [...grouped.get(weekNum)].reverse();
-      const itemsHtml = weekMatches.map(m => {
-        if (m.unplayed && !m.doubleForfeit && !m.singleForfeitLoss && !m.walkoverWin) {
-          return `<li>${m.home} vs ${m.away} <span class="queued-tag">QUEUED (DUE 11PM WAT)</span></li>`;
-        }
-        if (m.singleForfeitLoss) {
-          return `<li>${m.home} 0 - 3 FORFEIT <span class="forfeit-tag">LOSS (AFTER 11PM WAT)</span></li>`;
-        }
-        if (m.walkoverWin) {
-          return `<li>${m.home} ${m.homeGoals} - ${m.awayGoals} ${m.away} <span class="queued-tag">ARGENTINA WIN • SCOTLAND LOSS</span></li>`;
-        }
-        const badge = m.doubleForfeit
-          ? `<span class="forfeit-tag">FORFEIT LOSS (0-3)</span>`
-          : "";
-        return `<li>${m.home} ${m.homeGoals} - ${m.awayGoals} ${m.away}${badge}</li>`;
-      }).join("");
-
-      return `
-        <div class="mw-group">
-          <div class="mw-title">
-            <span>MATCH WEEK ${weekNum}</span>
-            <span class="mw-count">${weekMatches.length} ${weekMatches.length === 1 ? "Match" : "Matches"}</span>
-          </div>
-          <ul>${itemsHtml}</ul>
-        </div>
-      `;
-    }).join("");
-  }
-
-  function computeStandingsSnapshot(matchList) {
-    const snapshotTeams = createFreshTeams();
-
-    matchList.forEach(m => {
-      if (m.unplayed && !m.doubleForfeit && !m.singleForfeitLoss && !m.walkoverWin) return;
-
-      const home = snapshotTeams.find(t => t.nation === m.home);
-      const away = snapshotTeams.find(t => t.nation === m.away);
-
-      if (m.singleForfeitLoss && home) {
-        applyMatchToBucket(home.overall, m.homeGoals, m.awayGoals, "L");
-        home.form.push("L");
-        return;
-      }
-
-      if (!home || !away) return;
-
-      if (m.walkoverWin) {
-        const argIsHome = home.nation === "ARGENTINA";
-        const argTeam = argIsHome ? home : away;
-        const scoTeam = argIsHome ? away : home;
-
-        applyMatchToBucket(argTeam.overall, 3, 0, "W");
-        applyMatchToBucket(scoTeam.overall, 0, 3, "L");
-
-        if (argIsHome) {
-          applyMatchToBucket(home.home, 3, 0, "W");
-          applyMatchToBucket(away.away, 0, 3, "L");
+        if (isDoubleLoss) {
+          home.form.push("L");
+          away.form.push("L");
+        } else if (m.homeGoals > m.awayGoals) {
+          home.form.push("W");
+          away.form.push("L");
+        } else if (m.awayGoals > m.homeGoals) {
+          away.form.push("W");
+          home.form.push("L");
         } else {
-          applyMatchToBucket(home.home, 0, 3, "L");
-          applyMatchToBucket(away.away, 3, 0, "W");
+          home.form.push("D");
+          away.form.push("D");
         }
+      });
 
-        argTeam.form.push("W");
-        scoTeam.form.push("L");
-        return;
-      }
+      const statKey = activeView === "form" ? "overall" : activeView;
 
-      const isDoubleLoss = Boolean(m.doubleForfeit);
-
-      applyMatchToBucket(home.overall, m.homeGoals, m.awayGoals, isDoubleLoss ? "L" : null);
-      applyMatchToBucket(home.home, m.homeGoals, m.awayGoals, isDoubleLoss ? "L" : null);
-
-      applyMatchToBucket(away.overall, m.awayGoals, m.homeGoals, isDoubleLoss ? "L" : null);
-      applyMatchToBucket(away.away, m.awayGoals, m.homeGoals, isDoubleLoss ? "L" : null);
-
-      if (isDoubleLoss) {
-        home.form.push("L");
-        away.form.push("L");
-      } else if (m.homeGoals > m.awayGoals) {
-        home.form.push("W");
-        away.form.push("L");
-      } else if (m.awayGoals > m.homeGoals) {
-        away.form.push("W");
-        home.form.push("L");
-      } else {
-        home.form.push("D");
-        away.form.push("D");
-      }
-    });
-
-    return snapshotTeams;
-  }
-
-  function getIncompleteTeams(requiredMp) {
-    const snapshot = computeStandingsSnapshot(matches);
-    return snapshot
-      .filter(t => t.overall.mp < requiredMp)
-      .map(t => `${t.nation} (${t.overall.mp}/${requiredMp})`);
-  }
-
-  function recalculateAndRender() {
-    teams = computeStandingsSnapshot(matches);
-    const wat = getWatTimeInfo();
-
-    const statKey = activeView === "form" ? "overall" : activeView;
-
-    teams.sort((a, b) => {
-      const statA = a[statKey];
-      const statB = b[statKey];
-      const gdA = statA.gf - statA.ga;
-      const gdB = statB.gf - statB.ga;
-      if (statB.pts !== statA.pts) return statB.pts - statA.pts;
-      if (gdB !== gdA) return gdB - gdA;
-      if (statB.gf !== statA.gf) return statB.gf - statA.gf;
-      return a.nation.localeCompare(b.nation);
-    });
-
-    if (activeView === "form") {
-      tableHead.innerHTML = `
-        <tr>
-          <th>#</th>
-          <th class="left">Nation / Player</th>
-          <th>MP</th>
-          <th>LAST 5</th>
-          <th>PTS</th>
-        </tr>
-      `;
-    } else {
-      tableHead.innerHTML = `
-        <tr>
-          <th>#</th>
-          <th class="left">Nation / Player</th>
-          <th>MP</th>
-          <th>W</th>
-          <th>D</th>
-          <th>L</th>
-          <th>G</th>
-          <th>GD</th>
-          ${showWinRateCol ? "<th>WIN%</th>" : ""}
-          <th>PTS</th>
-        </tr>
-      `;
-    }
-
-    tableBody.innerHTML = "";
-    teams.forEach((t, index) => {
-      const rank = index + 1;
-      const stats = t[statKey];
-      const gd = stats.gf - stats.ga;
-      const gdText = gd > 0 ? "+" + gd : gd;
-      const winPct = stats.mp > 0 ? `${Math.round((stats.w / stats.mp) * 100)}%` : "0%";
-      const isShort = t.overall.mp < wat.requiredMp;
-
-      let badgeClass = "rank-badge";
-      if (rank <= 5) {
-        badgeClass += " rank-top5";
-      }
-
-      const row = document.createElement("tr");
-      row.className = "team-row";
-      row.title = `Tap to view ${t.nation}'s played games`;
-
-      const mpDisplay = isShort
-        ? `<span style="color:#ff5c5c;font-weight:700;">${stats.mp}/${wat.requiredMp}</span>`
-        : `${stats.mp}`;
+      teams.sort((a, b) => {
+        const statA = a[statKey];
+        const statB = b[statKey];
+        const gdA = statA.gf - statA.ga;
+        const gdB = statB.gf - statB.ga;
+        if (statB.pts !== statA.pts) return statB.pts - statA.pts;
+        if (gdB !== gdA) return gdB - gdA;
+        if (statB.gf !== statA.gf) return statB.gf - statA.gf;
+        return a.nation.localeCompare(b.nation);
+      });
 
       if (activeView === "form") {
-        const lastFive = t.form.slice(-5);
-        const formHtml = lastFive.length === 0
-          ? `<span class="form-empty">—</span>`
-          : `<div class="form-pills">${lastFive.map(res => {
-              const cls = res === "W" ? "form-w" : res === "D" ? "form-d" : "form-l";
-              return `<span class="form-badge ${cls}">${res}</span>`;
-            }).join("")}</div>`;
-
-        row.innerHTML = `
-          <td><span class="${badgeClass}">${rank}.</span></td>
-          <td class="left">
-            <span class="nation">${t.flag} ${t.nation}<span class="tap-hint">›</span></span>
-            <span class="player">${t.player}</span>
-          </td>
-          <td>${mpDisplay}</td>
-          <td>${formHtml}</td>
-          <td class="pts">${stats.pts}</td>
+        tableHead.innerHTML = `
+          <tr>
+            <th>#</th>
+            <th class="left">Nation / Player</th>
+            <th>MP</th>
+            <th>LAST 5</th>
+            <th>PTS</th>
+          </tr>
         `;
       } else {
-        row.innerHTML = `
-          <td><span class="${badgeClass}">${rank}.</span></td>
-          <td class="left">
-            <span class="nation">${t.flag} ${t.nation}<span class="tap-hint">›</span></span>
-            <span class="player">${t.player}</span>
-          </td>
-          <td>${mpDisplay}</td>
-          <td>${stats.w}</td>
-          <td>${stats.d}</td>
-          <td>${stats.l}</td>
-          <td class="goals-col">${stats.gf}:${stats.ga}</td>
-          <td>${gdText}</td>
-          ${showWinRateCol ? `<td>${winPct}</td>` : ""}
-          <td class="pts">${stats.pts}</td>
+        tableHead.innerHTML = `
+          <tr>
+            <th>#</th>
+            <th class="left">Nation / Player</th>
+            <th>MP</th>
+            <th>W</th>
+            <th>D</th>
+            <th>L</th>
+            <th>G</th>
+            <th>GD</th>
+            ${showWinRateCol ? "<th>WIN%</th>" : ""}
+            <th>PTS</th>
+          </tr>
         `;
       }
 
-      row.addEventListener("click", () => openTeamHistoryModal(t));
-      tableBody.appendChild(row);
-    });
+      tableBody.innerHTML = "";
+      teams.forEach((t, index) => {
+        const rank = index + 1;
+        const stats = t[statKey];
+        const gd = stats.gf - stats.ga;
+        const gdText = gd > 0 ? "+" + gd : gd;
+        const winPct = stats.mp > 0 ? `${Math.round((stats.w / stats.mp) * 100)}%` : "0%";
 
-    renderMatchHistoryByWeek();
-  }
+        let badgeClass = "rank-badge";
+        if (rank <= 5) {
+          badgeClass += " rank-top5";
+        }
 
-  async function persistMatches(nextMatches) {
-    const cleaned = normalizeMatches(nextMatches);
-    matches = cleaned;
-    saveLocalBackup();
-    recalculateAndRender();
+        const row = document.createElement("tr");
+        row.className = "team-row";
+        row.title = `Tap to view ${t.nation}'s played games`;
 
-    if (!matchesRef) {
-      setSyncStatus("Local only — create Realtime DB in Firebase", "warn");
-      return;
+        if (activeView === "form") {
+          const lastFive = t.form.slice(-5);
+          const formHtml = lastFive.length === 0
+            ? `<span class="form-empty">—</span>`
+            : `<div class="form-pills">${lastFive.map(res => {
+                const cls = res === "W" ? "form-w" : res === "D" ? "form-d" : "form-l";
+                return `<span class="form-badge ${cls}">${res}</span>`;
+              }).join("")}</div>`;
+
+          row.innerHTML = `
+            <td><span class="${badgeClass}">${rank}.</span></td>
+            <td class="left">
+              <span class="nation">${t.flag} ${t.nation}<span class="tap-hint">›</span></span>
+              <span class="player">${t.player}</span>
+            </td>
+            <td>${stats.mp}</td>
+            <td>${formHtml}</td>
+            <td class="pts">${stats.pts}</td>
+          `;
+        } else {
+          row.innerHTML = `
+            <td><span class="${badgeClass}">${rank}.</span></td>
+            <td class="left">
+              <span class="nation">${t.flag} ${t.nation}<span class="tap-hint">›</span></span>
+              <span class="player">${t.player}</span>
+            </td>
+            <td>${stats.mp}</td>
+            <td>${stats.w}</td>
+            <td>${stats.d}</td>
+            <td>${stats.l}</td>
+            <td class="goals-col">${stats.gf}:${stats.ga}</td>
+            <td>${gdText}</td>
+            ${showWinRateCol ? `<td>${winPct}</td>` : ""}
+            <td class="pts">${stats.pts}</td>
+          `;
+        }
+
+        row.addEventListener("click", () => openTeamHistoryModal(t));
+        tableBody.appendChild(row);
+      });
+
+      renderMatchHistoryByWeek();
     }
 
-    try {
-      await set(matchesRef, cleaned);
-      setSyncStatus("Live across all phones", "live");
-    } catch (err) {
-      setSyncStatus("Sync error — check Realtime DB & rules", "warn");
-      errorMsg.textContent = "Could not sync to Firebase. Make sure Realtime Database is created.";
-    }
-  }
+    async function persistMatches(nextMatches) {
+      const cleaned = normalizeMatches(nextMatches);
+      matches = cleaned;
+      saveLocalBackup();
+      recalculateAndRender();
 
-  // At 11:00 PM WAT:
-  // 1) Resolves queued unplayed matches: ARGENTINA vs SCOTLAND -> ARGENTINA win (3-0), SCOTLAND loss; all other unfinished pairs -> loss.
-  // 2) Completes any team below requiredMp (default 5) with a forfeit loss per missing match.
-  async function enforce11PmForfeitsIfDue(wat) {
-    if (!firebaseReady || forfeitCheckInProgress) return;
-    if (wat.minutesOfDay < DAILY_LOCK_MINUTES) return;
-
-    const cutoffRunId = `${wat.dateKey}_mp${wat.requiredMp}_v2`;
-    const localKey = `efwc_forfeit_${cutoffRunId}`;
-    if (localStorage.getItem(localKey) === "done") return;
-
-    forfeitCheckInProgress = true;
-    try {
-      const cutoffRef = ref(db, `efwc2026/cutoffs/${cutoffRunId}`);
-      const snap = await get(cutoffRef);
-      if (snap.exists() && snap.val() === true) {
-        localStorage.setItem(localKey, "done");
+      if (!matchesRef) {
+        setSyncStatus("Local only — create Realtime DB in Firebase", "warn");
         return;
       }
 
-      let changed = false;
-      const workingMatches = matches.map(m => {
-        const isTodayUnplayed = m.unplayed === true && (!m.dateKey || m.dateKey === wat.dateKey);
-        if (!isTodayUnplayed) return m;
+      try {
+        await set(matchesRef, cleaned);
+        setSyncStatus("Live across all phones", "live");
+      } catch (err) {
+        setSyncStatus("Sync error — check Realtime DB & rules", "warn");
+        errorMsg.textContent = "Could not sync to Firebase. Make sure Realtime Database is created.";
+      }
+    }
 
-        changed = true;
-        if (isArgentinaVsScotland(m)) {
-          const homeIsArg = m.home === "ARGENTINA";
+    // At 11:00 PM WAT, any match queued for today that hasn't been played gets a double loss (0-3 vs 0-3, 0 pts)
+    async function enforceDailyForfeitsIfDue(wat) {
+      if (wat.minutesOfDay < DAILY_LOCK_MINUTES) return;
+
+      const forfeitKey = `efwc_double_forfeit_${wat.dateKey}`;
+      if (localStorage.getItem(forfeitKey) === "done") return;
+
+      let changed = false;
+      const updated = matches.map(m => {
+        const isTodayUnplayed = m.unplayed === true && (!m.dateKey || m.dateKey === wat.dateKey);
+        if (isTodayUnplayed) {
+          changed = true;
           return {
             ...m,
             unplayed: false,
-            walkoverWin: true,
-            winner: "ARGENTINA",
-            homeGoals: homeIsArg ? 3 : 0,
-            awayGoals: homeIsArg ? 0 : 3
+            doubleForfeit: true,
+            homeGoals: 0,
+            awayGoals: 3
           };
         }
-
-        return {
-          ...m,
-          unplayed: false,
-          doubleForfeit: true,
-          homeGoals: 0,
-          awayGoals: 3
-        };
+        return m;
       });
 
-      const currentSnapshot = computeStandingsSnapshot(workingMatches);
-      for (const team of currentSnapshot) {
-        const missingCount = Math.max(0, wat.requiredMp - team.overall.mp);
-        for (let i = 0; i < missingCount; i++) {
-          workingMatches.push({
-            home: team.nation,
-            away: "FORFEIT (11PM WAT)",
-            homeGoals: 0,
-            awayGoals: 3,
-            dateKey: wat.dateKey,
-            singleForfeitLoss: true
-          });
-          changed = true;
-        }
-      }
-
-      await set(cutoffRef, true);
-      localStorage.setItem(localKey, "done");
-
+      localStorage.setItem(forfeitKey, "done");
       if (changed) {
-        await persistMatches(workingMatches);
-      }
-    } catch (err) {
-      // Retries automatically on next tick
-    } finally {
-      forfeitCheckInProgress = false;
-    }
-  }
-
-  function runThursdayAutoUpgrade(wat) {
-    const maintKey = `efwc_thu_upgrade_${wat.dateKey}`;
-    const savedRun = localStorage.getItem(maintKey);
-
-    if (savedRun) {
-      try {
-        const parsed = JSON.parse(savedRun);
-        showWinRateCol = Boolean(parsed.winRateAdded);
-        return parsed.upgrades || [];
-      } catch (err) {
-        // Continue
+        await persistMatches(updated);
       }
     }
 
-    if (!isThursdayMaintenanceActive(wat)) {
-      return [];
-    }
+    // Thursday 12:00 AM - 8:00 AM WAT: keeps table & standings intact, automatically adds missing enhancements
+    function runThursdayAutoUpgrade(wat) {
+      const maintKey = `efwc_thu_upgrade_${wat.dateKey}`;
+      const savedRun = localStorage.getItem(maintKey);
 
-    const appliedUpgrades = [];
-    const headerCells = Array.from(tableHead.querySelectorAll("th")).map(th =>
-      th.textContent.trim().toUpperCase()
-    );
-
-    if (!headerCells.includes("GD")) {
-      appliedUpgrades.push("Goal Difference (GD) verified");
-    }
-    if (!headerCells.includes("WIN%")) {
-      showWinRateCol = true;
-      appliedUpgrades.push("Win Rate (WIN%) column added");
-    }
-    appliedUpgrades.push("Form & Matchweek groupings verified (data preserved)");
-
-    localStorage.setItem(
-      maintKey,
-      JSON.stringify({
-        winRateAdded: showWinRateCol,
-        upgrades: appliedUpgrades
-      })
-    );
-
-    return appliedUpgrades;
-  }
-
-  function applyLockStateToUi() {
-    const wat = getWatTimeInfo();
-    const locked = isActionBlocked(wat);
-    const hardLockedNow = isHardLocked(wat);
-    const isWarning = isWarningWindowActive(wat);
-    const isThuMaint = isThursdayMaintenanceActive(wat);
-    const upgrades = runThursdayAutoUpgrade(wat);
-
-    enforce11PmForfeitsIfDue(wat);
-
-    const adminControls = document.querySelectorAll("[data-admin-action='true']");
-    adminControls.forEach(el => {
-      el.disabled = locked;
-    });
-    homeSelect.disabled = locked;
-    awaySelect.disabled = locked;
-    homeScoreInput.disabled = locked;
-    awayScoreInput.disabled = locked;
-    matchWeekSelect.disabled = locked;
-
-    scheduleBanner.className = "schedule-banner";
-    scheduleUpgradeLog.textContent = "";
-
-    const incompleteTeams = getIncompleteTeams(wat.requiredMp);
-
-    if (isThuMaint) {
-      scheduleBanner.classList.add("maintenance");
-      scheduleBannerText.textContent = isSpecialOverrideActive
-        ? "🛠️ Thursday Maintenance Override Active — Admin edits unlocked."
-        : "🛠️ Thursday Maintenance & Auto-Upgrade (12:00 AM – 8:00 AM WAT): Table preserved & locked until 8:00 AM WAT.";
-      if (upgrades.length > 0) {
-        scheduleUpgradeLog.textContent = "Auto-applied: " + upgrades.join(" • ");
-      }
-    } else if (hardLockedNow) {
-      scheduleBanner.classList.add("locked");
-      scheduleBannerText.textContent = isSpecialOverrideActive
-        ? `🔓 Special Override Active After 11:00 PM WAT (Target: ${wat.requiredMp} MP).`
-        : `🔒 Locked After 11:00 PM WAT (Unlocks 8:00 AM WAT): Teams under ${wat.requiredMp} MP get forfeit losses (ARG vs SCO: ARG win).`;
-    } else if (isWarning) {
-      scheduleBanner.classList.add("warning");
-      scheduleBannerText.textContent =
-        `⏳ Final Call (${formatMinutesLeft(wat)} left to 11:00 PM WAT): Target is ${wat.requiredMp} MP before forfeit losses apply.`;
-      if (incompleteTeams.length > 0) {
-        scheduleUpgradeLog.textContent = "Incomplete (< " + wat.requiredMp + " MP): " + incompleteTeams.join(", ");
-      }
-    } else {
-      scheduleBanner.classList.add("active");
-      scheduleBannerText.textContent =
-        `⚽ Live Window (Cutoff 11:00 PM WAT • ${formatMinutesLeft(wat)} left): Complete ${wat.requiredMp} MP to avoid forfeit loss.`;
-      if (incompleteTeams.length > 0) {
-        scheduleUpgradeLog.textContent = `Under ${wat.requiredMp} MP (${incompleteTeams.length}): ` + incompleteTeams.slice(0, 6).join(", ") + (incompleteTeams.length > 6 ? "..." : "");
-      }
-    }
-
-    recalculateAndRender();
-  }
-
-  function initFirebaseSync() {
-    matches = loadLocalBackup();
-    recalculateAndRender();
-
-    try {
-      const app = initializeApp(firebaseConfig);
-      db = getDatabase(app);
-      matchesRef = ref(db, "efwc2026/matches");
-
-      onValue(
-        matchesRef,
-        (snapshot) => {
-          const val = snapshot.val();
-          matches = normalizeMatches(val || []);
-          firebaseReady = true;
-          saveLocalBackup();
-          applyLockStateToUi();
-          setSyncStatus("Live across all phones", "live");
-        },
-        () => {
-          setSyncStatus("Local fallback — check Firebase Realtime DB", "warn");
+      if (savedRun) {
+        try {
+          const parsed = JSON.parse(savedRun);
+          showWinRateCol = Boolean(parsed.winRateAdded);
+          return parsed.upgrades || [];
+        } catch (err) {
+          // Continue to evaluate
         }
+      }
+
+      if (!isThursdayMaintenanceActive(wat)) {
+        return [];
+      }
+
+      const appliedUpgrades = [];
+      const headerCells = Array.from(tableHead.querySelectorAll("th")).map(th =>
+        th.textContent.trim().toUpperCase()
       );
-    } catch (err) {
-      setSyncStatus("Local fallback — Firebase unavailable", "warn");
-    }
-  }
 
-  queueTodayBtn.addEventListener("click", async () => {
-    if (isActionBlocked()) {
-      errorMsg.textContent = "Table is locked (11:00 PM – 8:00 AM WAT or Thursday maintenance).";
-      return;
-    }
+      if (!headerCells.includes("GD")) {
+        appliedUpgrades.push("Goal Difference (GD) verified");
+      }
+      if (!headerCells.includes("WIN%")) {
+        showWinRateCol = true;
+        appliedUpgrades.push("Win Rate (WIN%) column added");
+      }
+      appliedUpgrades.push("Form & Matchweek groupings verified (data preserved)");
 
-    const home = homeSelect.value;
-    const away = awaySelect.value;
-    const selectedWeek = matchWeekSelect.value;
-    const wat = getWatTimeInfo();
+      localStorage.setItem(
+        maintKey,
+        JSON.stringify({
+          winRateAdded: showWinRateCol,
+          upgrades: appliedUpgrades
+        })
+      );
 
-    if (home === away) {
-      errorMsg.textContent = "Select two different nations.";
-      return;
-    }
-
-    errorMsg.textContent = "";
-    const queuedMatch = {
-      home,
-      away,
-      homeGoals: 0,
-      awayGoals: 0,
-      dateKey: wat.dateKey,
-      unplayed: true
-    };
-    if (selectedWeek !== "auto") {
-      queuedMatch.week = parseInt(selectedWeek, 10);
+      return appliedUpgrades;
     }
 
-    queueTodayBtn.disabled = true;
-    await persistMatches([...matches, queuedMatch]);
-    queueTodayBtn.disabled = false;
-    applyLockStateToUi();
-  });
+    function applyLockStateToUi() {
+      const wat = getWatTimeInfo();
+      const locked = isHardLocked(wat);
+      const isThuMaint = isThursdayMaintenanceActive(wat);
+      const upgrades = runThursdayAutoUpgrade(wat);
 
-  submitMatchBtn.addEventListener("click", async () => {
-    if (isActionBlocked()) {
-      errorMsg.textContent = "Table is locked (11:00 PM – 8:00 AM WAT or Thursday maintenance).";
-      return;
-    }
+      enforceDailyForfeitsIfDue(wat);
 
-    const home = homeSelect.value;
-    const away = awaySelect.value;
-    const homeGoals = parseInt(homeScoreInput.value, 10);
-    const awayGoals = parseInt(awayScoreInput.value, 10);
-    const selectedWeek = matchWeekSelect.value;
-    const wat = getWatTimeInfo();
+      const adminControls = document.querySelectorAll("[data-admin-action='true']");
+      adminControls.forEach(el => {
+        el.disabled = locked;
+      });
+      homeSelect.disabled = locked;
+      awaySelect.disabled = locked;
+      homeScoreInput.disabled = locked;
+      awayScoreInput.disabled = locked;
+      matchWeekSelect.disabled = locked;
 
-    if (home === away) {
-      errorMsg.textContent = "Select two different nations.";
-      return;
-    }
-    if (isNaN(homeGoals) || isNaN(awayGoals) || homeGoals < 0 || awayGoals < 0) {
-      errorMsg.textContent = "Enter valid goal numbers.";
-      return;
-    }
+      scheduleBanner.className = "schedule-banner";
+      scheduleUpgradeLog.textContent = "";
 
-    errorMsg.textContent = "";
-    const newMatch = { home, away, homeGoals, awayGoals, dateKey: wat.dateKey };
-    if (selectedWeek !== "auto") {
-      newMatch.week = parseInt(selectedWeek, 10);
-    }
-
-    const updated = [...matches, newMatch];
-    homeScoreInput.value = 0;
-    awayScoreInput.value = 0;
-
-    submitMatchBtn.disabled = true;
-    await persistMatches(updated);
-    submitMatchBtn.disabled = false;
-    applyLockStateToUi();
-  });
-
-  undoBtn.addEventListener("click", async () => {
-    if (isActionBlocked()) {
-      errorMsg.textContent = "Table is locked right now.";
-      return;
-    }
-    if (matches.length === 0) return;
-    errorMsg.textContent = "";
-    const updated = matches.slice(0, -1);
-    undoBtn.disabled = true;
-    await persistMatches(updated);
-    undoBtn.disabled = false;
-    applyLockStateToUi();
-  });
-
-  resetBtn.addEventListener("click", async () => {
-    if (isActionBlocked()) {
-      errorMsg.textContent = "Table is locked right now.";
-      return;
-    }
-    errorMsg.textContent = "";
-    resetBtn.disabled = true;
-    await persistMatches([]);
-    resetBtn.disabled = false;
-    applyLockStateToUi();
-  });
-
-  document.addEventListener("click", function (e) {
-    const btn = e.target.closest("button");
-    if (!btn) return;
-
-    const label = btn.textContent.trim().toLowerCase();
-    if (
-      label.includes("update standings") ||
-      label.includes("reset all") ||
-      label.includes("undo last") ||
-      label.includes("queue today's match")
-    ) {
-      const lockedRightNow = isHardLocked();
-
-      if (lockedRightNow && !isSpecialOverrideActive) {
-        const specialEntered = prompt("Locked after 11:00 PM WAT. Enter Special Override PIN:");
-        if (specialEntered !== null && specialEntered.trim() === SPECIAL_OVERRIDE_PIN) {
-          isSpecialOverrideActive = true;
-          isAdminUnlocked = true;
-          errorMsg.textContent = "";
-          applyLockStateToUi();
-          return;
+      if (isThuMaint) {
+        scheduleBanner.classList.add("maintenance");
+        scheduleBannerText.textContent =
+          "🛠️ Thursday Maintenance & Auto-Upgrade (12:00 AM – 8:00 AM WAT): Table preserved & locked even with Admin PIN until 8:00 AM WAT.";
+        if (upgrades.length > 0) {
+          scheduleUpgradeLog.textContent = "Auto-applied: " + upgrades.join(" • ");
         }
+      } else if (locked) {
+        scheduleBanner.classList.add("locked");
+        scheduleBannerText.textContent =
+          "🔒 Table Locked (11:00 PM – 8:00 AM WAT): Nobody can update with PIN. Unplayed daily matches receive a loss. Unlocks at 8:00 AM WAT.";
+      }
 
-        e.stopImmediatePropagation();
-        e.preventDefault();
-        if (specialEntered !== null) {
-          alert("Wrong Special PIN. Override denied.");
-        }
+      recalculateAndRender();
+    }
+
+    function initFirebaseSync() {
+      matches = loadLocalBackup();
+      recalculateAndRender();
+
+      try {
+        const app = initializeApp(firebaseConfig);
+        db = getDatabase(app);
+        matchesRef = ref(db, "efwc2026/matches");
+
+        onValue(
+          matchesRef,
+          (snapshot) => {
+            const val = snapshot.val();
+            matches = normalizeMatches(val || []);
+            saveLocalBackup();
+            recalculateAndRender();
+            setSyncStatus("Live across all phones", "live");
+          },
+          () => {
+            setSyncStatus("Local fallback — check Firebase Realtime DB", "warn");
+          }
+        );
+      } catch (err) {
+        setSyncStatus("Local fallback — Firebase unavailable", "warn");
+      }
+    }
+
+    queueTodayBtn.addEventListener("click", async () => {
+      if (isHardLocked()) {
+        errorMsg.textContent = "Table is locked (11:00 PM – 8:00 AM WAT or Thursday maintenance).";
         return;
       }
 
-      if (!lockedRightNow && !isAdminUnlocked) {
+      const home = homeSelect.value;
+      const away = awaySelect.value;
+      const selectedWeek = matchWeekSelect.value;
+      const wat = getWatTimeInfo();
+
+      if (home === away) {
+        errorMsg.textContent = "Select two different nations.";
+        return;
+      }
+
+      errorMsg.textContent = "";
+      const queuedMatch = {
+        home,
+        away,
+        homeGoals: 0,
+        awayGoals: 0,
+        dateKey: wat.dateKey,
+        unplayed: true
+      };
+      if (selectedWeek !== "auto") {
+        queuedMatch.week = parseInt(selectedWeek, 10);
+      }
+
+      queueTodayBtn.disabled = true;
+      await persistMatches([...matches, queuedMatch]);
+      queueTodayBtn.disabled = false;
+      applyLockStateToUi();
+    });
+
+    submitMatchBtn.addEventListener("click", async () => {
+      if (isHardLocked()) {
+        errorMsg.textContent = "Table is locked (11:00 PM – 8:00 AM WAT or Thursday maintenance).";
+        return;
+      }
+
+      const home = homeSelect.value;
+      const away = awaySelect.value;
+      const homeGoals = parseInt(homeScoreInput.value, 10);
+      const awayGoals = parseInt(awayScoreInput.value, 10);
+      const selectedWeek = matchWeekSelect.value;
+      const wat = getWatTimeInfo();
+
+      if (home === away) {
+        errorMsg.textContent = "Select two different nations.";
+        return;
+      }
+      if (isNaN(homeGoals) || isNaN(awayGoals) || homeGoals < 0 || awayGoals < 0) {
+        errorMsg.textContent = "Enter valid goal numbers.";
+        return;
+      }
+
+      errorMsg.textContent = "";
+      const newMatch = { home, away, homeGoals, awayGoals, dateKey: wat.dateKey };
+      if (selectedWeek !== "auto") {
+        newMatch.week = parseInt(selectedWeek, 10);
+      }
+
+      const updated = [...matches, newMatch];
+      homeScoreInput.value = 0;
+      awayScoreInput.value = 0;
+
+      submitMatchBtn.disabled = true;
+      await persistMatches(updated);
+      submitMatchBtn.disabled = false;
+      applyLockStateToUi();
+    });
+
+    undoBtn.addEventListener("click", async () => {
+      if (isHardLocked()) {
+        errorMsg.textContent = "Table is locked right now.";
+        return;
+      }
+      if (matches.length === 0) return;
+      errorMsg.textContent = "";
+      const updated = matches.slice(0, -1);
+      undoBtn.disabled = true;
+      await persistMatches(updated);
+      undoBtn.disabled = false;
+      applyLockStateToUi();
+    });
+
+    resetBtn.addEventListener("click", async () => {
+      if (isHardLocked()) {
+        errorMsg.textContent = "Table is locked right now.";
+        return;
+      }
+      errorMsg.textContent = "";
+      resetBtn.disabled = true;
+      await persistMatches([]);
+      resetBtn.disabled = false;
+      applyLockStateToUi();
+    });
+
+    const ADMIN_PIN = "2026";
+    let isAdminUnlocked = false;
+
+    document.addEventListener("click", function (e) {
+      const btn = e.target.closest("button");
+      if (!btn) return;
+
+      const label = btn.textContent.trim().toLowerCase();
+      if (
+        label.includes("update standings") ||
+        label.includes("reset all") ||
+        label.includes("undo last") ||
+        label.includes("queue today's match")
+      ) {
+        if (isHardLocked()) {
+          e.stopImmediatePropagation();
+          e.preventDefault();
+          alert("Table is locked during 11:00 PM – 8:00 AM WAT (and Thursday 12:00 AM – 8:00 AM WAT maintenance). Even with the PIN, changes are blocked.");
+          return;
+        }
+
+        if (isAdminUnlocked) return;
+
         const entered = prompt("Enter Admin PIN:");
         if (entered !== null && entered.trim() === ADMIN_PIN) {
           isAdminUnlocked = true;
@@ -982,11 +1485,12 @@
           }
         }
       }
-    }
-  }, true);
+    }, true);
 
-  populateDropdowns();
-  initFirebaseSync();
-  applyLockStateToUi();
-  setInterval(applyLockStateToUi, 15000);
-</script>
+    populateDropdowns();
+    initFirebaseSync();
+    applyLockStateToUi();
+    setInterval(applyLockStateToUi, 15000);
+  </script>
+</body>
+</html>
