@@ -11,7 +11,7 @@
       background-color: #160624;
       color: #f8fafc;
       margin: 0;
-      padding: 12px 12px 86px 12px;
+      padding: 12px 12px 24px 12px;
     }
 
     /* Splash Screen Overlay */
@@ -317,7 +317,7 @@
     .legend-dot { width: 10px; height: 10px; border-radius: 3px; background-color: #1d63dc; display: inline-block; }
     .rewards-list { padding-left: 16px; color: #5b5468; font-weight: 600; line-height: 1.45; }
 
-    /* Fixtures Cards + SportyBet 1X2 Odds */
+    /* Fixtures Cards + 1X2 Odds */
     .fixture-card {
       background-color: #160624;
       border: 1px solid #4a2668;
@@ -384,11 +384,6 @@
     }
     .odd-btn .k { color: #c4b5d6; font-weight: 800; }
     .odd-btn .v { color: #33ea8c; font-weight: 900; font-size: 12px; }
-    .odd-btn.selected {
-      background: #143b29;
-      border-color: #33ea8c;
-      box-shadow: 0 0 0 1px #33ea8c;
-    }
     .odds-note {
       margin-top: 5px;
       font-size: 9.5px;
@@ -397,49 +392,18 @@
       justify-content: space-between;
     }
 
-    /* Sticky Bottom Betslip Bar */
-    .betslip-bar {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      z-index: 900;
-      background: #1b1e23;
-      border-top: 2px solid #e41e26;
-      padding: 8px 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.55);
-    }
-    .betslip-info { font-size: 11.5px; line-height: 1.25; }
-    .betslip-info strong { color: #33ea8c; }
-    .betslip-controls { display: flex; align-items: center; gap: 6px; }
-    .betslip-stake {
-      width: 78px;
-      padding: 6px;
-      font-size: 12px;
-      font-weight: 800;
-      text-align: right;
-    }
-    .betslip-clear {
-      background: #374151;
-      color: #f8fafc;
-      padding: 7px 10px;
-      font-size: 11px;
-    }
-
-    /* News Cards */
+    /* News Cards & Emoji Reactions */
     .news-card {
-      display: grid;
-      grid-template-columns: 74px 1fr;
-      gap: 10px;
       background-color: #160624;
       border: 1px solid #4a2668;
       border-radius: 10px;
       padding: 10px;
-      margin-bottom: 9px;
+      margin-bottom: 10px;
+    }
+    .news-top {
+      display: grid;
+      grid-template-columns: 74px 1fr;
+      gap: 10px;
       align-items: start;
     }
     .news-thumb {
@@ -463,6 +427,123 @@
       align-items: center;
       font-size: 10px;
       color: #c4b5d6;
+    }
+    .reactions-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 9px;
+      padding-top: 8px;
+      border-top: 1px solid #35164f;
+    }
+    .react-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #240c38;
+      border: 1px solid #4a2668;
+      color: #f8fafc;
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .react-pill.active {
+      background: rgba(234, 179, 8, 0.2);
+      border-color: #facc15;
+      color: #fef08a;
+    }
+    .react-add-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px dashed #6b468f;
+      color: #e9d5ff;
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    /* Emoji Picker Bottom Sheet */
+    .emoji-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 1200;
+      background: rgba(10, 2, 18, 0.78);
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .emoji-backdrop.open { display: flex; }
+    .emoji-sheet {
+      width: 100%;
+      max-width: 480px;
+      max-height: 75vh;
+      background: #240c38;
+      border: 1px solid #4a2668;
+      border-bottom: none;
+      border-radius: 18px 18px 0 0;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .emoji-sheet-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .emoji-sheet-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: #facc15;
+      margin: 0;
+    }
+    .custom-emoji-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 6px;
+    }
+    .emoji-tabs {
+      display: flex;
+      gap: 5px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+    .emoji-cat-btn {
+      background: #160624;
+      color: #c4b5d6;
+      border: 1px solid #4a2668;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+    .emoji-cat-btn.active {
+      background: #eab308;
+      color: #160624;
+      border-color: #facc15;
+    }
+    .emoji-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      overflow-y: auto;
+      max-height: 240px;
+      padding-right: 2px;
+    }
+    .emoji-cell {
+      background: #160624;
+      border: 1px solid #3c1b57;
+      border-radius: 8px;
+      font-size: 22px;
+      padding: 6px 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     /* History */
@@ -670,19 +751,24 @@
     </section>
   </div>
 
-  <!-- SportyBet-Style Compact Betslip Bar -->
-  <div class="betslip-bar" id="betslip-bar">
-    <div class="betslip-info">
-      <div><span id="slip-legs">0 legs</span> • Odd: <strong id="slip-odd">1.00</strong></div>
-      <div>Est. Win: <strong id="slip-win">₦0</strong></div>
-    </div>
-    <div class="betslip-controls">
-      <input type="number" id="slip-stake" class="betslip-stake" min="1" value="1000" aria-label="Stake in NGN">
-      <button type="button" id="slip-clear-btn" class="betslip-clear">Clear</button>
+  <!-- EMOJI PICKER BOTTOM SHEET -->
+  <div id="emoji-backdrop" class="emoji-backdrop" role="dialog" aria-modal="true">
+    <div class="emoji-sheet">
+      <div class="emoji-sheet-head">
+        <h3 class="emoji-sheet-title">React with any emoji</h3>
+        <button type="button" id="close-emoji-btn" class="close-btn">Close</button>
+      </div>
+      <div class="custom-emoji-row">
+        <input type="text" id="custom-emoji-input" placeholder="Type or paste any emoji...">
+        <button type="button" id="custom-emoji-send-btn" class="admin-btn">React</button>
+      </div>
+      <input type="text" id="emoji-search-input" placeholder="Search emojis (e.g. fire, goal, heart)...">
+      <div id="emoji-cats" class="emoji-tabs"></div>
+      <div id="emoji-grid" class="emoji-grid"></div>
     </div>
   </div>
 
-  <!-- ADMIN DESK MODAL (Fixtures + News with Flag/URL/Gallery Photo) -->
+  <!-- ADMIN DESK MODAL -->
   <div id="admin-modal" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal-box">
       <div class="modal-header">
@@ -840,6 +926,25 @@
     const ELEVEN_OCLOCK_CODE = "1100";
     const ODDS_MARGIN = 0.06;
 
+    const EMOJI_CATEGORIES = {
+      "Quick": ["🔥", "❤️", "😂", "👍", "⚽", "🏆", "🐐", "😍", "😮", "😢", "😡", "👏", "💯", "🙌", "🤯", "🥶", "💀", "😭", "🤝", "⚡", "👑"],
+      "Smileys": ["😀", "😃", "😄", "😁", "😆", "😅", "🤣", "😂", "🙂", "😉", "😊", "😍", "🥰", "😘", "😎", "🤩", "🥳", "😏", "😒", "🙄", "😬", "😌", "😴", "🤯", "😱", "😳", "😡", "🤬", "😭", "😢", "🥺", "😤", "🤡", "💀", "👻"],
+      "Sports": ["⚽", "🥅", "🏆", "🥇", "🥈", "🥉", "🏅", "🎖️", "🏟️", "🎯", "⚡", "🔥", "💪", "🐐", "👑", "🦅", "🦁", "🐆", "⏱️", "📣", "🚩"],
+      "Gestures": ["👍", "👎", "👏", "🙌", "🤝", "🙏", "✌️", "🤞", "🤟", "🤘", "👌", "🤏", "👈", "👉", "👆", "👇", "☝️", "✊", "👊", "🤛", "🤜", "🫶", "💪", "🫡", "👀"],
+      "Hearts & Flags": ["❤️", "🧡", "💛", "💚", "💙", "💜", "🖤", "🤍", "💔", "❤️‍🔥", "💯", "💥", "✨", "⭐", "🇳🇬", "🇦🇷", "🇵🇹", "🇧🇷", "🇫🇷", "🇪🇸", "🇩🇪", "🏴󠁧󠁢󠁥󠁮󠁧󠁿", "🇭🇷", "🇩🇿", "🇨🇴", "🇲🇦", "🇸🇳"]
+    };
+
+    const EMOJI_KEYWORDS = {
+      "🔥": "fire hot lit", "❤️": "heart love red", "😂": "laugh lol funny cry", "👍": "like thumb up good yes",
+      "⚽": "football soccer ball goal", "🏆": "trophy win champion cup", "🐐": "goat ronaldo messi legend",
+      "😍": "love eyes heart", "😮": "wow shock surprise", "😢": "sad cry tear", "😡": "angry mad rage",
+      "👏": "clap bravo", "💯": "100 real facts", "🙌": "hands praise", "🤯": "mind blown",
+      "🥶": "cold ice", "💀": "dead skull funny", "😭": "crying sob", "🤝": "deal handshake respect",
+      "⚡": "fast lightning power", "👑": "king crown", "🎯": "target goal", "🥇": "first gold medal",
+      "🇳🇬": "nigeria flag", "🇦🇷": "argentina flag", "🇵🇹": "portugal ronaldo flag", "🇧🇷": "brazil flag",
+      "🇫🇷": "france flag", "🇪🇸": "spain flag", "🇩🇪": "germany flag", "🏴󠁧󠁢󠁥󠁮󠁧󠁿": "england flag"
+    };
+
     const pages = {
       standings: document.getElementById("standings-page"),
       fixtures: document.getElementById("fixtures-page"),
@@ -871,11 +976,14 @@
     const syncStatusEl = document.getElementById("sync-status");
     const filterTabs = document.querySelectorAll(".tab-pill");
 
-    const slipLegsEl = document.getElementById("slip-legs");
-    const slipOddEl = document.getElementById("slip-odd");
-    const slipWinEl = document.getElementById("slip-win");
-    const slipStakeEl = document.getElementById("slip-stake");
-    const slipClearBtn = document.getElementById("slip-clear-btn");
+    // Emoji picker elements
+    const emojiBackdrop = document.getElementById("emoji-backdrop");
+    const closeEmojiBtn = document.getElementById("close-emoji-btn");
+    const customEmojiInput = document.getElementById("custom-emoji-input");
+    const customEmojiSendBtn = document.getElementById("custom-emoji-send-btn");
+    const emojiSearchInput = document.getElementById("emoji-search-input");
+    const emojiCatsEl = document.getElementById("emoji-cats");
+    const emojiGridEl = document.getElementById("emoji-grid");
 
     // Admin Modal elements
     const openAdminBtn = document.getElementById("open-admin-btn");
@@ -949,7 +1057,9 @@
     let fixtures = [];
     let newsList = [];
     let oddsMap = {};
-    let selectedLegs = {}; // fixtureId -> { pick: '1'|'X'|'2', odd: number, label: string }
+    let myReactions = {}; // { [newsId]: { liked: bool, emojis: { [emoji]: true } } }
+    let activeEmojiPostId = null;
+    let activeEmojiCat = "Quick";
     let activeView = "overall";
     let showWinRateCol = false;
     let db = null;
@@ -1104,6 +1214,7 @@
         localStorage.setItem("efwcFixtures", JSON.stringify(fixtures));
         localStorage.setItem("efwcNews", JSON.stringify(newsList));
         localStorage.setItem("efwcOdds", JSON.stringify(oddsMap));
+        localStorage.setItem("efwcMyReactions", JSON.stringify(myReactions));
       } catch (err) {}
     }
 
@@ -1113,12 +1224,13 @@
         fixtures = JSON.parse(localStorage.getItem("efwcFixtures") || "[]");
         newsList = JSON.parse(localStorage.getItem("efwcNews") || "[]");
         oddsMap = JSON.parse(localStorage.getItem("efwcOdds") || "{}");
+        myReactions = JSON.parse(localStorage.getItem("efwcMyReactions") || "{}");
       } catch (err) {
-        matches = []; fixtures = []; newsList = []; oddsMap = {};
+        matches = []; fixtures = []; newsList = []; oddsMap = {}; myReactions = {};
       }
     }
 
-    /* --- SportyBet 1X2 Odds Calculation From Standings + Home/Away + Last 5 Form --- */
+    /* --- Odds Calculation --- */
     function computeTeamStrength(nationName, venue = "overall") {
       const team = teams.find(t => t.nation === nationName);
       if (!team) return 1.0;
@@ -1162,11 +1274,10 @@
         };
       }
 
-      const sHome = computeTeamStrength(homeNation, "home") * 1.05; // slight home edge
+      const sHome = computeTeamStrength(homeNation, "home") * 1.05;
       const sAway = computeTeamStrength(awayNation, "away");
       const ratio = sHome / Math.max(0.06, sAway);
 
-      // Closeness drives draw probability (higher when teams are evenly matched)
       const closeness = Math.exp(-Math.pow(Math.log(Math.max(0.25, Math.min(4, ratio))), 2) / 0.35);
       const pDrawRaw = Math.max(0.06, Math.min(0.28, 0.11 + 0.16 * closeness));
 
@@ -1186,24 +1297,6 @@
       };
     }
 
-    function updateBetslipUI() {
-      const legs = Object.values(selectedLegs);
-      const totalOdd = legs.length ? legs.reduce((acc, l) => acc * l.odd, 1) : 1;
-      const stake = Math.max(0, Number(slipStakeEl.value) || 0);
-      const estWin = legs.length ? stake * totalOdd : 0;
-
-      slipLegsEl.textContent = `${legs.length} ${legs.length === 1 ? "leg" : "legs"}`;
-      slipOddEl.textContent = totalOdd.toFixed(2);
-      slipWinEl.textContent = "₦" + Math.round(estWin).toLocaleString();
-    }
-
-    slipStakeEl.addEventListener("input", updateBetslipUI);
-    slipClearBtn.addEventListener("click", () => {
-      selectedLegs = {};
-      updateBetslipUI();
-      renderFixtures();
-    });
-
     function renderFixtures() {
       fixturesCountEl.textContent = fixtures.length;
       if (!fixtures.length) {
@@ -1217,7 +1310,6 @@
         const stLabel = fx.status === "live" ? "LIVE" : fx.status === "ft" ? "FT" : "UPCOMING";
         const centerText = fx.status === "upcoming" ? "VS" : (fx.score || "0 - 0");
         const odds = calculateMatchOdds(fx.home, fx.away, oddsMap[fx.id] || fx.customOdds || null);
-        const activeLeg = selectedLegs[fx.id]?.pick || "";
 
         return `
           <div class="fixture-card">
@@ -1231,40 +1323,130 @@
               <div class="fixture-team right">${fx.away} ${away.flag}<span class="fixture-handle">${away.player}</span></div>
             </div>
             <div class="odds-strip">
-              <button type="button" class="odd-btn ${activeLeg === "1" ? "selected" : ""}" data-fx="${fx.id}" data-pick="1" data-odd="${odds["1"]}" data-label="${fx.home} Win">
-                <span class="k">1</span><span class="v">${odds["1"].toFixed(2)}</span>
-              </button>
-              <button type="button" class="odd-btn ${activeLeg === "X" ? "selected" : ""}" data-fx="${fx.id}" data-pick="X" data-odd="${odds["X"]}" data-label="Draw">
-                <span class="k">X</span><span class="v">${odds["X"].toFixed(2)}</span>
-              </button>
-              <button type="button" class="odd-btn ${activeLeg === "2" ? "selected" : ""}" data-fx="${fx.id}" data-pick="2" data-odd="${odds["2"]}" data-label="${fx.away} Win">
-                <span class="k">2</span><span class="v">${odds["2"].toFixed(2)}</span>
-              </button>
+              <div class="odd-btn"><span class="k">1</span><span class="v">${odds["1"].toFixed(2)}</span></div>
+              <div class="odd-btn"><span class="k">X</span><span class="v">${odds["X"].toFixed(2)}</span></div>
+              <div class="odd-btn"><span class="k">2</span><span class="v">${odds["2"].toFixed(2)}</span></div>
             </div>
             <div class="odds-note">
               <span>1X2 • ${odds.source} Odds (Table + Form)</span>
-              <span>Tap to add to slip</span>
             </div>
           </div>
         `;
       }).join("");
+    }
 
-      fixturesContainer.querySelectorAll(".odd-btn").forEach(btn => {
+    /* --- News Likes & Custom Emoji Reactions --- */
+    function getMyPostState(postId) {
+      if (!myReactions[postId]) myReactions[postId] = { liked: false, emojis: {} };
+      if (!myReactions[postId].emojis) myReactions[postId].emojis = {};
+      return myReactions[postId];
+    }
+
+    async function toggleNewsLike(postId) {
+      const idx = newsList.findIndex(n => n.id === postId);
+      if (idx === -1) return;
+      const myState = getMyPostState(postId);
+      const currentLikes = Number(newsList[idx].likes) || 0;
+      const nextLiked = !myState.liked;
+      myState.liked = nextLiked;
+      newsList[idx] = {
+        ...newsList[idx],
+        likes: Math.max(0, currentLikes + (nextLiked ? 1 : -1))
+      };
+      saveLocalBackup();
+      renderNews();
+      if (newsRef) {
+        try { await set(newsRef, newsList); } catch (e) {}
+      }
+    }
+
+    async function toggleNewsEmoji(postId, rawEmoji) {
+      const emoji = String(rawEmoji || "").trim();
+      if (!emoji) return;
+      const idx = newsList.findIndex(n => n.id === postId);
+      if (idx === -1) return;
+      const myState = getMyPostState(postId);
+      const existing = newsList[idx].reactions && typeof newsList[idx].reactions === "object"
+        ? { ...newsList[idx].reactions }
+        : {};
+      const currentCount = Number(existing[emoji]) || 0;
+      const alreadyReacted = Boolean(myState.emojis[emoji]);
+
+      if (alreadyReacted) {
+        delete myState.emojis[emoji];
+        if (currentCount <= 1) delete existing[emoji];
+        else existing[emoji] = currentCount - 1;
+      } else {
+        myState.emojis[emoji] = true;
+        existing[emoji] = currentCount + 1;
+      }
+
+      newsList[idx] = { ...newsList[idx], reactions: existing };
+      saveLocalBackup();
+      renderNews();
+      if (newsRef) {
+        try { await set(newsRef, newsList); } catch (e) {}
+      }
+    }
+
+    function openEmojiPicker(postId) {
+      activeEmojiPostId = postId;
+      customEmojiInput.value = "";
+      emojiSearchInput.value = "";
+      renderEmojiCats();
+      renderEmojiGrid();
+      emojiBackdrop.classList.add("open");
+    }
+
+    function closeEmojiPicker() {
+      emojiBackdrop.classList.remove("open");
+      activeEmojiPostId = null;
+    }
+
+    function renderEmojiCats() {
+      emojiCatsEl.innerHTML = Object.keys(EMOJI_CATEGORIES).map(cat => `
+        <button type="button" class="emoji-cat-btn ${cat === activeEmojiCat ? "active" : ""}" data-cat="${cat}">${cat}</button>
+      `).join("");
+      emojiCatsEl.querySelectorAll(".emoji-cat-btn").forEach(btn => {
         btn.addEventListener("click", () => {
-          const fxId = btn.dataset.fx;
-          const pick = btn.dataset.pick;
-          const odd = Number(btn.dataset.odd);
-          const label = btn.dataset.label;
-          if (selectedLegs[fxId]?.pick === pick) {
-            delete selectedLegs[fxId];
-          } else {
-            selectedLegs[fxId] = { pick, odd, label };
-          }
-          updateBetslipUI();
-          renderFixtures();
+          activeEmojiCat = btn.dataset.cat;
+          renderEmojiCats();
+          renderEmojiGrid();
         });
       });
     }
+
+    function renderEmojiGrid() {
+      const q = emojiSearchInput.value.trim().toLowerCase();
+      let list = EMOJI_CATEGORIES[activeEmojiCat] || [];
+      if (q) {
+        const all = Array.from(new Set(Object.values(EMOJI_CATEGORIES).flat()));
+        list = all.filter(em => (EMOJI_KEYWORDS[em] || "").includes(q) || em.includes(q));
+      }
+      if (!list.length) {
+        emojiGridEl.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:#c4b5d6;font-size:12px;padding:14px;">No match — type any emoji above!</div>`;
+        return;
+      }
+      emojiGridEl.innerHTML = list.map(em => `
+        <button type="button" class="emoji-cell" data-em="${em}">${em}</button>
+      `).join("");
+      emojiGridEl.querySelectorAll(".emoji-cell").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (activeEmojiPostId) toggleNewsEmoji(activeEmojiPostId, btn.dataset.em);
+          closeEmojiPicker();
+        });
+      });
+    }
+
+    closeEmojiBtn.addEventListener("click", closeEmojiPicker);
+    emojiBackdrop.addEventListener("click", (e) => { if (e.target === emojiBackdrop) closeEmojiPicker(); });
+    emojiSearchInput.addEventListener("input", renderEmojiGrid);
+    customEmojiSendBtn.addEventListener("click", () => {
+      const val = customEmojiInput.value.trim();
+      if (!val || !activeEmojiPostId) return;
+      toggleNewsEmoji(activeEmojiPostId, val);
+      closeEmojiPicker();
+    });
 
     function renderNews() {
       newsCountEl.textContent = newsList.length;
@@ -1276,21 +1458,50 @@
         const thumbHtml = item.image
           ? `<img src="${item.image}" alt="${item.headline}">`
           : `<span>${item.flag || "🏆"}</span>`;
+        const myState = getMyPostState(item.id);
+        const likeCount = Number(item.likes) || 0;
+        const reactionsObj = item.reactions && typeof item.reactions === "object" ? item.reactions : {};
+        const pillsHtml = Object.entries(reactionsObj)
+          .filter(([, count]) => Number(count) > 0)
+          .map(([em, count]) => `
+            <button type="button" class="react-pill ${myState.emojis[em] ? "active" : ""}" data-react-post="${item.id}" data-react-emoji="${em}">
+              <span>${em}</span><span>${count}</span>
+            </button>
+          `).join("");
+
         return `
           <div class="news-card">
-            <div class="news-thumb">${thumbHtml}</div>
-            <div>
-              <h3 class="news-title">${item.headline}</h3>
-              <p class="news-body">${item.body || ""}</p>
-              <div class="news-footer">
-                <span>● ${item.source || "WC Desk"} • ${item.timeLabel || "Just now"}</span>
-                <button type="button" class="small-del-btn" data-del-news="${item.id}">Delete</button>
+            <div class="news-top">
+              <div class="news-thumb">${thumbHtml}</div>
+              <div>
+                <h3 class="news-title">${item.headline}</h3>
+                <p class="news-body">${item.body || ""}</p>
+                <div class="news-footer">
+                  <span>● ${item.source || "WC Desk"} • ${item.timeLabel || "Just now"}</span>
+                  <button type="button" class="small-del-btn" data-del-news="${item.id}">Delete</button>
+                </div>
               </div>
+            </div>
+            <div class="reactions-bar">
+              <button type="button" class="react-pill ${myState.liked ? "active" : ""}" data-like-post="${item.id}">
+                <span>👍</span><span>${likeCount}</span>
+              </button>
+              ${pillsHtml}
+              <button type="button" class="react-add-btn" data-open-emoji="${item.id}">+ React</button>
             </div>
           </div>
         `;
       }).join("");
 
+      newsContainer.querySelectorAll("[data-like-post]").forEach(btn => {
+        btn.addEventListener("click", () => toggleNewsLike(btn.dataset.likePost));
+      });
+      newsContainer.querySelectorAll("[data-react-post]").forEach(btn => {
+        btn.addEventListener("click", () => toggleNewsEmoji(btn.dataset.reactPost, btn.dataset.reactEmoji));
+      });
+      newsContainer.querySelectorAll("[data-open-emoji]").forEach(btn => {
+        btn.addEventListener("click", () => openEmojiPicker(btn.dataset.openEmoji));
+      });
       newsContainer.querySelectorAll("[data-del-news]").forEach(btn => {
         btn.addEventListener("click", async () => {
           if (!verifyAdminPin()) return;
@@ -1461,7 +1672,9 @@
         flag: newsFlagPreset.value,
         image: chosenImage,
         source: newsSource.value.trim() || "WC Desk",
-        timeLabel: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+        timeLabel: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+        likes: 0,
+        reactions: {}
       }];
       newsList = next;
       saveLocalBackup();
@@ -1507,7 +1720,6 @@
       renderFixtures();
       renderNews();
       recalculateAndRender();
-      updateBetslipUI();
       try {
         const app = initializeApp(firebaseConfig);
         db = getDatabase(app);
