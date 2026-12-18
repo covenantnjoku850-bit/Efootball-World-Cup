@@ -11,7 +11,7 @@
       background-color: #160624;
       color: #f8fafc;
       margin: 0;
-      padding: 12px;
+      padding: 12px 12px 86px 12px;
     }
 
     /* Splash Screen Overlay */
@@ -317,7 +317,7 @@
     .legend-dot { width: 10px; height: 10px; border-radius: 3px; background-color: #1d63dc; display: inline-block; }
     .rewards-list { padding-left: 16px; color: #5b5468; font-weight: 600; line-height: 1.45; }
 
-    /* Fixtures Cards */
+    /* Fixtures Cards + SportyBet 1X2 Odds */
     .fixture-card {
       background-color: #160624;
       border: 1px solid #4a2668;
@@ -362,6 +362,72 @@
       font-size: 12px;
       font-weight: 900;
       white-space: nowrap;
+    }
+    .odds-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 9px;
+      padding-top: 8px;
+      border-top: 1px solid #35164f;
+    }
+    .odd-btn {
+      background: #240c38;
+      border: 1px solid #4a2668;
+      border-radius: 7px;
+      padding: 6px 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #f8fafc;
+      font-size: 11px;
+    }
+    .odd-btn .k { color: #c4b5d6; font-weight: 800; }
+    .odd-btn .v { color: #33ea8c; font-weight: 900; font-size: 12px; }
+    .odd-btn.selected {
+      background: #143b29;
+      border-color: #33ea8c;
+      box-shadow: 0 0 0 1px #33ea8c;
+    }
+    .odds-note {
+      margin-top: 5px;
+      font-size: 9.5px;
+      color: #9e8cb8;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Sticky Bottom Betslip Bar */
+    .betslip-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 900;
+      background: #1b1e23;
+      border-top: 2px solid #e41e26;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.55);
+    }
+    .betslip-info { font-size: 11.5px; line-height: 1.25; }
+    .betslip-info strong { color: #33ea8c; }
+    .betslip-controls { display: flex; align-items: center; gap: 6px; }
+    .betslip-stake {
+      width: 78px;
+      padding: 6px;
+      font-size: 12px;
+      font-weight: 800;
+      text-align: right;
+    }
+    .betslip-clear {
+      background: #374151;
+      color: #f8fafc;
+      padding: 7px 10px;
+      font-size: 11px;
     }
 
     /* News Cards */
@@ -434,6 +500,7 @@
     .admin-tab { background: #160624; color: #c4b5d6; border: 1px solid #4a2668; padding: 8px; font-size: 11.5px; }
     .admin-tab.active { background: #eab308; color: #160624; border-color: #facc15; }
     .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+    .field-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
     .field-label { display: block; font-size: 10.5px; color: #c4b5d6; margin-bottom: 3px; font-weight: 700; }
     .photo-preview {
       margin-top: 6px; width: 72px; height: 72px; border-radius: 8px;
@@ -574,7 +641,7 @@
   <div id="fixtures-page" style="display: none;">
     <section class="card">
       <div class="history-header">
-        <h2>Matchday Fixtures</h2>
+        <h2>Matchday Fixtures & Odds</h2>
         <button type="button" id="quick-add-fixture-btn" class="undo-btn">+ Add Fixture</button>
       </div>
       <div id="fixtures-container"></div>
@@ -603,13 +670,25 @@
     </section>
   </div>
 
+  <!-- SportyBet-Style Compact Betslip Bar -->
+  <div class="betslip-bar" id="betslip-bar">
+    <div class="betslip-info">
+      <div><span id="slip-legs">0 legs</span> • Odd: <strong id="slip-odd">1.00</strong></div>
+      <div>Est. Win: <strong id="slip-win">₦0</strong></div>
+    </div>
+    <div class="betslip-controls">
+      <input type="number" id="slip-stake" class="betslip-stake" min="1" value="1000" aria-label="Stake in NGN">
+      <button type="button" id="slip-clear-btn" class="betslip-clear">Clear</button>
+    </div>
+  </div>
+
   <!-- ADMIN DESK MODAL (Fixtures + News with Flag/URL/Gallery Photo) -->
   <div id="admin-modal" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal-box">
       <div class="modal-header">
         <div>
           <h3 class="modal-title">✍️ Admin Desk</h3>
-          <p class="modal-sub">Syncs Fixtures & News to Firebase Realtime DB</p>
+          <p class="modal-sub">Syncs Fixtures, Odds & News to Firebase Realtime DB</p>
         </div>
         <button type="button" id="close-admin-btn" class="close-btn">Close</button>
       </div>
@@ -655,6 +734,14 @@
             <input type="text" id="fx-score" placeholder="e.g. 2 - 1">
           </div>
         </div>
+
+        <label class="field-label">Custom 1X2 Odds Override (leave blank for Auto from Table)</label>
+        <div class="field-grid-3">
+          <input type="number" step="0.01" min="1.01" id="fx-odd-1" placeholder="1 (Home)">
+          <input type="number" step="0.01" min="1.01" id="fx-odd-x" placeholder="X (Draw)">
+          <input type="number" step="0.01" min="1.01" id="fx-odd-2" placeholder="2 (Away)">
+        </div>
+
         <button type="button" id="save-fixture-btn" class="full-btn">Publish Fixture</button>
       </div>
 
@@ -751,6 +838,7 @@
     const DAILY_UNLOCK_MINUTES = 8 * 60;
     const ADMIN_PIN = "2026";
     const ELEVEN_OCLOCK_CODE = "1100";
+    const ODDS_MARGIN = 0.06;
 
     const pages = {
       standings: document.getElementById("standings-page"),
@@ -783,6 +871,12 @@
     const syncStatusEl = document.getElementById("sync-status");
     const filterTabs = document.querySelectorAll(".tab-pill");
 
+    const slipLegsEl = document.getElementById("slip-legs");
+    const slipOddEl = document.getElementById("slip-odd");
+    const slipWinEl = document.getElementById("slip-win");
+    const slipStakeEl = document.getElementById("slip-stake");
+    const slipClearBtn = document.getElementById("slip-clear-btn");
+
     // Admin Modal elements
     const openAdminBtn = document.getElementById("open-admin-btn");
     const quickAddFixtureBtn = document.getElementById("quick-add-fixture-btn");
@@ -801,6 +895,9 @@
     const fxTime = document.getElementById("fx-time");
     const fxStatus = document.getElementById("fx-status");
     const fxScore = document.getElementById("fx-score");
+    const fxOdd1 = document.getElementById("fx-odd-1");
+    const fxOddX = document.getElementById("fx-odd-x");
+    const fxOdd2 = document.getElementById("fx-odd-2");
     const saveFixtureBtn = document.getElementById("save-fixture-btn");
 
     const newsHeadline = document.getElementById("news-headline");
@@ -851,12 +948,15 @@
     let matches = [];
     let fixtures = [];
     let newsList = [];
+    let oddsMap = {};
+    let selectedLegs = {}; // fixtureId -> { pick: '1'|'X'|'2', odd: number, label: string }
     let activeView = "overall";
     let showWinRateCol = false;
     let db = null;
     let matchesRef = null;
     let fixturesRef = null;
     let newsRef = null;
+    let oddsRef = null;
     let isAdminUnlocked = false;
     let elevenPmCodeUnlocked = false;
     let lastLockWindowKey = null;
@@ -911,7 +1011,6 @@
     tabAdminFixture.addEventListener("click", () => switchAdminTab("fixture"));
     tabAdminNews.addEventListener("click", () => switchAdminTab("news"));
 
-    // Compress iPhone gallery image so it fits cleanly in Realtime Database
     newsFileInput.addEventListener("change", (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
@@ -1004,6 +1103,7 @@
         localStorage.setItem("efwcMatches", JSON.stringify(matches));
         localStorage.setItem("efwcFixtures", JSON.stringify(fixtures));
         localStorage.setItem("efwcNews", JSON.stringify(newsList));
+        localStorage.setItem("efwcOdds", JSON.stringify(oddsMap));
       } catch (err) {}
     }
 
@@ -1012,10 +1112,97 @@
         matches = JSON.parse(localStorage.getItem("efwcMatches") || "[]");
         fixtures = JSON.parse(localStorage.getItem("efwcFixtures") || "[]");
         newsList = JSON.parse(localStorage.getItem("efwcNews") || "[]");
+        oddsMap = JSON.parse(localStorage.getItem("efwcOdds") || "{}");
       } catch (err) {
-        matches = []; fixtures = []; newsList = [];
+        matches = []; fixtures = []; newsList = []; oddsMap = {};
       }
     }
+
+    /* --- SportyBet 1X2 Odds Calculation From Standings + Home/Away + Last 5 Form --- */
+    function computeTeamStrength(nationName, venue = "overall") {
+      const team = teams.find(t => t.nation === nationName);
+      if (!team) return 1.0;
+
+      const ov = team.overall || createEmptyStatBucket();
+      const ven = (venue === "home" ? team.home : team.away) || ov;
+
+      const ppgOv = ov.mp > 0 ? ov.pts / ov.mp : 1.1;
+      const ppgVen = ven.mp > 0 ? ven.pts / ven.mp : ppgOv;
+      const gdPerGame = ov.mp > 0 ? (ov.gf - ov.ga) / ov.mp : 0;
+
+      const recent = (team.form || []).slice(-5);
+      let formPts = 0;
+      recent.forEach(r => { formPts += r === "W" ? 3 : r === "D" ? 1 : 0; });
+      const formAvg = recent.length > 0 ? formPts / recent.length : 1.1;
+
+      const raw =
+        0.40 * (ppgOv / 3) +
+        0.25 * (ppgVen / 3) +
+        0.20 * (formAvg / 3) +
+        0.15 * Math.max(0.05, Math.min(1, 0.5 + gdPerGame * 0.12));
+
+      return Math.max(0.06, raw);
+    }
+
+    function calculateMatchOdds(homeNation, awayNation, override = null) {
+      if (
+        override &&
+        Number.isFinite(Number(override["1"])) &&
+        Number.isFinite(Number(override["X"])) &&
+        Number.isFinite(Number(override["2"])) &&
+        Number(override["1"]) >= 1.01 &&
+        Number(override["X"]) >= 1.01 &&
+        Number(override["2"]) >= 1.01
+      ) {
+        return {
+          "1": Number(Number(override["1"]).toFixed(2)),
+          "X": Number(Number(override["X"]).toFixed(2)),
+          "2": Number(Number(override["2"]).toFixed(2)),
+          source: "Custom"
+        };
+      }
+
+      const sHome = computeTeamStrength(homeNation, "home") * 1.05; // slight home edge
+      const sAway = computeTeamStrength(awayNation, "away");
+      const ratio = sHome / Math.max(0.06, sAway);
+
+      // Closeness drives draw probability (higher when teams are evenly matched)
+      const closeness = Math.exp(-Math.pow(Math.log(Math.max(0.25, Math.min(4, ratio))), 2) / 0.35);
+      const pDrawRaw = Math.max(0.06, Math.min(0.28, 0.11 + 0.16 * closeness));
+
+      const remaining = 1 - pDrawRaw;
+      const totalStrength = sHome + sAway;
+      const pHomeRaw = remaining * (sHome / totalStrength);
+      const pAwayRaw = remaining * (sAway / totalStrength);
+
+      const overround = 1 + ODDS_MARGIN;
+      const clampOdd = (val) => Number(Math.max(1.04, Math.min(45.0, val)).toFixed(2));
+
+      return {
+        "1": clampOdd(1 / (pHomeRaw * overround)),
+        "X": clampOdd(1 / (pDrawRaw * overround)),
+        "2": clampOdd(1 / (pAwayRaw * overround)),
+        source: "Auto"
+      };
+    }
+
+    function updateBetslipUI() {
+      const legs = Object.values(selectedLegs);
+      const totalOdd = legs.length ? legs.reduce((acc, l) => acc * l.odd, 1) : 1;
+      const stake = Math.max(0, Number(slipStakeEl.value) || 0);
+      const estWin = legs.length ? stake * totalOdd : 0;
+
+      slipLegsEl.textContent = `${legs.length} ${legs.length === 1 ? "leg" : "legs"}`;
+      slipOddEl.textContent = totalOdd.toFixed(2);
+      slipWinEl.textContent = "₦" + Math.round(estWin).toLocaleString();
+    }
+
+    slipStakeEl.addEventListener("input", updateBetslipUI);
+    slipClearBtn.addEventListener("click", () => {
+      selectedLegs = {};
+      updateBetslipUI();
+      renderFixtures();
+    });
 
     function renderFixtures() {
       fixturesCountEl.textContent = fixtures.length;
@@ -1029,6 +1216,9 @@
         const stClass = fx.status === "live" ? "st-live" : fx.status === "ft" ? "st-ft" : "st-upcoming";
         const stLabel = fx.status === "live" ? "LIVE" : fx.status === "ft" ? "FT" : "UPCOMING";
         const centerText = fx.status === "upcoming" ? "VS" : (fx.score || "0 - 0");
+        const odds = calculateMatchOdds(fx.home, fx.away, oddsMap[fx.id] || fx.customOdds || null);
+        const activeLeg = selectedLegs[fx.id]?.pick || "";
+
         return `
           <div class="fixture-card">
             <div class="fixture-meta">
@@ -1040,9 +1230,40 @@
               <div class="fixture-score">${centerText}</div>
               <div class="fixture-team right">${fx.away} ${away.flag}<span class="fixture-handle">${away.player}</span></div>
             </div>
+            <div class="odds-strip">
+              <button type="button" class="odd-btn ${activeLeg === "1" ? "selected" : ""}" data-fx="${fx.id}" data-pick="1" data-odd="${odds["1"]}" data-label="${fx.home} Win">
+                <span class="k">1</span><span class="v">${odds["1"].toFixed(2)}</span>
+              </button>
+              <button type="button" class="odd-btn ${activeLeg === "X" ? "selected" : ""}" data-fx="${fx.id}" data-pick="X" data-odd="${odds["X"]}" data-label="Draw">
+                <span class="k">X</span><span class="v">${odds["X"].toFixed(2)}</span>
+              </button>
+              <button type="button" class="odd-btn ${activeLeg === "2" ? "selected" : ""}" data-fx="${fx.id}" data-pick="2" data-odd="${odds["2"]}" data-label="${fx.away} Win">
+                <span class="k">2</span><span class="v">${odds["2"].toFixed(2)}</span>
+              </button>
+            </div>
+            <div class="odds-note">
+              <span>1X2 • ${odds.source} Odds (Table + Form)</span>
+              <span>Tap to add to slip</span>
+            </div>
           </div>
         `;
       }).join("");
+
+      fixturesContainer.querySelectorAll(".odd-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const fxId = btn.dataset.fx;
+          const pick = btn.dataset.pick;
+          const odd = Number(btn.dataset.odd);
+          const label = btn.dataset.label;
+          if (selectedLegs[fxId]?.pick === pick) {
+            delete selectedLegs[fxId];
+          } else {
+            selectedLegs[fxId] = { pick, odd, label };
+          }
+          updateBetslipUI();
+          renderFixtures();
+        });
+      });
     }
 
     function renderNews() {
@@ -1125,7 +1346,7 @@
         applyMatchToBucket(away.away, m.awayGoals, m.homeGoals, dbl);
         if (dbl) { home.form.push("L"); away.form.push("L"); }
         else if (m.homeGoals > m.awayGoals) { home.form.push("W"); away.form.push("L"); }
-        else if (m.awayGoals > m.homeGoals) { away.form.push("W"); home.form.push("L"); }
+        else if (m.awayGoals > m.homeGoals) { home.form.push("W"); away.form.push("L"); }
         else { home.form.push("D"); away.form.push("D"); }
       });
 
@@ -1178,6 +1399,7 @@
         tableBody.appendChild(row);
       });
       renderMatchHistoryByWeek();
+      renderFixtures();
     }
 
     async function persistMatches(nextMatches) {
@@ -1193,8 +1415,14 @@
     saveFixtureBtn.addEventListener("click", async () => {
       if (fxHome.value === fxAway.value) { adminMsg.textContent = "Pick two different nations."; return; }
       adminMsg.textContent = "";
+      const fxId = "fx_" + Date.now();
+      const o1 = parseFloat(fxOdd1.value);
+      const ox = parseFloat(fxOddX.value);
+      const o2 = parseFloat(fxOdd2.value);
+      const hasCustom = Number.isFinite(o1) && Number.isFinite(ox) && Number.isFinite(o2) && o1 >= 1.01 && ox >= 1.01 && o2 >= 1.01;
+
       const next = [...fixtures, {
-        id: "fx_" + Date.now(),
+        id: fxId,
         home: fxHome.value,
         away: fxAway.value,
         matchday: fxMatchday.value.trim() || "GROUP A",
@@ -1202,11 +1430,20 @@
         status: fxStatus.value,
         score: fxScore.value.trim()
       }];
+
+      if (hasCustom) {
+        oddsMap = { ...oddsMap, [fxId]: { "1": o1, "X": ox, "2": o2 } };
+        if (oddsRef) await set(oddsRef, oddsMap);
+      }
+
       fixtures = next;
       saveLocalBackup();
       renderFixtures();
       if (fixturesRef) await set(fixturesRef, next);
       fxScore.value = "";
+      fxOdd1.value = "";
+      fxOddX.value = "";
+      fxOdd2.value = "";
       adminModal.classList.remove("open");
       switchPage("fixtures");
     });
@@ -1270,12 +1507,14 @@
       renderFixtures();
       renderNews();
       recalculateAndRender();
+      updateBetslipUI();
       try {
         const app = initializeApp(firebaseConfig);
         db = getDatabase(app);
         matchesRef = ref(db, "efwc2026/matches");
         fixturesRef = ref(db, "efwc2026/fixtures");
         newsRef = ref(db, "efwc2026/news");
+        oddsRef = ref(db, "efwc2026/odds");
 
         onValue(matchesRef, (snap) => {
           matches = Array.isArray(snap.val()) ? snap.val() : [];
@@ -1292,6 +1531,12 @@
           newsList = Array.isArray(snap.val()) ? snap.val() : [];
           saveLocalBackup();
           renderNews();
+        });
+        onValue(oddsRef, (snap) => {
+          const val = snap.val();
+          oddsMap = val && typeof val === "object" ? val : {};
+          saveLocalBackup();
+          renderFixtures();
         });
       } catch (err) {
         setSyncStatus("Local fallback — Firebase unavailable", "warn");
