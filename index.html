@@ -960,6 +960,7 @@
     const ADMIN_PIN = "2026";
     const ELEVEN_OCLOCK_CODE = "1100";
     const ODDS_MARGIN = 0.06;
+    const FT_HIDE_AFTER_MS = 5 * 60 * 1000; // Hide FT fixtures 5 minutes after full-time
 
     const EMOJI_CATEGORIES = {
       "Quick": ["🔥", "❤️", "😂", "👍", "⚽", "🏆", "🐐", "😍", "😮", "😢", "😡", "👏", "💯", "🙌", "🤯", "🥶", "💀", "😭", "🤝", "⚡", "👑"],
@@ -1332,18 +1333,57 @@
       };
     }
 
+    function findCompletedMatchForFixture(fx) {
+      // Search from newest to oldest so the latest result matches first
+      for (let i = matches.length - 1; i >= 0; i--) {
+        const m = matches[i];
+        const sameOrder = m.home === fx.home && m.away === fx.away;
+        const flippedOrder = m.home === fx.away && m.away === fx.home;
+        if (sameOrder || flippedOrder) {
+          return {
+            match: m,
+            score: sameOrder ? `${m.homeGoals}-${m.awayGoals}` : `${m.awayGoals}-${m.homeGoals}`,
+            finishedAt: m.finishedAt || null
+          };
+        }
+      }
+      return null;
+    }
+
     function renderFixtures() {
-      fixturesCountEl.textContent = fixtures.length;
-      if (!fixtures.length) {
+      const now = Date.now();
+      const visibleFixtures = [];
+
+      [...fixtures].reverse().forEach((fx) => {
+        const matched = findCompletedMatchForFixture(fx);
+        const isFt = fx.status === "ft" || Boolean(matched);
+        const finishedAt = fx.finishedAt || (matched ? matched.finishedAt : null);
+
+        // Auto-hide FT fixtures 5 minutes after completion
+        if (isFt && finishedAt && now - finishedAt >= FT_HIDE_AFTER_MS) {
+          return;
+        }
+
+        visibleFixtures.push({ fx, matched, isFt });
+      });
+
+      fixturesCountEl.textContent = visibleFixtures.length;
+      if (!visibleFixtures.length) {
         fixturesContainer.innerHTML = `<p class="empty-games">No fixtures posted yet. Tap + Add Fixture.</p>`;
         return;
       }
-      fixturesContainer.innerHTML = [...fixtures].reverse().map((fx) => {
+
+      fixturesContainer.innerHTML = visibleFixtures.map(({ fx, matched, isFt }) => {
         const home = getRosterInfo(fx.home);
         const away = getRosterInfo(fx.away);
-        const stClass = fx.status === "live" ? "st-live" : fx.status === "ft" ? "st-ft" : "st-upcoming";
-        const stLabel = fx.status === "live" ? "LIVE" : fx.status === "ft" ? "FT" : "UPCOMING";
-        const centerText = fx.status === "upcoming" ? "VS" : (fx.score || "0 - 0");
+        const effectiveStatus = isFt ? "ft" : fx.status;
+        const stClass = effectiveStatus === "live" ? "st-live" : effectiveStatus === "ft" ? "st-ft" : "st-upcoming";
+        const stLabel = effectiveStatus === "live" ? "LIVE" : effectiveStatus === "ft" ? "FT" : "UPCOMING";
+        const centerText = matched
+          ? matched.score
+          : effectiveStatus === "upcoming"
+            ? "VS"
+            : (fx.score || "0 - 0");
         const odds = calculateMatchOdds(fx.home, fx.away, oddsMap[fx.id] || fx.customOdds || null);
 
         return `
@@ -1667,7 +1707,7 @@
       const o2 = parseFloat(fxOdd2.value);
       const hasCustom = Number.isFinite(o1) && Number.isFinite(ox) && Number.isFinite(o2) && o1 >= 1.01 && ox >= 1.01 && o2 >= 1.01;
 
-      const next = [...fixtures, {
+      const newFixture = {
         id: fxId,
         home: fxHome.value,
         away: fxAway.value,
@@ -1675,7 +1715,12 @@
         time: fxTime.value.trim() || "WAT",
         status: fxStatus.value,
         score: fxScore.value.trim()
-      }];
+      };
+      if (fxStatus.value === "ft") {
+        newFixture.finishedAt = Date.now();
+      }
+
+      const next = [...fixtures, newFixture];
 
       if (hasCustom) {
         oddsMap = { ...oddsMap, [fxId]: { "1": o1, "X": ox, "2": o2 } };
@@ -1797,8 +1842,33 @@
       if (home === away) { errorMsg.textContent = "Select two different nations."; return; }
       if (isNaN(hGoals) || isNaN(aGoals) || hGoals < 0 || aGoals < 0) { errorMsg.textContent = "Enter valid goal numbers."; return; }
       errorMsg.textContent = "";
-      const entry = { home, away, homeGoals: hGoals, awayGoals: aGoals, dateKey: getWatTimeInfo().dateKey };
+      const finishedAt = Date.now();
+      const entry = { home, away, homeGoals: hGoals, awayGoals: aGoals, dateKey: getWatTimeInfo().dateKey, finishedAt };
       if (matchWeekSelect.value !== "auto") entry.week = parseInt(matchWeekSelect.value, 10);
+
+      // Automatically mark matching fixture as FT with updated score + timestamp
+      let fixtureUpdated = false;
+      const updatedFixtures = fixtures.map((fx) => {
+        const sameOrder = fx.home === home && fx.away === away;
+        const flippedOrder = fx.home === away && fx.away === home;
+        if (sameOrder || flippedOrder) {
+          fixtureUpdated = true;
+          return {
+            ...fx,
+            status: "ft",
+            score: sameOrder ? `${hGoals}-${aGoals}` : `${aGoals}-${hGoals}`,
+            finishedAt
+          };
+        }
+        return fx;
+      });
+      if (fixtureUpdated) {
+        fixtures = updatedFixtures;
+        if (fixturesRef) {
+          try { await set(fixturesRef, updatedFixtures); } catch (e) {}
+        }
+      }
+
       homeScoreInput.value = 0; awayScoreInput.value = 0;
       await persistMatches([...matches, entry]);
     });
