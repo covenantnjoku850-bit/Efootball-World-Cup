@@ -14,6 +14,25 @@
       padding: 12px 12px 24px 12px;
     }
 
+    /* Full-screen Champions League (Sofascore) mode */
+    body.in-cl {
+      background-color: #0b1e2b;
+      padding: 0 0 28px 0;
+    }
+    body.in-cl > header,
+    body.in-cl > .schedule-banner,
+    body.in-cl > .page-nav,
+    body.in-cl .cl-sw,
+    body.in-cl #standings-page > section.wc-sec {
+      display: none !important;
+    }
+    body.in-cl #standings-page {
+      margin: 0;
+    }
+    body.in-cl #cl-root {
+      display: block !important;
+    }
+
     /* Splash Screen Overlay */
     #splash-screen {
       position: fixed;
@@ -639,7 +658,21 @@
     }
     .cl-sw button.on { background: #eab308; color: #160624; border-color: #facc15; }
     .cl-sw button.cl.on { background: #0b1e2b; color: #eceef0; border-color: #3a566b; }
-    #cl-root .cl { background: #0b1e2b; border-radius: 14px; padding: 14px; color: #eceef0; margin-bottom: 12px; }
+    .cl-topbar {
+      position: sticky; top: 0; z-index: 50;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 14px;
+      background: rgba(11, 30, 43, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid #1d3a4e;
+      margin-bottom: 10px;
+    }
+    .cl-back-btn {
+      background: #1a3649; color: #eceef0; border: 1px solid #2e4a5f;
+      border-radius: 8px; padding: 7px 12px; font-size: 12.5px; font-weight: 700;
+    }
+    .cl-topbar-title { font-size: 12px; font-weight: 700; color: #8aa0ae; letter-spacing: 0.4px; }
+    #cl-root .cl { background: #0b1e2b; border-radius: 0; padding: 6px 14px 18px 14px; color: #eceef0; margin-bottom: 12px; }
     #cl-root .mut { color: #8aa0ae; }
     #cl-root .box { background: #102a3b; border: 1px solid #1d3a4e; border-radius: 12px; padding: 10px; margin-bottom: 8px; }
     #cl-root button { background: #1a3649; color: #eceef0; border: 1px solid #2e4a5f; border-radius: 6px; cursor: pointer; }
@@ -1166,8 +1199,32 @@
     let elevenPmCodeUnlocked = false;
     let lastLockWindowKey = null;
     let uploadedPhotoBase64 = "";
+    let isClFullscreen = false;
+    let handlingPopState = false;
+
+    function syncHistoryState(inCl) {
+      if (handlingPopState) return;
+      try {
+        const currentState = window.history.state || {};
+        if (inCl && !currentState.efwcCl) {
+          window.history.pushState({ ...currentState, efwcCl: true }, "", "#cl");
+        } else if (!inCl && currentState.efwcCl) {
+          window.history.replaceState({ ...currentState, efwcCl: false }, "", window.location.pathname + window.location.search);
+        }
+      } catch (err) {}
+    }
+
+    window.addEventListener("popstate", (e) => {
+      handlingPopState = true;
+      const shouldShowCl = Boolean(e.state && e.state.efwcCl);
+      showCL(shouldShowCl, { skipHistory: true });
+      handlingPopState = false;
+    });
 
     function switchPage(pageName) {
+      if (isClFullscreen && pageName !== "standings") {
+        showCL(false);
+      }
       Object.entries(pages).forEach(([key, el]) => {
         el.style.display = key === pageName ? "block" : "none";
       });
@@ -2050,7 +2107,12 @@
       const stg = champ ? 3 : done ? 2 : drawn ? 1 : 0;
       const fill = [0, 34, 67, 100][stg];
       const stageName = ["Registration", "Group stage", "Knockouts", "Final played"][stg];
-      let h = `<div class="cl">
+      let h = `
+        <div class="cl-topbar">
+          <button type="button" class="cl-back-btn" data-act="back">← Back</button>
+          <span class="cl-topbar-title">SOFASCORE • UCL 2026/2027</span>
+        </div>
+        <div class="cl">
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px"><span style="width:26px;height:16px;background:#3b4fb8;border-radius:2px;display:inline-block"></span><span class="mut" style="letter-spacing:1px;font-size:13px">EUROPE</span></div>
         <div style="display:flex;gap:14px;align-items:center;margin-bottom:14px"><div style="width:62px;height:62px;border-radius:14px;background:#fff;color:#0b1e2b;display:flex;align-items:center;justify-content:center;font-size:34px;flex-shrink:0">⚽</div><div><div style="font-size:21px;font-weight:600;line-height:1.15">UEFA Champions League</div><div style="font-size:14px;font-weight:600;margin-top:6px">2026/2027 ▾</div><div style="font-size:14px;font-weight:600;margin-top:3px">${stageName} ▾</div></div></div>
         <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px"><span class="dot" style="background:#eceef0"></span><div class="trk"><b style="width:${Math.min(100, fill * 2)}%"></b></div><span class="dot" style="background:${stg >= 1 ? "#eceef0" : "#26394a"}"></span><div class="trk"><b style="width:${Math.max(0, Math.min(100, (fill - 34) * 3))}%"></b></div><span class="dot" style="background:${stg >= 3 ? "#eceef0" : "#26394a"};width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:13px">🏆</span></div>
@@ -2066,19 +2128,42 @@
 
     async function clAct(b) {
       const d = b.dataset, root = ref(db, CL_PATH);
-            let reqName = "";
+      if (d.act === "back") {
+        if (window.history.state && window.history.state.efwcCl) {
+          window.history.back();
+        } else {
+          showCL(false);
+        }
+        return;
+      }
+
+      // Capture DOM inputs BEFORE setting clBusy / re-rendering
+      let reqName = "";
+      let savePayload = null;
+
       if (d.act === "req") {
         reqName = (document.getElementById("cl-name")?.value || "").trim().slice(0, 24);
         if (!reqName) { clMsg = "Enter a name or handle first."; renderCL(); return; }
         if (cl.meta?.drawn) { clMsg = "Registration is closed."; renderCL(); return; }
+      } else if (d.act === "save") {
+        const k = d.key, ko = d.ko === "1";
+        const hEl = document.getElementById(`i_${k}_h`);
+        const aEl = document.getElementById(`i_${k}_a`);
+        const pEl = document.getElementById(`i_${k}_p`);
+        const h = parseInt(hEl?.value ?? "", 10);
+        const a = parseInt(aEl?.value ?? "", 10);
+        const p = pEl?.value ?? "";
+        if (!Number.isInteger(h) || !Number.isInteger(a) || h < 0 || a < 0) { alert("Enter valid scores."); return; }
+        if (ko && h === a && !p) { alert("Level score: pick the penalty winner."); return; }
+        savePayload = { k, ko, val: ko && h === a ? { h, a, p } : { h, a } };
       }
+
       clBusy = true;
       renderCL();
       try {
         if (d.act === "req") {
           await push(ref(db, CL_PATH + "/req"), { name: reqName, ts: Date.now() });
           clMsg = "Request sent. Waiting for admin approval.";
-
         } else if (d.act === "accept") {
           if (!clGate()) return;
           const r = cl.req?.[d.id];
@@ -2116,21 +2201,9 @@
           await set(root, null);
           clEdit = false;
           clView = "reg";
-        } else if (d.act === "save") {
+        } else if (d.act === "save" && savePayload) {
           if (!clGate()) return;
-          const k = d.key, ko = d.ko === "1";
-          const hEl = document.getElementById(`i_${k}_h`);
-          const aEl = document.getElementById(`i_${k}_a`);
-          const h = parseInt(hEl?.value ?? "", 10);
-          const a = parseInt(aEl?.value ?? "", 10);
-          if (!Number.isInteger(h) || !Number.isInteger(a) || h < 0 || a < 0) { alert("Enter valid scores."); return; }
-          const val = { h, a };
-          if (ko && h === a) {
-            const p = document.getElementById(`i_${k}_p`)?.value;
-            if (!p) { alert("Level score: pick the penalty winner."); return; }
-            val.p = p;
-          }
-          await set(ref(db, CL_PATH + "/res/" + k), val);
+          await set(ref(db, CL_PATH + "/res/" + savePayload.k), savePayload.val);
         } else if (d.act === "clear") {
           if (!clGate() || !confirm("Clear this saved score?")) return;
           await remove(ref(db, CL_PATH + "/res/" + d.key));
@@ -2141,12 +2214,19 @@
       }
     }
 
-    function showCL(on) {
+    function showCL(on, opts = {}) {
+      isClFullscreen = Boolean(on);
+      document.body.classList.toggle("in-cl", isClFullscreen);
       document.querySelectorAll("#standings-page > section.wc-sec").forEach(s => { s.style.display = on ? "none" : ""; });
       clRoot.style.display = on ? "block" : "none";
       swWc.classList.toggle("on", !on);
       swCl.classList.toggle("on", on);
-      if (on) renderCL();
+      if (!opts.skipHistory) syncHistoryState(isClFullscreen);
+      if (on) {
+        switchPage("standings");
+        renderCL();
+        window.scrollTo({ top: 0, behavior: "instant" });
+      }
     }
 
     swWc.addEventListener("click", () => showCL(false));
@@ -2155,6 +2235,11 @@
     clRoot.addEventListener("click", (e) => {
       const b = e.target.closest("[data-act],[data-view],[data-g]");
       if (!b) return;
+      if (b.dataset.act === "back") {
+        if (window.history.state && window.history.state.efwcCl) window.history.back();
+        else showCL(false);
+        return;
+      }
       if (b.dataset.view) { clView = b.dataset.view; renderCL(); return; }
       if (b.dataset.g) { clGrp = b.dataset.g; renderCL(); return; }
       if (!db) { clMsg = "Not connected. Reload the page."; renderCL(); return; }
@@ -2268,6 +2353,9 @@
     populateDropdowns();
     initFirebaseSync();
     applyLockStateToUi();
+    if (window.location.hash === "#cl" || (window.history.state && window.history.state.efwcCl)) {
+      showCL(true, { skipHistory: true });
+    }
     setInterval(applyLockStateToUi, 15000);
   </script>
 </body>
