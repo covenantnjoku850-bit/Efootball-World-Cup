@@ -2066,16 +2066,19 @@
 
     async function clAct(b) {
       const d = b.dataset, root = ref(db, CL_PATH);
+            let reqName = "";
+      if (d.act === "req") {
+        reqName = (document.getElementById("cl-name")?.value || "").trim().slice(0, 24);
+        if (!reqName) { clMsg = "Enter a name or handle first."; renderCL(); return; }
+        if (cl.meta?.drawn) { clMsg = "Registration is closed."; renderCL(); return; }
+      }
       clBusy = true;
       renderCL();
       try {
         if (d.act === "req") {
-          const input = document.getElementById("cl-name");
-          const name = (input?.value || "").trim().slice(0, 24);
-          if (!name) { clMsg = "Enter a name or handle first."; return; }
-          if (cl.meta?.drawn) { clMsg = "Registration is closed."; return; }
-          await push(ref(db, CL_PATH + "/req"), { name, ts: Date.now() });
+          await push(ref(db, CL_PATH + "/req"), { name: reqName, ts: Date.now() });
           clMsg = "Request sent. Waiting for admin approval.";
+
         } else if (d.act === "accept") {
           if (!clGate()) return;
           const r = cl.req?.[d.id];
