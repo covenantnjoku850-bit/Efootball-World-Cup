@@ -757,6 +757,9 @@
 </head>
 <body>
 
+  <!-- Hidden HTML5 Audio Player for UCL Anthem -->
+  <audio id="ucl-anthem-audio" src="anthem.mp3" loop preload="auto"></audio>
+
   <div id="splash-screen" aria-hidden="true">
     <div class="splash-center">
       <div class="splash-brand-name">
@@ -1092,36 +1095,9 @@
     const ODDS_MARGIN = 0.06;
     const FT_HIDE_AFTER_MS = 5 * 60 * 1000;
 
-    /* ===== 3 CHAMPIONS LEAGUE MUSIC TRACKS (Web Audio Synth + Autoplay on CL Enter) ===== */
-    const CL_TRACKS = [
-      {
-        id: 0,
-        title: "Track 1 • Starlight Brass",
-        tempoMs: 360,
-        wave: "triangle",
-        notes: [293.66, 440.00, 523.25, 587.33, 440.00, 659.25, 587.33, 440.00]
-      },
-      {
-        id: 1,
-        title: "Track 2 • Midnight Anthem",
-        tempoMs: 420,
-        wave: "sawtooth",
-        notes: [220.00, 329.63, 392.00, 440.00, 523.25, 440.00, 392.00, 329.63]
-      },
-      {
-        id: 2,
-        title: "Track 3 • Final Night Choir",
-        tempoMs: 320,
-        wave: "sine",
-        notes: [329.63, 493.88, 587.33, 659.25, 783.99, 659.25, 587.33, 493.88]
-      }
-    ];
-
+    /* ===== CHAMPIONS LEAGUE ANTHEM (anthem.mp3) ===== */
+    const uclAudioEl = document.getElementById("ucl-anthem-audio");
     const clAudio = {
-      ctx: null,
-      timer: null,
-      trackIndex: 0,
-      step: 0,
       playing: false,
       muted: false,
       autoplayBlocked: false
@@ -1129,74 +1105,51 @@
 
     function stopClMusic() {
       clAudio.playing = false;
-      if (clAudio.timer) {
-        clearInterval(clAudio.timer);
-        clAudio.timer = null;
+      if (uclAudioEl) {
+        try { uclAudioEl.pause(); } catch (err) {}
       }
       updateClAudioUi();
     }
 
-    function playClStep() {
-      if (!clAudio.playing || clAudio.muted || !clAudio.ctx) return;
-      const track = CL_TRACKS[clAudio.trackIndex] || CL_TRACKS[0];
-      const freq = track.notes[clAudio.step % track.notes.length];
-      clAudio.step += 1;
-
-      const now = clAudio.ctx.currentTime;
-      const osc = clAudio.ctx.createOscillator();
-      const gain = clAudio.ctx.createGain();
-      osc.type = track.wave;
-      osc.frequency.setValueAtTime(freq, now);
-
-      gain.gain.setValueAtTime(0.001, now);
-      gain.gain.exponentialRampToValueAtTime(0.06, now + 0.04);
-      gain.gain.exponentialRampToValueAtTime(0.0008, now + (track.tempoMs / 1000) * 0.92);
-
-      osc.connect(gain);
-      gain.connect(clAudio.ctx.destination);
-      osc.start(now);
-      osc.stop(now + (track.tempoMs / 1000));
-    }
-
-    async function startClMusic(trackIdx = clAudio.trackIndex) {
-      clAudio.trackIndex = ((trackIdx % CL_TRACKS.length) + CL_TRACKS.length) % CL_TRACKS.length;
-      clAudio.step = 0;
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return;
-
+    async function startClMusic() {
+      if (!uclAudioEl) return;
       try {
-        if (!clAudio.ctx) clAudio.ctx = new AudioCtx();
-        if (clAudio.ctx.state === "suspended") {
-          await clAudio.ctx.resume();
-        }
-        clAudio.autoplayBlocked = false;
+        uclAudioEl.muted = clAudio.muted;
+        await uclAudioEl.play();
         clAudio.playing = true;
-        if (clAudio.timer) clearInterval(clAudio.timer);
-        playClStep();
-        const tempo = (CL_TRACKS[clAudio.trackIndex] || CL_TRACKS[0]).tempoMs;
-        clAudio.timer = setInterval(playClStep, tempo);
+        clAudio.autoplayBlocked = false;
       } catch (err) {
-        clAudio.autoplayBlocked = true;
         clAudio.playing = false;
+        clAudio.autoplayBlocked = true;
       }
       updateClAudioUi();
+    }
+
+    function restartClMusic() {
+      if (!uclAudioEl) return;
+      uclAudioEl.currentTime = 0;
+      startClMusic();
+    }
+
+    if (uclAudioEl) {
+      uclAudioEl.addEventListener("play", () => { clAudio.playing = true; updateClAudioUi(); });
+      uclAudioEl.addEventListener("pause", () => { clAudio.playing = false; updateClAudioUi(); });
     }
 
     function updateClAudioUi() {
       const statusEl = document.getElementById("cl-audio-status");
       const playBtn = document.getElementById("cl-audio-toggle");
       const muteBtn = document.getElementById("cl-audio-mute");
-      const track = CL_TRACKS[clAudio.trackIndex] || CL_TRACKS[0];
 
       if (statusEl) {
         if (clAudio.autoplayBlocked) {
-          statusEl.textContent = "Tap Play for CL audio (browser blocked autoplay)";
+          statusEl.textContent = "Tap Play for UCL Anthem (upload anthem.mp3)";
         } else if (clAudio.muted) {
-          statusEl.textContent = `Muted • ${track.title}`;
+          statusEl.textContent = "Muted • UCL Anthem (Full Version)";
         } else if (clAudio.playing) {
-          statusEl.textContent = `Playing • ${track.title}`;
+          statusEl.textContent = "Playing • UCL Anthem (Full Version)";
         } else {
-          statusEl.textContent = `Paused • ${track.title}`;
+          statusEl.textContent = "Paused • UCL Anthem (Full Version)";
         }
       }
       if (playBtn) playBtn.textContent = clAudio.playing ? "⏸ Pause" : "▶ Play";
@@ -1204,9 +1157,6 @@
         muteBtn.textContent = clAudio.muted ? "🔇 Unmute" : "🔊 Mute";
         muteBtn.classList.toggle("on", clAudio.muted);
       }
-      document.querySelectorAll("[data-cl-track]").forEach(btn => {
-        btn.classList.toggle("on", Number(btn.dataset.clTrack) === clAudio.trackIndex);
-      });
     }
 
     const EMOJI_CATEGORIES = {
@@ -1859,7 +1809,7 @@
       bucket.mp += 1; bucket.gf += gf; bucket.ga += ga;
       if (isDoubleLoss) bucket.l += 1;
       else if (gf > ga) { bucket.w += 1; bucket.pts += 3; }
-      else if (gf < ga) bucket.l += 1;
+      else if (gf < ga) { bucket.l += 1; }
       else { bucket.d += 1; bucket.pts += 1; }
     }
 
@@ -2266,16 +2216,12 @@
         <div class="cl">
         <div class="cl-audio-bar">
           <div class="cl-audio-top">
-            <strong style="font-size:12px;">🎵 CL Anthem Radio</strong>
+            <strong style="font-size:12px;">🎵 UCL Anthem</strong>
             <span id="cl-audio-status" class="cl-audio-status"></span>
           </div>
           <div class="cl-audio-controls">
             <button type="button" class="sm" id="cl-audio-toggle">▶ Play</button>
-            <button type="button" class="sm" id="cl-audio-prev">⏮</button>
-            <button type="button" class="sm" id="cl-audio-next">⏭</button>
-            <button type="button" class="sm" data-cl-track="0">1</button>
-            <button type="button" class="sm" data-cl-track="1">2</button>
-            <button type="button" class="sm" data-cl-track="2">3</button>
+            <button type="button" class="sm" id="cl-audio-restart">⏮ Restart</button>
             <button type="button" class="sm" id="cl-audio-mute">🔊 Mute</button>
           </div>
         </div>
@@ -2293,20 +2239,15 @@
 
       document.getElementById("cl-audio-toggle")?.addEventListener("click", () => {
         if (clAudio.playing) stopClMusic();
-        else startClMusic(clAudio.trackIndex);
+        else startClMusic();
       });
-      document.getElementById("cl-audio-prev")?.addEventListener("click", () => {
-        startClMusic(clAudio.trackIndex - 1);
-      });
-      document.getElementById("cl-audio-next")?.addEventListener("click", () => {
-        startClMusic(clAudio.trackIndex + 1);
+      document.getElementById("cl-audio-restart")?.addEventListener("click", () => {
+        restartClMusic();
       });
       document.getElementById("cl-audio-mute")?.addEventListener("click", () => {
         clAudio.muted = !clAudio.muted;
+        if (uclAudioEl) uclAudioEl.muted = clAudio.muted;
         updateClAudioUi();
-      });
-      document.querySelectorAll("[data-cl-track]").forEach(btn => {
-        btn.addEventListener("click", () => startClMusic(Number(btn.dataset.clTrack)));
       });
       updateClAudioUi();
     }
@@ -2411,7 +2352,7 @@
         switchPage("standings");
         renderCL();
         window.scrollTo({ top: 0, behavior: "instant" });
-        startClMusic(clAudio.trackIndex);
+        startClMusic();
       } else {
         stopClMusic();
       }
