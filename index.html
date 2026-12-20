@@ -672,6 +672,44 @@
       border-radius: 8px; padding: 7px 12px; font-size: 12.5px; font-weight: 700;
     }
     .cl-topbar-title { font-size: 12px; font-weight: 700; color: #8aa0ae; letter-spacing: 0.4px; }
+
+    /* CL Anthem Audio Bar */
+    .cl-audio-bar {
+      background: #102a3b;
+      border: 1px solid #1d3a4e;
+      border-radius: 12px;
+      padding: 9px 11px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .cl-audio-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .cl-audio-status {
+      color: #8aa0ae;
+      font-size: 11px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .cl-audio-controls {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .cl-audio-controls button.on {
+      background: #eceef0;
+      color: #0b1e2b;
+      border-color: #eceef0;
+    }
+
     #cl-root .cl { background: #0b1e2b; border-radius: 0; padding: 6px 14px 18px 14px; color: #eceef0; margin-bottom: 12px; }
     #cl-root .mut { color: #8aa0ae; }
     #cl-root .box { background: #102a3b; border: 1px solid #1d3a4e; border-radius: 12px; padding: 10px; margin-bottom: 8px; }
@@ -1054,6 +1092,123 @@
     const ODDS_MARGIN = 0.06;
     const FT_HIDE_AFTER_MS = 5 * 60 * 1000;
 
+    /* ===== 3 CHAMPIONS LEAGUE MUSIC TRACKS (Web Audio Synth + Autoplay on CL Enter) ===== */
+    const CL_TRACKS = [
+      {
+        id: 0,
+        title: "Track 1 • Starlight Brass",
+        tempoMs: 360,
+        wave: "triangle",
+        notes: [293.66, 440.00, 523.25, 587.33, 440.00, 659.25, 587.33, 440.00]
+      },
+      {
+        id: 1,
+        title: "Track 2 • Midnight Anthem",
+        tempoMs: 420,
+        wave: "sawtooth",
+        notes: [220.00, 329.63, 392.00, 440.00, 523.25, 440.00, 392.00, 329.63]
+      },
+      {
+        id: 2,
+        title: "Track 3 • Final Night Choir",
+        tempoMs: 320,
+        wave: "sine",
+        notes: [329.63, 493.88, 587.33, 659.25, 783.99, 659.25, 587.33, 493.88]
+      }
+    ];
+
+    const clAudio = {
+      ctx: null,
+      timer: null,
+      trackIndex: 0,
+      step: 0,
+      playing: false,
+      muted: false,
+      autoplayBlocked: false
+    };
+
+    function stopClMusic() {
+      clAudio.playing = false;
+      if (clAudio.timer) {
+        clearInterval(clAudio.timer);
+        clAudio.timer = null;
+      }
+      updateClAudioUi();
+    }
+
+    function playClStep() {
+      if (!clAudio.playing || clAudio.muted || !clAudio.ctx) return;
+      const track = CL_TRACKS[clAudio.trackIndex] || CL_TRACKS[0];
+      const freq = track.notes[clAudio.step % track.notes.length];
+      clAudio.step += 1;
+
+      const now = clAudio.ctx.currentTime;
+      const osc = clAudio.ctx.createOscillator();
+      const gain = clAudio.ctx.createGain();
+      osc.type = track.wave;
+      osc.frequency.setValueAtTime(freq, now);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(0.06, now + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + (track.tempoMs / 1000) * 0.92);
+
+      osc.connect(gain);
+      gain.connect(clAudio.ctx.destination);
+      osc.start(now);
+      osc.stop(now + (track.tempoMs / 1000));
+    }
+
+    async function startClMusic(trackIdx = clAudio.trackIndex) {
+      clAudio.trackIndex = ((trackIdx % CL_TRACKS.length) + CL_TRACKS.length) % CL_TRACKS.length;
+      clAudio.step = 0;
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+
+      try {
+        if (!clAudio.ctx) clAudio.ctx = new AudioCtx();
+        if (clAudio.ctx.state === "suspended") {
+          await clAudio.ctx.resume();
+        }
+        clAudio.autoplayBlocked = false;
+        clAudio.playing = true;
+        if (clAudio.timer) clearInterval(clAudio.timer);
+        playClStep();
+        const tempo = (CL_TRACKS[clAudio.trackIndex] || CL_TRACKS[0]).tempoMs;
+        clAudio.timer = setInterval(playClStep, tempo);
+      } catch (err) {
+        clAudio.autoplayBlocked = true;
+        clAudio.playing = false;
+      }
+      updateClAudioUi();
+    }
+
+    function updateClAudioUi() {
+      const statusEl = document.getElementById("cl-audio-status");
+      const playBtn = document.getElementById("cl-audio-toggle");
+      const muteBtn = document.getElementById("cl-audio-mute");
+      const track = CL_TRACKS[clAudio.trackIndex] || CL_TRACKS[0];
+
+      if (statusEl) {
+        if (clAudio.autoplayBlocked) {
+          statusEl.textContent = "Tap Play for CL audio (browser blocked autoplay)";
+        } else if (clAudio.muted) {
+          statusEl.textContent = `Muted • ${track.title}`;
+        } else if (clAudio.playing) {
+          statusEl.textContent = `Playing • ${track.title}`;
+        } else {
+          statusEl.textContent = `Paused • ${track.title}`;
+        }
+      }
+      if (playBtn) playBtn.textContent = clAudio.playing ? "⏸ Pause" : "▶ Play";
+      if (muteBtn) {
+        muteBtn.textContent = clAudio.muted ? "🔇 Unmute" : "🔊 Mute";
+        muteBtn.classList.toggle("on", clAudio.muted);
+      }
+      document.querySelectorAll("[data-cl-track]").forEach(btn => {
+        btn.classList.toggle("on", Number(btn.dataset.clTrack) === clAudio.trackIndex);
+      });
+    }
+
     const EMOJI_CATEGORIES = {
       "Quick": ["🔥", "❤️", "😂", "👍", "⚽", "🏆", "🐐", "😍", "😮", "😢", "😡", "👏", "💯", "🙌", "🤯", "🥶", "💀", "😭", "🤝", "⚡", "👑"],
       "Smileys": ["😀", "😃", "😄", "😁", "😆", "😅", "🤣", "😂", "🙂", "😉", "😊", "😍", "🥰", "😘", "😎", "🤩", "🥳", "😏", "😒", "🙄", "😬", "😌", "😴", "🤯", "😱", "😳", "😡", "🤬", "😭", "😢", "🥺", "😤", "🤡", "💀", "👻"],
@@ -1104,7 +1259,6 @@
     const syncStatusEl = document.getElementById("sync-status");
     const filterTabs = document.querySelectorAll(".tab-pill");
 
-    // Emoji picker elements
     const emojiBackdrop = document.getElementById("emoji-backdrop");
     const closeEmojiBtn = document.getElementById("close-emoji-btn");
     const customEmojiInput = document.getElementById("custom-emoji-input");
@@ -1113,7 +1267,6 @@
     const emojiCatsEl = document.getElementById("emoji-cats");
     const emojiGridEl = document.getElementById("emoji-grid");
 
-    // Admin Modal elements
     const openAdminBtn = document.getElementById("open-admin-btn");
     const quickAddFixtureBtn = document.getElementById("quick-add-fixture-btn");
     const quickAddNewsBtn = document.getElementById("quick-add-news-btn");
@@ -1382,7 +1535,6 @@
       }
     }
 
-    /* --- Odds Calculation --- */
     function computeTeamStrength(nationName, venue = "overall") {
       const team = teams.find(t => t.nation === nationName);
       if (!team) return 1.0;
@@ -1524,7 +1676,6 @@
       }).join("");
     }
 
-    /* --- News Likes & Custom Emoji Reactions --- */
     function getMyPostState(postId) {
       if (!myReactions[postId]) myReactions[postId] = { liked: false, emojis: {} };
       if (!myReactions[postId].emojis) myReactions[postId].emojis = {};
@@ -1909,7 +2060,7 @@
       recalculateAndRender();
     }
 
-    /* ===== CHAMPIONS LEAGUE MODULE (shares same Firebase DB) ===== */
+    /* ===== CHAMPIONS LEAGUE MODULE ===== */
     const CL_CLUBS = [
       "Arsenal","Aston Villa","Liverpool","Man City","Man United","Barcelona","Real Madrid","Atlético Madrid",
       "Villarreal","Real Betis","Inter","Milan","Napoli","Como","Roma","Bayern",
@@ -2113,6 +2264,21 @@
           <span class="cl-topbar-title">SOFASCORE • UCL 2026/2027</span>
         </div>
         <div class="cl">
+        <div class="cl-audio-bar">
+          <div class="cl-audio-top">
+            <strong style="font-size:12px;">🎵 CL Anthem Radio</strong>
+            <span id="cl-audio-status" class="cl-audio-status"></span>
+          </div>
+          <div class="cl-audio-controls">
+            <button type="button" class="sm" id="cl-audio-toggle">▶ Play</button>
+            <button type="button" class="sm" id="cl-audio-prev">⏮</button>
+            <button type="button" class="sm" id="cl-audio-next">⏭</button>
+            <button type="button" class="sm" data-cl-track="0">1</button>
+            <button type="button" class="sm" data-cl-track="1">2</button>
+            <button type="button" class="sm" data-cl-track="2">3</button>
+            <button type="button" class="sm" id="cl-audio-mute">🔊 Mute</button>
+          </div>
+        </div>
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px"><span style="width:26px;height:16px;background:#3b4fb8;border-radius:2px;display:inline-block"></span><span class="mut" style="letter-spacing:1px;font-size:13px">EUROPE</span></div>
         <div style="display:flex;gap:14px;align-items:center;margin-bottom:14px"><div style="width:62px;height:62px;border-radius:14px;background:#fff;color:#0b1e2b;display:flex;align-items:center;justify-content:center;font-size:34px;flex-shrink:0">⚽</div><div><div style="font-size:21px;font-weight:600;line-height:1.15">UEFA Champions League</div><div style="font-size:14px;font-weight:600;margin-top:6px">2026/2027 ▾</div><div style="font-size:14px;font-weight:600;margin-top:3px">${stageName} ▾</div></div></div>
         <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px"><span class="dot" style="background:#eceef0"></span><div class="trk"><b style="width:${Math.min(100, fill * 2)}%"></b></div><span class="dot" style="background:${stg >= 1 ? "#eceef0" : "#26394a"}"></span><div class="trk"><b style="width:${Math.max(0, Math.min(100, (fill - 34) * 3))}%"></b></div><span class="dot" style="background:${stg >= 3 ? "#eceef0" : "#26394a"};width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:13px">🏆</span></div>
@@ -2124,11 +2290,31 @@
       else h += clView === "grp" ? clGrpView() : clKoView(done);
       h += `<div style="display:flex;gap:6px;margin-top:10px"><button type="button" class="sm" data-act="edit" style="flex:1">${clEdit ? "Done editing" : "Admin: edit scores"}</button><button type="button" class="sm" data-act="reset" ${clBusy ? "disabled" : ""}>Reset</button></div></div>`;
       clRoot.innerHTML = h;
+
+      document.getElementById("cl-audio-toggle")?.addEventListener("click", () => {
+        if (clAudio.playing) stopClMusic();
+        else startClMusic(clAudio.trackIndex);
+      });
+      document.getElementById("cl-audio-prev")?.addEventListener("click", () => {
+        startClMusic(clAudio.trackIndex - 1);
+      });
+      document.getElementById("cl-audio-next")?.addEventListener("click", () => {
+        startClMusic(clAudio.trackIndex + 1);
+      });
+      document.getElementById("cl-audio-mute")?.addEventListener("click", () => {
+        clAudio.muted = !clAudio.muted;
+        updateClAudioUi();
+      });
+      document.querySelectorAll("[data-cl-track]").forEach(btn => {
+        btn.addEventListener("click", () => startClMusic(Number(btn.dataset.clTrack)));
+      });
+      updateClAudioUi();
     }
 
     async function clAct(b) {
       const d = b.dataset, root = ref(db, CL_PATH);
       if (d.act === "back") {
+        stopClMusic();
         if (window.history.state && window.history.state.efwcCl) {
           window.history.back();
         } else {
@@ -2137,7 +2323,6 @@
         return;
       }
 
-      // Capture DOM inputs BEFORE setting clBusy / re-rendering
       let reqName = "";
       let savePayload = null;
 
@@ -2226,6 +2411,9 @@
         switchPage("standings");
         renderCL();
         window.scrollTo({ top: 0, behavior: "instant" });
+        startClMusic(clAudio.trackIndex);
+      } else {
+        stopClMusic();
       }
     }
 
@@ -2236,6 +2424,7 @@
       const b = e.target.closest("[data-act],[data-view],[data-g]");
       if (!b) return;
       if (b.dataset.act === "back") {
+        stopClMusic();
         if (window.history.state && window.history.state.efwcCl) window.history.back();
         else showCL(false);
         return;
@@ -2282,7 +2471,6 @@
           renderFixtures();
         });
 
-        // Champions League real-time listeners
         ["req", "players", "meta", "res"].forEach(k => {
           onValue(ref(db, CL_PATH + "/" + k), (s) => {
             cl[k] = s.val() || {};
