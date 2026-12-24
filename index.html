@@ -2487,5 +2487,23 @@
     }
     setInterval(applyLockStateToUi, 15000);
   </script>
+<style>
+#next-song{display:none;position:fixed;right:16px;bottom:30px;z-index:999;padding:14px 20px;background:#facc15;color:#000;border-radius:30px}
+body.in-cl #next-song{display:block}
+</style>
+<button id="next-song" type="button">⏭ Next Song</button>
+<script>
+const list = ["anthem.mp3","Song2.mp3","Song3.m4a","Song4.mp3"];
+let n = 0;
+const player = document.getElementById("ucl-anthem-audio");
+player.loop = false;
+function next() {
+  n = (n + 1) % list.length;
+  player.src = list[n];
+  player.play();
+}
+player.addEventListener("ended", next);
+document.getElementById("next-song").addEventListener("click", next);
+</script>
 </body>
 </html>
