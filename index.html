@@ -610,10 +610,12 @@
             </select>
           </div>
           <div>
-            <label class="field-label" for="reg-badge">Flag / Badge</label>
-            <input type="text" id="reg-badge" placeholder="🛡️ or 🇳🇬" maxlength="6">
+            <label class="field-label" for="reg-badge-preset">Badge / Flag Picker</label>
+            <select id="reg-badge-preset"></select>
           </div>
         </div>
+        <label class="field-label" for="reg-badge">Flag / Badge (auto-filled or custom)</label>
+        <input type="text" id="reg-badge" placeholder="🛡️ or 🇳🇬" maxlength="12" style="margin-bottom:8px;">
         <label class="field-label" for="reg-name">Club or Country Name</label>
         <input type="text" id="reg-name" placeholder="e.g. Real Madrid or Nigeria" style="margin-bottom:8px;">
         <label class="field-label" for="reg-player">Player Handle</label>
@@ -980,57 +982,57 @@
     const adminMsg = document.getElementById("admin-msg");
 
     const regType = document.getElementById("reg-type");
+    const regBadgePreset = document.getElementById("reg-badge-preset");
     const regBadge = document.getElementById("reg-badge");
     const regName = document.getElementById("reg-name");
     const regPlayer = document.getElementById("reg-player");
     const regSubmitBtn = document.getElementById("reg-submit-btn");
     const rosterManagerList = document.getElementById("roster-manager-list");
 
-    const fxHome = document.getElementById("fx-home");
-    const fxAway = document.getElementById("fx-away");
-    const fxMatchday = document.getElementById("fx-matchday");
-    const fxTime = document.getElementById("fx-time");
-    const fxStatus = document.getElementById("fx-status");
-    const fxScore = document.getElementById("fx-score");
-    const fxOdd1 = document.getElementById("fx-odd-1");
-    const fxOddX = document.getElementById("fx-odd-x");
-    const fxOdd2 = document.getElementById("fx-odd-2");
-    const saveFixtureBtn = document.getElementById("save-fixture-btn");
-    const previewForfeitBtn = document.getElementById("preview-forfeit-btn");
-    const runForfeitBtn = document.getElementById("run-forfeit-btn");
+    const CLUB_BADGES = [
+      { label: "🔴 Manchester United", value: "🔴" },
+      { label: "🔵🔴 FC Barcelona", value: "🔵🔴" },
+      { label: "⚪ Real Madrid", value: "⚪" },
+      { label: "🔴⚪ Arsenal", value: "🔴⚪" },
+      { label: "🔴 Liverpool", value: "🔴" },
+      { label: "🩵 Man City", value: "🩵" },
+      { label: "🔴 Bayern Munich", value: "🔴" },
+      { label: "🟡⚫ Dortmund", value: "🟡⚫" },
+      { label: "🔵⚫ Inter Milan", value: "🔵⚫" },
+      { label: "🔴⚫ AC Milan", value: "🔴⚫" },
+      { label: "🔵 PSG", value: "🔵" },
+      { label: "🛡️ Custom Club Shield", value: "🛡️" }
+    ];
 
-    const newsHeadline = document.getElementById("news-headline");
-    const newsBody = document.getElementById("news-body");
-    const newsFlagPreset = document.getElementById("news-flag-preset");
-    const newsSource = document.getElementById("news-source");
-    const newsImageUrl = document.getElementById("news-image-url");
-    const newsFileInput = document.getElementById("news-file-input");
-    const newsPhotoPreview = document.getElementById("news-photo-preview");
-    const saveNewsBtn = document.getElementById("save-news-btn");
+    const COUNTRY_FLAGS = [
+      { label: "🇳🇬 Nigeria", value: "🇳🇬" },
+      { label: "🇮🇩 Indonesia", value: "🇮🇩" },
+      { label: "🇬🇧 United Kingdom", value: "🇬🇧" },
+      { label: "🇺🇸 USA", value: "🇺🇸" },
+      { label: "🇮🇹 Italy", value: "🇮🇹" },
+      { label: "🇳🇱 Netherlands", value: "🇳🇱" },
+      { label: "🇺🇾 Uruguay", value: "🇺🇾" },
+      { label: "🇨🇱 Chile", value: "🇨🇱" },
+      { label: "🇪🇬 Egypt", value: "🇪🇬" },
+      { label: "🇬🇭 Ghana", value: "🇬🇭" },
+      { label: "🇨🇲 Cameroon", value: "🇨🇲" },
+      { label: "🏳️ Custom Country", value: "🏳️" }
+    ];
 
-    const teamModal = document.getElementById("team-modal");
-    const modalTeamTitle = document.getElementById("modal-team-title");
-    const modalTeamSub = document.getElementById("modal-team-sub");
-    const modalGamesList = document.getElementById("modal-games-list");
-    const closeModalBtn = document.getElementById("close-modal-btn");
+    function syncBadgePresetsForType(forceBadgeValue = true) {
+      if (!regType || !regBadgePreset) return;
+      const list = regType.value === "COUNTRY" ? COUNTRY_FLAGS : CLUB_BADGES;
+      regBadgePreset.innerHTML = list
+        .map(item => `<option value="${escapeHtml(item.value)}">${escapeHtml(item.label)}</option>`)
+        .join("");
+      if (forceBadgeValue && regBadge) regBadge.value = list[0].value;
+    }
 
-    /* App State */
-    let activeRoomCode = localStorage.getItem("efwcActiveCode") || "";
-    let activeHostPin = DEFAULT_ADMIN_PIN;
-    let gateSelectedRole = "participant";
-    let roomMetaRef = null;
-    let allRoomsCache = {};
-    let masterBoardUnlocked = false;
-    let activeRoomListeners = [];
-    let metaMissCount = 0;
-
-    let roster = []; // Strictly per-room custom roster (starts EMPTY for new rooms)
-    let teams = [];
-    let matches = [];
-    let fixtures = [];
-    let newsList = [];
-    let oddsMap = {};
-    let myReactions = {};
+    regType?.addEventListener("change", () => syncBadgePresetsForType(true));
+    regBadgePreset?.addEventListener("change", () => {
+      if (regBadge) regBadge.value = regBadgePreset.value;
+    });
+    syncBadgePresetsForType(true);
     let activeEmojiPostId = null;
     let activeEmojiCat = "Quick";
     let activeView = "overall";
@@ -1405,7 +1407,8 @@
       if (!verifyAdminPin()) return;
       const name = normName(regName.value);
       const type = regType.value === "COUNTRY" ? "COUNTRY" : "CLUB";
-      const badge = (regBadge.value || (type === "COUNTRY" ? "🏳️" : "🛡️")).trim();
+      const fallbackBadge = type === "COUNTRY" ? "🏳️" : "🛡️";
+      const badge = (regBadge.value || fallbackBadge).trim();
       const player = regPlayer.value.trim();
 
       if (!name) { setAdminFeedback("Enter a club or country name."); return; }
@@ -1424,7 +1427,8 @@
       renderRosterManager();
       recalculateAndRender();
       if (rosterRef) await set(rosterRef, next);
-      regName.value = ""; regBadge.value = ""; regPlayer.value = "";
+      regName.value = ""; regPlayer.value = "";
+      syncBadgePresetsForType(true);
       setAdminFeedback(`Registered ${name} (${type}).`, true);
     });
 
