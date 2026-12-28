@@ -16,10 +16,10 @@
       background-color: #160624;
       color: #f8fafc;
       margin: 0;
-      padding: 12px 12px 24px 12px;
+      padding: 12px 12px 28px 12px;
     }
 
-    /* Full-screen Champions League (Sofascore) mode */
+    /* Full-screen Champions League mode */
     body.in-cl {
       background-color: #0b1e2b;
       padding: 0 0 28px 0;
@@ -34,7 +34,7 @@
     body.in-cl #standings-page { margin: 0; }
     body.in-cl #cl-root { display: block !important; }
 
-    /* Splash Screen Overlay */
+    /* Splash Screen */
     #splash-screen {
       position: fixed;
       inset: 0;
@@ -50,9 +50,30 @@
       opacity: 1;
       transition: opacity 0.6s ease, visibility 0.6s ease;
     }
-    #splash-screen.splash-hide { opacity: 0; visibility: hidden; pointer-events: none; }
-    .splash-center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; width: 100%; }
-    .splash-brand-name { display: flex; justify-content: center; gap: 2px; font-family: Georgia, "Times New Roman", serif; font-size: clamp(46px, 13vw, 62px); font-weight: 700; letter-spacing: 2px; line-height: 1.05; }
+    #splash-screen.splash-hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .splash-center {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      width: 100%;
+    }
+    .splash-brand-name {
+      display: flex;
+      justify-content: center;
+      gap: 2px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(46px, 13vw, 62px);
+      font-weight: 700;
+      letter-spacing: 2px;
+      line-height: 1.05;
+    }
     .splash-letter {
       display: inline-block;
       background: linear-gradient(180deg, #fef08a 0%, #eab308 52%, #a16207 100%);
@@ -75,51 +96,155 @@
       100% { opacity: 1; transform: translateY(0) scale(1); }
     }
     .splash-arrow-divider {
-      display: flex; align-items: center; justify-content: center; width: min(330px, 86vw); margin-top: 8px; color: #eab308;
-      filter: drop-shadow(0 2px 10px rgba(234, 179, 8, 0.5)); opacity: 0; transform: translateX(-180px);
-      animation: arrowSlide 0.85s cubic-bezier(0.25, 0.9, 0.35, 1) forwards; animation-delay: 1.7s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: min(330px, 86vw);
+      margin-top: 8px;
+      color: #eab308;
+      filter: drop-shadow(0 2px 10px rgba(234, 179, 8, 0.5));
+      opacity: 0;
+      transform: translateX(-180px);
+      animation: arrowSlide 0.85s cubic-bezier(0.25, 0.9, 0.35, 1) forwards;
+      animation-delay: 1.7s;
     }
-    @keyframes arrowSlide { to { opacity: 1; transform: translateX(0); } }
+    @keyframes arrowSlide {
+      0% { opacity: 0; transform: translateX(-180px); }
+      100% { opacity: 1; transform: translateX(0); }
+    }
     .splash-footer {
-      display: flex; align-items: center; justify-content: center; gap: 7px; font-family: Georgia, "Times New Roman", serif;
-      font-size: 16px; font-weight: 600; color: #eab308; opacity: 0; animation: footerFade 0.8s ease forwards; animation-delay: 2.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      color: #eab308;
+      opacity: 0;
+      animation: footerFade 0.8s ease forwards;
+      animation-delay: 2.2s;
     }
     @keyframes footerFade { to { opacity: 0.95; } }
 
-    /* Access Gate */
+    /* Tournament Code Gate */
     #code-gate-overlay {
-      display: none; position: fixed; inset: 0; z-index: 5000;
-      background: radial-gradient(circle at 50% 20%, rgba(234, 179, 8, 0.14), transparent 60%), linear-gradient(180deg, #1d082f 0%, #160624 100%);
-      padding: 20px; align-items: center; justify-content: center;
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 5000;
+      background:
+        radial-gradient(circle at 50% 20%, rgba(234, 179, 8, 0.14), transparent 60%),
+        linear-gradient(180deg, #1d082f 0%, #160624 100%);
+      padding: 20px;
+      align-items: center;
+      justify-content: center;
     }
     #code-gate-overlay.open { display: flex; }
     .gate-card {
-      width: 100%; max-width: 390px; background-color: #240c38; border: 1px solid #4a2668;
-      border-radius: 16px; padding: 22px 18px; text-align: center; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+      width: 100%;
+      max-width: 390px;
+      background-color: #240c38;
+      border: 1px solid #4a2668;
+      border-radius: 16px;
+      padding: 22px 18px;
+      text-align: center;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
     }
     .gate-icon { font-size: 40px; margin-bottom: 8px; }
     .gate-title { margin: 0 0 6px 0; font-size: 18px; font-weight: 900; color: #facc15; letter-spacing: 0.4px; }
     .gate-sub { margin: 0 0 14px 0; font-size: 12px; color: #c4b5d6; line-height: 1.45; }
-    .gate-role-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
-    .gate-role-btn { background: #160624; color: #c4b5d6; border: 1px solid #4a2668; border-radius: 8px; padding: 9px 8px; font-size: 11.5px; font-weight: 800; }
-    .gate-role-btn.active { background: linear-gradient(90deg, #eab308, #ca8a04); color: #160624; border-color: #facc15; }
-    .gate-input {
-      background-color: #160624; color: #facc15; border: 1px solid #4a2668; border-radius: 8px;
-      padding: 12px; font-size: 15px; font-weight: 800; letter-spacing: 2px; text-align: center; text-transform: uppercase; width: 100%;
+    .gate-role-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 12px;
     }
+    .gate-role-btn {
+      background: #160624;
+      color: #c4b5d6;
+      border: 1px solid #4a2668;
+      border-radius: 8px;
+      padding: 9px 8px;
+      font-size: 11.5px;
+      font-weight: 800;
+    }
+    .gate-role-btn.active {
+      background: linear-gradient(90deg, #eab308, #ca8a04);
+      color: #160624;
+      border-color: #facc15;
+    }
+    .gate-input {
+      background-color: #160624;
+      color: #facc15;
+      border: 1px solid #4a2668;
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-align: center;
+      text-transform: uppercase;
+      width: 100%;
+    }
+    .gate-input::placeholder { letter-spacing: 0.5px; color: #7e6899; font-weight: 600; font-size: 13px; }
     .gate-pin-input {
-      margin-top: 8px; background-color: #160624; color: #fef08a; border: 1px solid #eab308; border-radius: 8px;
-      padding: 11px; font-size: 14px; font-weight: 800; letter-spacing: 3px; text-align: center; width: 100%;
+      margin-top: 8px;
+      background-color: #160624;
+      color: #fef08a;
+      border: 1px solid #eab308;
+      border-radius: 8px;
+      padding: 11px;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 3px;
+      text-align: center;
+      width: 100%;
     }
     .gate-error { color: #f87171; font-size: 12px; margin: 10px 0 0 0; min-height: 16px; font-weight: 600; }
-    .gate-install-row { margin-top: 16px; padding-top: 12px; border-top: 1px solid #3c1b57; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .gate-subtle-btn { background: #160624; color: #c4b5d6; border: 1px solid #411f5e; border-radius: 6px; padding: 6px 10px; font-size: 11px; font-weight: 700; }
+    .gate-install-row {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid #3c1b57;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .gate-subtle-btn {
+      background: #160624;
+      color: #c4b5d6;
+      border: 1px solid #411f5e;
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 700;
+    }
 
     /* Master Board Cards */
-    .master-room-card { background: #160624; border: 1px solid #4a2668; border-radius: 10px; padding: 10px; margin-bottom: 9px; }
-    .master-room-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; }
+    .master-room-card {
+      background: #160624;
+      border: 1px solid #4a2668;
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 9px;
+    }
+    .master-room-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
     .master-code { font-size: 14px; font-weight: 900; color: #facc15; letter-spacing: 1px; }
-    .master-status { font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px; text-transform: uppercase; }
+    .master-status {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
     .ms-active { background: rgba(74, 222, 128, 0.18); color: #4ade80; }
     .ms-expired { background: rgba(248, 113, 113, 0.22); color: #fca5a5; }
     .master-meta { font-size: 11px; color: #c4b5d6; margin-bottom: 8px; line-height: 1.4; }
@@ -131,69 +256,218 @@
     .m-del { background: rgba(220, 38, 38, 0.22); color: #fca5a5; border: 1px solid #f87171; }
     .m-open { background: linear-gradient(90deg, #eab308, #ca8a04); color: #160624; }
 
-    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; border-bottom: 1px solid #35164f; padding-bottom: 10px; gap: 8px; }
+    /* Stacked Mobile Header */
+    header {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      margin-bottom: 10px;
+      border-bottom: 1px solid #35164f;
+      padding-bottom: 10px;
+      gap: 8px;
+    }
+    .header-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .header-pills {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
     h1 { font-size: 15px; margin: 0; color: #facc15; letter-spacing: 0.4px; cursor: pointer; user-select: none; }
-    .subtitle { font-size: 10.5px; color: #c4b5d6; margin: 3px 0 0 0; font-weight: 600; }
-    .sync-status { font-size: 10px; font-weight: 700; margin-top: 4px; color: #38bdf8; }
+    .subtitle { font-size: 10.5px; color: #c4b5d6; margin: 4px 0 0 0; font-weight: 600; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .sync-status { font-size: 10px; font-weight: 700; color: #38bdf8; white-space: nowrap; }
     .sync-status.live { color: #4ade80; }
     .sync-status.warn { color: #fbbf24; }
-    .room-pill { display: inline-block; margin-left: 4px; padding: 1px 6px; border-radius: 999px; background: #240c38; border: 1px solid #4a2668; color: #facc15; font-size: 9.5px; font-weight: 800; letter-spacing: 0.5px; }
-    .role-pill { display: inline-block; margin-left: 4px; padding: 1px 6px; border-radius: 999px; font-size: 9.5px; font-weight: 800; }
+    .room-pill {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: #240c38;
+      border: 1px solid #4a2668;
+      color: #facc15;
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+    .role-pill {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 9.5px;
+      font-weight: 800;
+    }
     .role-pill.host { background: rgba(234, 179, 8, 0.2); border: 1px solid #eab308; color: #facc15; }
     .role-pill.participant { background: rgba(56, 189, 248, 0.16); border: 1px solid rgba(56, 189, 248, 0.5); color: #7dd3fc; }
     h2 { font-size: 13px; margin: 0 0 10px 0; color: #facc15; text-transform: uppercase; letter-spacing: 0.5px; }
 
-    .header-actions { display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-end; flex-shrink: 0; }
-    .admin-btn { background: linear-gradient(90deg, #eab308, #ca8a04); color: #160624; padding: 6px 9px; font-size: 10.5px; }
-    .hdr-sec-btn { background: #240c38; color: #facc15; border: 1px solid #4a2668; padding: 6px 8px; font-size: 10.5px; }
+    .header-actions {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+      width: 100%;
+    }
+    .admin-btn { background: linear-gradient(90deg, #eab308, #ca8a04); color: #160624; padding: 7px 6px; font-size: 11px; white-space: nowrap; }
+    .hdr-sec-btn { background: #240c38; color: #facc15; border: 1px solid #4a2668; padding: 7px 6px; font-size: 11px; white-space: nowrap; }
+    header .danger-btn { padding: 7px 6px; font-size: 11px; width: 100%; }
 
-    .schedule-banner { display: none; border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; font-size: 12px; font-weight: 700; line-height: 1.4; }
-    .schedule-banner.locked { display: block; background-color: rgba(220, 38, 38, 0.16); border: 1px solid rgba(248, 113, 113, 0.5); color: #fecaca; }
-    .schedule-banner.maintenance { display: block; background-color: rgba(234, 179, 8, 0.15); border: 1px solid rgba(250, 204, 21, 0.5); color: #fef08a; }
+    .schedule-banner {
+      display: none;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+    .schedule-banner.locked {
+      display: block;
+      background-color: rgba(220, 38, 38, 0.16);
+      border: 1px solid rgba(248, 113, 113, 0.5);
+      color: #fecaca;
+    }
+    .schedule-banner.maintenance {
+      display: block;
+      background-color: rgba(234, 179, 8, 0.15);
+      border: 1px solid rgba(250, 204, 21, 0.5);
+      color: #fef08a;
+    }
     .upgrade-log { font-size: 11px; color: #cbd5e1; margin-top: 4px; font-weight: 500; }
 
+    /* 4-Tab Top Navigation */
     .page-nav { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
-    .page-tab { background-color: #240c38; color: #c4b5d6; border: 1px solid #411f5e; border-radius: 8px; padding: 8px 4px; font-size: 10.5px; font-weight: 800; white-space: nowrap; display: flex; align-items: center; justify-content: center; gap: 4px; }
-    .page-tab.active { background: linear-gradient(90deg, #eab308, #ca8a04); color: #160624; border-color: #facc15; }
+    .page-tab {
+      background-color: #240c38;
+      color: #c4b5d6;
+      border: 1px solid #411f5e;
+      border-radius: 8px;
+      padding: 8px 4px;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+    .page-tab.active {
+      background: linear-gradient(90deg, #eab308, #ca8a04);
+      color: #160624;
+      border-color: #facc15;
+    }
     .nav-badge { background: rgba(22, 6, 36, 0.25); padding: 1px 5px; border-radius: 999px; font-size: 9.5px; }
 
-    .card { background-color: #240c38; border: 1px solid #3c1b57; border-radius: 12px; padding: 12px; margin-bottom: 12px; }
-    input, select, textarea { background-color: #160624; color: white; border: 1px solid #4a2668; border-radius: 6px; padding: 9px 8px; font-size: 13px; width: 100%; }
+    .card {
+      background-color: #240c38;
+      border: 1px solid #3c1b57;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    input, select, textarea {
+      background-color: #160624;
+      color: white;
+      border: 1px solid #4a2668;
+      border-radius: 6px;
+      padding: 9px 8px;
+      font-size: 13px;
+      width: 100%;
+    }
     textarea { resize: vertical; min-height: 68px; font-family: inherit; }
     button { border: none; border-radius: 6px; font-weight: bold; cursor: pointer; }
     button:disabled { opacity: 0.5; cursor: not-allowed; }
-    .full-btn { width: 100%; margin-top: 10px; padding: 11px; background: linear-gradient(90deg, #eab308, #ca8a04); color: #160624; font-size: 13px; }
+    .full-btn {
+      width: 100%;
+      margin-top: 10px;
+      padding: 11px;
+      background: linear-gradient(90deg, #eab308, #ca8a04);
+      color: #160624;
+      font-size: 13px;
+    }
     .danger-btn { background-color: #dc2626; color: white; padding: 6px 8px; font-size: 10.5px; flex-shrink: 0; }
     .undo-btn { background-color: #411f5e; color: #f8fafc; padding: 6px 11px; font-size: 11px; }
-    .small-del-btn { background-color: rgba(220, 38, 38, 0.2); color: #fca5a5; border: 1px solid rgba(248, 113, 113, 0.35); padding: 4px 8px; font-size: 10.5px; border-radius: 5px; }
+    .small-del-btn {
+      background-color: rgba(220, 38, 38, 0.2);
+      color: #fca5a5;
+      border: 1px solid rgba(248, 113, 113, 0.35);
+      padding: 4px 8px;
+      font-size: 10.5px;
+      border-radius: 5px;
+    }
 
     .history-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }
     .history-header h2 { margin: 0; }
-    .form-top-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+
+    .form-top-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
     .form-top-row label { font-size: 11px; color: #c4b5d6; font-weight: 700; }
     .mw-select { width: auto; padding: 5px 8px; font-size: 12px; font-weight: 700; color: #facc15; }
+
     .match-form { display: grid; grid-template-columns: 1fr 48px auto 48px 1fr; gap: 5px; align-items: center; }
     .match-form select { padding: 9px 4px; }
     .match-form input { padding: 9px 4px; text-align: center; font-weight: bold; }
     .vs { font-size: 11px; font-weight: bold; color: #facc15; }
-    .error { color: #f87171; font-size: 12px; margin: 6px 0 0 0; min-height: 16px; }
-    .ok-msg { color: #4ade80; font-size: 12px; margin: 6px 0 0 0; min-height: 16px; font-weight: 700; }
+    .error { color: #f87171; font-size: 12px; margin: 6px 0 0 0; }
+    .ok-msg { color: #4ade80; font-size: 12px; margin: 6px 0 0 0; font-weight: 700; }
 
-    /* White Premier League Standings Card */
-    .table-card { background-color: #ffffff; border: 1px solid #e5e7eb; border-radius: 16px; padding: 0; overflow: hidden; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38); color: #1f1135; }
-    .pl-header { display: flex; align-items: center; justify-content: space-between; padding: 13px 14px 10px 14px; border-bottom: 1px solid #eef0f4; gap: 8px; }
-    .pl-title-group { display: flex; align-items: center; gap: 9px; min-width: 0; }
-    .pl-badge { width: 34px; height: 34px; border-radius: 8px; background-color: #38003c; color: #ffffff; font-weight: 900; font-size: 13px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    /* Premier League Standings Card */
+    .table-card {
+      background-color: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 16px;
+      padding: 0;
+      overflow: hidden;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38);
+      color: #1f1135;
+    }
+    .pl-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px 10px 14px;
+      border-bottom: 1px solid #eef0f4;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .pl-title-group { display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1 1 200px; }
+    .pl-badge {
+      width: 34px; height: 34px; border-radius: 8px;
+      background-color: #38003c; color: #ffffff; font-weight: 900; font-size: 13px;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
     .pl-title { font-size: 14px; font-weight: 900; color: #38003c; line-height: 1.15; }
     .pl-subtitle { font-size: 9.5px; font-weight: 700; color: #6c6a7a; text-transform: uppercase; margin-top: 1px; }
-    .voice-btn { background-color: #f4f2f7; color: #38003c; border: 1px solid #dcd6e6; border-radius: 999px; padding: 6px 10px; font-size: 11px; font-weight: 800; white-space: nowrap; }
-    .filter-tabs { display: flex; gap: 6px; padding: 9px 14px; border-bottom: 1px solid #eef0f4; background-color: #ffffff; }
-    .tab-pill { background-color: #ffffff; color: #38003c; border: 1px solid #d5cfde; border-radius: 999px; padding: 5px 12px; font-size: 10.5px; font-weight: 800; }
+    .voice-btn {
+      background-color: #f4f2f7; color: #38003c; border: 1px solid #dcd6e6;
+      border-radius: 999px; padding: 6px 10px; font-size: 11px; font-weight: 800; white-space: nowrap; flex-shrink: 0;
+    }
+    .filter-tabs {
+      display: flex; gap: 6px; padding: 9px 14px;
+      border-bottom: 1px solid #eef0f4; background-color: #ffffff; flex-wrap: wrap;
+    }
+    .tab-pill {
+      background-color: #ffffff; color: #38003c; border: 1px solid #d5cfde;
+      border-radius: 999px; padding: 5px 12px; font-size: 10.5px; font-weight: 800;
+    }
     .tab-pill.active { background-color: #38003c; color: #ffffff; border-color: #38003c; }
     .table-scroll { width: 100%; overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 11.5px; text-align: center; font-variant-numeric: tabular-nums; background-color: #ffffff; }
-    th { color: #6c6a7a; padding: 8px 3px; border-bottom: 1px solid #e5e7eb; font-size: 10.5px; font-weight: 800; white-space: nowrap; background-color: #faf9fc; }
-    td { padding: 8px 3px; border-bottom: 1px solid #eef0f4; vertical-align: middle; white-space: nowrap; color: #241933; font-weight: 600; }
+    table {
+      width: 100%; border-collapse: collapse; font-size: 11.5px;
+      text-align: center; font-variant-numeric: tabular-nums; background-color: #ffffff;
+    }
+    th {
+      color: #6c6a7a; padding: 8px 3px; border-bottom: 1px solid #e5e7eb;
+      font-size: 10.5px; font-weight: 800; white-space: nowrap; background-color: #faf9fc;
+    }
+    td {
+      padding: 8px 3px; border-bottom: 1px solid #eef0f4;
+      vertical-align: middle; white-space: nowrap; color: #241933; font-weight: 600;
+    }
     .left { text-align: left; padding-left: 5px; max-width: 130px; overflow: hidden; text-overflow: ellipsis; }
     .nation { font-weight: 800; color: #180a2b; display: block; font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; }
     .player { font-size: 10px; color: #6c6a7a; font-weight: 500; display: block; overflow: hidden; text-overflow: ellipsis; }
@@ -202,7 +476,10 @@
     .gd-neg { color: #b91c1c; font-weight: 700; }
     .pts { font-weight: 900; color: #38003c; font-size: 12.5px; padding-right: 10px; }
     .form-pills { display: inline-flex; gap: 3px; }
-    .form-badge { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 4px; font-size: 10px; font-weight: 800; }
+    .form-badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 18px; height: 18px; border-radius: 4px; font-size: 10px; font-weight: 800;
+    }
     .form-w { background-color: #16a34a; color: #ffffff; }
     .form-d { background-color: #64748b; color: #ffffff; }
     .form-l { background-color: #dc2626; color: #ffffff; }
@@ -210,16 +487,36 @@
     .team-row td:first-child { border-left: 4px solid transparent; padding-left: 4px; }
     .team-row.zone-top5 td:first-child { border-left: 4px solid #1d63dc; }
     .tap-hint { font-size: 10px; color: #9ca3af; margin-left: 3px; font-weight: 700; }
-    .rank-badge { display: inline-flex; align-items: center; justify-content: center; width: 23px; height: 22px; border-radius: 5px; font-weight: 800; font-size: 10.5px; }
+    .rank-badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 23px; height: 22px; border-radius: 5px; font-weight: 800; font-size: 10.5px;
+    }
     .rank-top5 { background-color: #1d63dc; color: #ffffff; }
-    .legend { display: flex; flex-direction: column; gap: 5px; padding: 10px 14px 12px 14px; font-size: 10.5px; color: #6c6a7a; background-color: #faf9fc; }
+    .legend {
+      display: flex; flex-direction: column; gap: 5px;
+      padding: 10px 14px 12px 14px; font-size: 10.5px; color: #6c6a7a; background-color: #faf9fc;
+    }
     .legend-item { display: flex; align-items: center; gap: 6px; color: #38003c; }
     .legend-dot { width: 10px; height: 10px; border-radius: 3px; background-color: #1d63dc; display: inline-block; }
     .rewards-list { padding-left: 16px; color: #5b5468; font-weight: 600; line-height: 1.45; }
 
-    /* Fixtures & Odds */
-    .fixture-card { background-color: #160624; border: 1px solid #4a2668; border-radius: 10px; padding: 11px; margin-bottom: 9px; }
-    .fixture-meta { display: flex; justify-content: space-between; align-items: center; font-size: 10.5px; color: #c4b5d6; margin-bottom: 8px; font-weight: 700; }
+    /* Fixtures Cards + 1X2 Odds */
+    .fixture-card {
+      background-color: #160624;
+      border: 1px solid #4a2668;
+      border-radius: 10px;
+      padding: 11px;
+      margin-bottom: 9px;
+    }
+    .fixture-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10.5px;
+      color: #c4b5d6;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
     .fixture-status { padding: 2px 7px; border-radius: 999px; font-size: 10px; font-weight: 800; text-transform: uppercase; }
     .st-upcoming { background: rgba(250, 204, 21, 0.16); color: #facc15; }
     .st-live { background: rgba(239, 68, 68, 0.22); color: #fca5a5; }
@@ -228,65 +525,167 @@
     .fixture-team { font-size: 12.5px; font-weight: 800; color: #f8fafc; }
     .fixture-team.right { text-align: right; }
     .fixture-handle { display: block; font-size: 10px; color: #c4b5d6; font-weight: 500; }
-    .fixture-score { background: #240c38; border: 1px solid #eab308; color: #facc15; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 900; white-space: nowrap; }
-    .odds-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 9px; padding-top: 8px; border-top: 1px solid #35164f; }
-    .odd-btn { background: #240c38; border: 1px solid #4a2668; border-radius: 7px; padding: 6px 8px; display: flex; justify-content: space-between; align-items: center; color: #f8fafc; font-size: 11px; }
+    .fixture-score {
+      background: #240c38;
+      border: 1px solid #eab308;
+      color: #facc15;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+    .odds-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 9px;
+      padding-top: 8px;
+      border-top: 1px solid #35164f;
+    }
+    .odd-btn {
+      background: #240c38;
+      border: 1px solid #4a2668;
+      border-radius: 7px;
+      padding: 6px 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #f8fafc;
+      font-size: 11px;
+    }
     .odd-btn .k { color: #c4b5d6; font-weight: 800; }
     .odd-btn .v { color: #33ea8c; font-weight: 900; font-size: 12px; }
     .odds-note { margin-top: 5px; font-size: 9.5px; color: #9e8cb8; display: flex; justify-content: space-between; }
 
-    /* News & Reactions */
-    .news-card { background-color: #160624; border: 1px solid #4a2668; border-radius: 10px; padding: 10px; margin-bottom: 10px; }
+    /* News Cards & Emoji Reactions */
+    .news-card {
+      background-color: #160624;
+      border: 1px solid #4a2668;
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
     .news-top { display: grid; grid-template-columns: 74px 1fr; gap: 10px; align-items: start; }
-    .news-thumb { width: 74px; height: 74px; border-radius: 8px; background: #240c38; border: 1px solid #3c1b57; display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 34px; }
+    .news-thumb {
+      width: 74px; height: 74px; border-radius: 8px;
+      background: #240c38; border: 1px solid #3c1b57;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden; font-size: 34px;
+    }
     .news-thumb img { width: 100%; height: 100%; object-fit: cover; }
     .news-title { font-size: 13px; font-weight: 800; color: #facc15; margin: 0 0 4px 0; }
     .news-body { font-size: 11.5px; color: #e9d5ff; margin: 0 0 6px 0; line-height: 1.35; }
     .news-footer { display: flex; justify-content: space-between; align-items: center; font-size: 10px; color: #c4b5d6; }
-    .reactions-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 9px; padding-top: 8px; border-top: 1px solid #35164f; }
-    .react-pill { display: inline-flex; align-items: center; gap: 4px; background: #240c38; border: 1px solid #4a2668; color: #f8fafc; border-radius: 999px; padding: 4px 9px; font-size: 11.5px; font-weight: 700; }
+    .reactions-bar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+      margin-top: 9px; padding-top: 8px; border-top: 1px solid #35164f;
+    }
+    .react-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: #240c38; border: 1px solid #4a2668; color: #f8fafc;
+      border-radius: 999px; padding: 4px 9px; font-size: 11.5px; font-weight: 700;
+    }
     .react-pill.active { background: rgba(234, 179, 8, 0.2); border-color: #facc15; color: #fef08a; }
-    .react-add-btn { display: inline-flex; align-items: center; gap: 3px; background: rgba(255, 255, 255, 0.06); border: 1px dashed #6b468f; color: #e9d5ff; border-radius: 999px; padding: 4px 9px; font-size: 11px; font-weight: 700; }
+    .react-add-btn {
+      display: inline-flex; align-items: center; gap: 3px;
+      background: rgba(255, 255, 255, 0.06); border: 1px dashed #6b468f;
+      color: #e9d5ff; border-radius: 999px; padding: 4px 9px; font-size: 11px; font-weight: 700;
+    }
 
-    /* Emoji Sheet */
-    .emoji-backdrop { display: none; position: fixed; inset: 0; z-index: 1200; background: rgba(10, 2, 18, 0.78); align-items: flex-end; justify-content: center; }
+    /* Emoji Picker Bottom Sheet */
+    .emoji-backdrop {
+      display: none; position: fixed; inset: 0; z-index: 1200;
+      background: rgba(10, 2, 18, 0.78); align-items: flex-end; justify-content: center;
+    }
     .emoji-backdrop.open { display: flex; }
-    .emoji-sheet { width: 100%; max-width: 480px; max-height: 75vh; background: #240c38; border: 1px solid #4a2668; border-bottom: none; border-radius: 18px 18px 0 0; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .emoji-sheet {
+      width: 100%; max-width: 480px; max-height: 75vh;
+      background: #240c38; border: 1px solid #4a2668; border-bottom: none;
+      border-radius: 18px 18px 0 0; padding: 14px; display: flex; flex-direction: column; gap: 10px;
+    }
     .emoji-sheet-head { display: flex; justify-content: space-between; align-items: center; }
     .emoji-sheet-title { font-size: 14px; font-weight: 800; color: #facc15; margin: 0; }
     .custom-emoji-row { display: grid; grid-template-columns: 1fr auto; gap: 6px; }
     .emoji-tabs { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 2px; }
-    .emoji-cat-btn { background: #160624; color: #c4b5d6; border: 1px solid #4a2668; border-radius: 999px; padding: 5px 10px; font-size: 11px; white-space: nowrap; }
+    .emoji-cat-btn {
+      background: #160624; color: #c4b5d6; border: 1px solid #4a2668;
+      border-radius: 999px; padding: 5px 10px; font-size: 11px; white-space: nowrap;
+    }
     .emoji-cat-btn.active { background: #eab308; color: #160624; border-color: #facc15; }
-    .emoji-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; overflow-y: auto; max-height: 240px; padding-right: 2px; }
-    .emoji-cell { background: #160624; border: 1px solid #3c1b57; border-radius: 8px; font-size: 22px; padding: 6px 0; display: flex; align-items: center; justify-content: center; }
+    .emoji-grid {
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px;
+      overflow-y: auto; max-height: 240px; padding-right: 2px;
+    }
+    .emoji-cell {
+      background: #160624; border: 1px solid #3c1b57; border-radius: 8px;
+      font-size: 22px; padding: 6px 0; display: flex; align-items: center; justify-content: center;
+    }
 
     /* History */
     .mw-group { margin-bottom: 14px; }
-    .mw-title { font-size: 12px; font-weight: 800; color: #facc15; padding: 6px 8px; background-color: #160624; border-left: 3px solid #eab308; border-radius: 4px; margin-bottom: 6px; display: flex; justify-content: space-between; }
+    .mw-title {
+      font-size: 12px; font-weight: 800; color: #facc15;
+      padding: 6px 8px; background-color: #160624; border-left: 3px solid #eab308;
+      border-radius: 4px; margin-bottom: 6px; display: flex; justify-content: space-between;
+    }
     ul { list-style: none; padding: 0; margin: 0; font-size: 12px; }
     li { padding: 8px 6px; border-bottom: 1px solid #3c1b57; color: #f3e8ff; }
-    .forfeit-tag { margin-left: 6px; padding: 1px 6px; border-radius: 4px; font-size: 10px; font-weight: 800; background: rgba(248, 113, 113, 0.2); color: #fca5a5; }
+    .forfeit-tag {
+      margin-left: 6px; padding: 1px 6px; border-radius: 4px;
+      font-size: 10px; font-weight: 800; background: rgba(248, 113, 113, 0.2); color: #fca5a5;
+    }
 
     /* Modals */
-    .modal-backdrop { display: none; position: fixed; inset: 0; background-color: rgba(12, 3, 20, 0.86); z-index: 6000; padding: 14px; overflow-y: auto; }
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0;
+      background-color: rgba(12, 3, 20, 0.86); z-index: 6000; padding: 14px; overflow-y: auto;
+    }
     .modal-backdrop.open { display: block; }
-    .modal-box { max-width: 470px; margin: 24px auto; background-color: #240c38; border: 1px solid #4a2668; border-radius: 12px; padding: 14px; }
-    .modal-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; border-bottom: 1px solid #3c1b57; padding-bottom: 10px; margin-bottom: 12px; }
+    .modal-box {
+      max-width: 470px; margin: 24px auto; background-color: #240c38;
+      border: 1px solid #4a2668; border-radius: 12px; padding: 14px;
+    }
+    .modal-header {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+      border-bottom: 1px solid #3c1b57; padding-bottom: 10px; margin-bottom: 12px;
+    }
     .modal-title { margin: 0; font-size: 15px; color: #facc15; }
     .modal-sub { margin: 3px 0 0 0; font-size: 11px; color: #c4b5d6; }
     .close-btn { background-color: #411f5e; color: #f8fafc; padding: 6px 11px; font-size: 12px; }
     .admin-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 12px; }
-    .admin-tab { background: #160624; color: #c4b5d6; border: 1px solid #4a2668; padding: 7px 4px; font-size: 10.5px; }
+    .admin-tab { background: #160624; color: #c4b5d6; border: 1px solid #4a2668; padding: 8px 4px; font-size: 11px; }
     .admin-tab.active { background: #eab308; color: #160624; border-color: #facc15; }
     .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
     .field-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
     .field-label { display: block; font-size: 10.5px; color: #c4b5d6; margin-bottom: 3px; font-weight: 700; }
-    .photo-preview { margin-top: 6px; width: 72px; height: 72px; border-radius: 8px; object-fit: cover; border: 1px solid #eab308; display: none; }
-    .roster-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: #160624; border: 1px solid #3c1b57; border-radius: 8px; padding: 8px 10px; margin-bottom: 7px; font-size: 12px; }
-    .roster-tag { font-size: 9.5px; font-weight: 800; padding: 1px 6px; border-radius: 999px; background: rgba(234, 179, 8, 0.16); color: #facc15; margin-left: 5px; }
-    .team-game-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; background-color: #160624; border: 1px solid #3c1b57; border-radius: 8px; padding: 9px 10px; margin-bottom: 8px; font-size: 12px; }
-    .res-badge { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 5px; font-weight: 800; font-size: 11px; }
+    .photo-preview {
+      margin-top: 6px; width: 72px; height: 72px; border-radius: 8px;
+      object-fit: cover; border: 1px solid #eab308; display: none;
+    }
+    .catalog-autofill-row {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; margin: 4px 0 8px 0; font-size: 11px; color: #c4b5d6;
+    }
+    .catalog-autofill-row input[type="checkbox"] { width: auto; accent-color: #eab308; }
+    .roster-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      background: #160624; border: 1px solid #3c1b57; border-radius: 8px;
+      padding: 8px 10px; margin-bottom: 7px; font-size: 12px;
+    }
+    .roster-tag {
+      font-size: 9.5px; font-weight: 800; padding: 1px 6px; border-radius: 999px;
+      background: rgba(234, 179, 8, 0.16); color: #facc15; margin-left: 5px;
+    }
+    .team-game-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      background-color: #160624; border: 1px solid #3c1b57; border-radius: 8px;
+      padding: 9px 10px; margin-bottom: 8px; font-size: 12px;
+    }
+    .res-badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 22px; height: 22px; border-radius: 5px; font-weight: 800; font-size: 11px;
+    }
     .res-w { background: rgba(74, 222, 128, 0.18); color: #4ade80; }
     .res-d { background: rgba(148, 163, 184, 0.18); color: #cbd5e1; }
     .res-l { background: rgba(248, 113, 113, 0.18); color: #f87171; }
@@ -295,26 +694,46 @@
 
     /* Champions League Styles */
     .cl-sw { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
-    .cl-sw button { padding: 9px 4px; font-size: 12px; background: #240c38; color: #c4b5d6; border: 1px solid #411f5e; border-radius: 8px; cursor: pointer; }
+    .cl-sw button {
+      padding: 9px 4px; font-size: 12px; background: #240c38;
+      color: #c4b5d6; border: 1px solid #411f5e; border-radius: 8px; cursor: pointer;
+    }
     .cl-sw button.on { background: #eab308; color: #160624; border-color: #facc15; }
     .cl-sw button.cl.on { background: #0b1e2b; color: #eceef0; border-color: #3a566b; }
-    .cl-topbar { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; background: rgba(11, 30, 43, 0.94); backdrop-filter: blur(8px); border-bottom: 1px solid #1d3a4e; margin-bottom: 10px; }
-    .cl-back-btn { background: #1a3649; color: #eceef0; border: 1px solid #2e4a5f; border-radius: 8px; padding: 7px 12px; font-size: 12.5px; font-weight: 700; }
+    .cl-topbar {
+      position: sticky; top: 0; z-index: 50;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 14px; background: rgba(11, 30, 43, 0.94);
+      backdrop-filter: blur(8px); border-bottom: 1px solid #1d3a4e; margin-bottom: 10px;
+    }
+    .cl-back-btn {
+      background: #1a3649; color: #eceef0; border: 1px solid #2e4a5f;
+      border-radius: 8px; padding: 7px 12px; font-size: 12.5px; font-weight: 700;
+    }
     .cl-topbar-title { font-size: 12px; font-weight: 700; color: #8aa0ae; letter-spacing: 0.4px; }
-    .cl-audio-bar { background: #102a3b; border: 1px solid #1d3a4e; border-radius: 12px; padding: 9px 11px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 7px; }
+    .cl-audio-bar {
+      background: #102a3b; border: 1px solid #1d3a4e; border-radius: 12px;
+      padding: 9px 11px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 7px;
+    }
     .cl-audio-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; }
     .cl-audio-status { color: #8aa0ae; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .cl-audio-controls { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
     .cl-audio-controls button.on { background: #eceef0; color: #0b1e2b; border-color: #eceef0; }
-    #cl-root .cl { background: #0b1e2b; padding: 6px 14px 18px 14px; color: #eceef0; margin-bottom: 12px; }
+    #cl-root .cl { background: #0b1e2b; border-radius: 0; padding: 6px 14px 18px 14px; color: #eceef0; margin-bottom: 12px; }
     #cl-root .mut { color: #8aa0ae; }
     #cl-root .box { background: #102a3b; border: 1px solid #1d3a4e; border-radius: 12px; padding: 10px; margin-bottom: 8px; }
     #cl-root button { background: #1a3649; color: #eceef0; border: 1px solid #2e4a5f; border-radius: 6px; cursor: pointer; }
     #cl-root button:disabled { opacity: .5; cursor: not-allowed; }
     #cl-root button.sm { font-size: 12px; padding: 6px 10px; }
     #cl-root button.on { background: #eceef0; color: #0b1e2b; border-color: #eceef0; }
-    #cl-root button.big { width: 100%; padding: 11px; background: #eceef0; color: #0b1e2b; border: none; font-size: 13px; margin-top: 6px; font-weight: 600; }
-    #cl-root input, #cl-root select { background: #0b1e2b; color: #eceef0; border: 1px solid #2e4a5f; border-radius: 6px; padding: 8px; font-size: 13px; }
+    #cl-root button.big {
+      width: 100%; padding: 11px; background: #eceef0; color: #0b1e2b;
+      border: none; font-size: 13px; margin-top: 6px; font-weight: 600;
+    }
+    #cl-root input, #cl-root select {
+      background: #0b1e2b; color: #eceef0; border: 1px solid #2e4a5f;
+      border-radius: 6px; padding: 8px; font-size: 13px;
+    }
     #cl-root input.n { width: 48px; text-align: center; padding: 6px 2px; }
     #cl-root table { width: 100%; border-collapse: collapse; font-size: 12px; text-align: center; background: transparent; }
     #cl-root th { color: #8aa0ae; font-size: 11px; font-weight: 600; padding: 6px 2px; border-bottom: 1px solid #1d3a4e; background: transparent; }
@@ -332,7 +751,11 @@
     #cl-root .trk { height: 6px; border-radius: 3px; background: #26394a; overflow: hidden; flex: 1; }
     #cl-root .trk b { display: block; height: 100%; background: #eceef0; transition: width .2s ease; }
     #cl-root .dot { width: 18px; height: 18px; border-radius: 50%; flex-shrink: 0; }
-    #next-song { display: none; position: fixed; right: 16px; bottom: 30px; z-index: 999; padding: 12px 18px; background: #facc15; color: #0b1e2b; border-radius: 999px; font-size: 12px; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35); }
+    #next-song {
+      display: none; position: fixed; right: 16px; bottom: 30px; z-index: 999;
+      padding: 12px 18px; background: #facc15; color: #0b1e2b;
+      border-radius: 999px; font-size: 12px; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+    }
     body.in-cl #next-song { display: block; }
   </style>
 </head>
@@ -340,7 +763,7 @@
 
   <audio id="ucl-anthem-audio" preload="none"></audio>
 
-  <!-- Splash Screen Overlay -->
+  <!-- Splash Screen -->
   <div id="splash-screen" aria-hidden="true">
     <div class="splash-center">
       <div class="splash-brand-name">
@@ -364,18 +787,18 @@
     </div>
   </div>
 
-  <!-- TOURNAMENT CODE GATE -->
+  <!-- Tournament Code Gate -->
   <div id="code-gate-overlay" role="dialog" aria-modal="true">
     <div class="gate-card">
       <div id="gate-icon" class="gate-icon">🏆</div>
       <h2 id="gate-title" class="gate-title">ENTER TOURNAMENT CODE</h2>
-      <p id="gate-sub" class="gate-sub">Choose your role on this phone, then enter the Tournament Code (e.g. WC-4444 or 4444).</p>
+      <p id="gate-sub" class="gate-sub">Choose Participant view or activate Host mode on this phone with your Host PIN.</p>
       <div class="gate-role-switch">
-        <button type="button" id="gate-role-participant" class="gate-role-btn active" data-role="participant">👤 Participant</button>
-        <button type="button" id="gate-role-host" class="gate-role-btn" data-role="host">👑 Host (Activate)</button>
+        <button type="button" id="gate-role-participant" class="gate-role-btn active">Participant</button>
+        <button type="button" id="gate-role-host" class="gate-role-btn">Host (PIN)</button>
       </div>
       <input type="text" id="gate-code-input" class="gate-input" placeholder="e.g. WC-4444 or 4444" maxlength="16" autocomplete="off">
-      <input type="password" id="gate-pin-input" class="gate-pin-input" placeholder="Host PIN (4 digits)" maxlength="8" autocomplete="off" style="display:none;">
+      <input type="password" id="gate-pin-input" class="gate-pin-input" placeholder="Host PIN (e.g. 4939)" maxlength="8" autocomplete="off" style="display:none;">
       <button type="button" id="gate-enter-btn" class="full-btn">Unlock Tournament</button>
       <p id="gate-error" class="gate-error"></p>
       <div class="gate-install-row">
@@ -385,10 +808,19 @@
     </div>
   </div>
 
+  <!-- Stacked Mobile Header -->
   <header>
-    <div>
-      <h1 id="app-brand-title" title="eFootball World Cup">🏆 eFOOTBALL WORLD CUP</h1>
-      <p class="subtitle">CUSTOM ROSTER • 1 CHAMPION <span id="active-room-badge" class="room-pill"></span><span id="active-role-badge" class="role-pill participant">VIEWER</span></p>
+    <div class="header-top-row">
+      <div>
+        <h1 id="app-brand-title" title="eFootball World Cup">🏆 eFOOTBALL WORLD CUP</h1>
+        <p class="subtitle">
+          <span>CUSTOM ROSTER • 1 CHAMPION</span>
+          <span class="header-pills">
+            <span id="active-room-badge" class="room-pill"></span>
+            <span id="active-role-badge" class="role-pill participant">PARTICIPANT</span>
+          </span>
+        </p>
+      </div>
       <div id="sync-status" class="sync-status">Connecting live sync...</div>
     </div>
     <div class="header-actions">
@@ -523,7 +955,7 @@
     </section>
   </div>
 
-  <!-- EMOJI PICKER BOTTOM SHEET -->
+  <!-- Emoji Picker Bottom Sheet -->
   <div id="emoji-backdrop" class="emoji-backdrop" role="dialog" aria-modal="true">
     <div class="emoji-sheet">
       <div class="emoji-sheet-head">
@@ -540,30 +972,32 @@
     </div>
   </div>
 
-  <!-- SUPER ADMIN MASTER BOARD MODAL -->
+  <!-- Master Board Modal -->
   <div id="master-modal" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal-box">
       <div class="modal-header">
         <div>
           <h3 class="modal-title">👑 Master Board (Super Admin)</h3>
-          <p class="modal-sub">Generate Tournament Codes &amp; Host PINs (never switches your active room)</p>
+          <p class="modal-sub">Generate Tournament Codes, Host PINs &amp; manage rooms (never alters your active room)</p>
         </div>
         <button type="button" id="close-master-btn" class="close-btn">Close</button>
       </div>
+
       <div class="card" style="background:#160624;margin-bottom:12px;">
         <label class="field-label" for="master-label-input">New Tournament Name / Buyer</label>
         <div class="field-grid">
           <input type="text" id="master-label-input" placeholder="e.g. Isaac Weekend Cup">
-          <input type="text" id="master-custom-code" placeholder="Code (optional, auto WC-XXXX)">
+          <input type="text" id="master-custom-code" placeholder="Code (optional, e.g. WC-4444)">
         </div>
         <button type="button" id="master-create-btn" class="full-btn">+ Generate Tournament Code &amp; Host PIN</button>
       </div>
+
       <div id="master-rooms-list"></div>
       <p id="master-msg" class="error"></p>
     </div>
   </div>
 
-  <!-- PWA iOS INSTALL GUIDE MODAL -->
+  <!-- iOS Install Modal -->
   <div id="ios-install-modal" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal-box" style="max-width:360px;text-align:center;">
       <div class="modal-header">
@@ -574,14 +1008,14 @@
         <button type="button" id="close-ios-install-btn" class="close-btn">Close</button>
       </div>
       <p style="font-size:13px;color:#e9d5ff;line-height:1.55;text-align:left;margin:6px 0 0 0;">
-        1. Tap the <strong>Share</strong> icon at the bottom of Safari.<br><br>
+        1. Tap the <strong>Share</strong> icon (↑) in Safari.<br><br>
         2. Tap <strong>"Add to Home Screen"</strong>.<br><br>
-        3. Tap <strong>Add</strong> in the top-right corner.
+        3. Tap <strong>Add</strong> to install WC Hub.
       </p>
     </div>
   </div>
 
-  <!-- HOST DESK MODAL -->
+  <!-- Host Desk Modal -->
   <div id="admin-modal" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal-box">
       <div class="modal-header">
@@ -610,27 +1044,41 @@
             </select>
           </div>
           <div>
-            <label class="field-label" for="reg-badge-preset">Badge / Flag Picker</label>
-            <select id="reg-badge-preset"></select>
+            <label class="field-label" for="reg-catalog-search">Search 50 Catalog</label>
+            <input type="text" id="reg-catalog-search" placeholder="Filter clubs/countries..." autocomplete="off">
           </div>
         </div>
+
+        <label class="field-label" for="reg-badge-preset">Badge / Flag Catalog (Top 50)</label>
+        <select id="reg-badge-preset" style="margin-bottom:4px;"></select>
+
+        <div class="catalog-autofill-row">
+          <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+            <input type="checkbox" id="reg-autofill-name" checked>
+            <span>Auto-fill Name from catalog</span>
+          </label>
+        </div>
+
         <label class="field-label" for="reg-badge">Flag / Badge (auto-filled or custom)</label>
         <input type="text" id="reg-badge" placeholder="🛡️ or 🇳🇬" maxlength="12" style="margin-bottom:8px;">
+
         <label class="field-label" for="reg-name">Club or Country Name</label>
-        <input type="text" id="reg-name" placeholder="e.g. Real Madrid or Nigeria" style="margin-bottom:8px;">
+        <input type="text" id="reg-name" placeholder="e.g. Manchester United or Nigeria" style="margin-bottom:8px;">
+
         <label class="field-label" for="reg-player">Player Handle</label>
         <input type="text" id="reg-player" placeholder="e.g. @Isaac" style="margin-bottom:8px;">
+
         <button type="button" id="reg-submit-btn" class="full-btn">Register Team</button>
         <p style="font-size:10.5px;color:#c4b5d6;margin-top:8px;">Blocks the 26 default preset countries and duplicate names in this room.</p>
       </div>
 
-      <!-- Manage Roster -->
-      <div id="admin-roster-panel" style="display:none;">
+      <!-- Roster Management -->
+      <div id="admin-roster-panel" style="display: none;">
         <div id="roster-manager-list"></div>
       </div>
 
       <!-- Post Fixture -->
-      <div id="admin-fixture-panel" style="display:none;">
+      <div id="admin-fixture-panel" style="display: none;">
         <div class="field-grid">
           <div>
             <label class="field-label" for="fx-home">Home Team</label>
@@ -679,7 +1127,7 @@
       </div>
 
       <!-- Post News -->
-      <div id="admin-news-panel" style="display:none;">
+      <div id="admin-news-panel" style="display: none;">
         <label class="field-label" for="news-headline">Headline</label>
         <input type="text" id="news-headline" placeholder="e.g. @Isaac backs Real Madrid for Group A" style="margin-bottom:8px;">
         <label class="field-label" for="news-body">Summary / Match Report</label>
@@ -696,7 +1144,7 @@
         </div>
         <label class="field-label" for="news-image-url">Photo URL (optional)</label>
         <input type="url" id="news-image-url" placeholder="https://..." style="margin-bottom:8px;">
-        <label class="field-label" for="news-file-input">Or Pick Photo From Phone Gallery</label>
+        <label class="field-label" for="news-file-input">Or Pick Photo From Gallery</label>
         <input type="file" id="news-file-input" accept="image/*">
         <img id="news-photo-preview" class="photo-preview" alt="Preview">
         <button type="button" id="save-news-btn" class="full-btn">Publish News</button>
@@ -706,7 +1154,7 @@
     </div>
   </div>
 
-  <!-- Team Match History Modal -->
+  <!-- Team Modal -->
   <div id="team-modal" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal-box">
       <div class="modal-header">
@@ -727,11 +1175,11 @@
       if (!("speechSynthesis" in window)) return;
       try {
         window.speechSynthesis.cancel();
-        const utterance = new SpeechSynthesisUtterance("Welcome to Lamba Web table");
-        utterance.pitch = 1.02;
-        utterance.rate = 0.95;
-        window.speechSynthesis.speak(utterance);
-      } catch (err) {}
+        const u = new SpeechSynthesisUtterance("Welcome to Lamba Web table");
+        u.pitch = 1.02;
+        u.rate = 0.95;
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
     }
     (function initSplashAndVoice() {
       const splash = document.getElementById("splash-screen");
@@ -742,7 +1190,7 @@
       setTimeout(() => {
         splash.classList.add("splash-hide");
         setTimeout(() => splash.remove(), 650);
-      }, 3800);
+      }, 3200);
     })();
   </script>
 
@@ -771,89 +1219,145 @@
     const ODDS_MARGIN = 0.06;
     const FT_HIDE_AFTER_MS = 5 * 60 * 1000;
 
-    // 26-country block list for custom registration (no automatic preset in new rooms)
+    // Original 26 countries blocked from custom room registration to avoid collisions
     const BLOCKED_DEFAULT_COUNTRIES = new Set([
-      "ARGENTINA","NORWAY","CAPE VERDE","FRANCE","PORTUGAL","BRAZIL","SPAIN","CANADA",
-      "JAPAN","ENGLAND","MOROCCO","GERMANY","SENEGAL","CROATIA","IRAQ","SWEDEN",
-      "SWITZERLAND","BELGIUM","TURKIYE","SOUTH KOREA","MEXICO","SCOTLAND","TUNISIA",
-      "DR CONGO","ALGERIA","COLOMBIA"
+      "ARGENTINA", "NORWAY", "CAPE VERDE", "FRANCE", "PORTUGAL", "BRAZIL",
+      "SPAIN", "CANADA", "JAPAN", "ENGLAND", "MOROCCO", "GERMANY",
+      "SENEGAL", "CROATIA", "IRAQ", "SWEDEN", "SWITZERLAND", "BELGIUM",
+      "TURKIYE", "SOUTH KOREA", "MEXICO", "SCOTLAND", "TUNISIA", "DR CONGO",
+      "ALGERIA", "COLOMBIA"
     ]);
+
+    const CLUB_CATALOG = [
+      { name: "Manchester United", badge: "🔴" }, { name: "Real Madrid", badge: "⚪" },
+      { name: "Barcelona", badge: "🔵🔴" }, { name: "Arsenal", badge: "🔴⚪" },
+      { name: "Liverpool", badge: "🔴" }, { name: "Man City", badge: "🩵" },
+      { name: "Bayern Munich", badge: "🔴" }, { name: "Inter Milan", badge: "🔵⚫" },
+      { name: "AC Milan", badge: "🔴⚫" }, { name: "PSG", badge: "🔵" },
+      { name: "Juventus", badge: "⚪⚫" }, { name: "Atletico Madrid", badge: "🔴⚪" },
+      { name: "Chelsea", badge: "🔵" }, { name: "Tottenham", badge: "⚪" },
+      { name: "Dortmund", badge: "🟡⚫" }, { name: "Napoli", badge: "🩵" },
+      { name: "Porto", badge: "🔵⚪" }, { name: "Benfica", badge: "🔴⚪" },
+      { name: "Ajax", badge: "🔴⚪" }, { name: "PSV", badge: "🔴⚪" },
+      { name: "Galatasaray", badge: "🟡🔴" }, { name: "Fenerbahce", badge: "🟡🔵" },
+      { name: "Celtic", badge: "🟢⚪" }, { name: "Rangers", badge: "🔵" },
+      { name: "Marseille", badge: "⚪🩵" }, { name: "Lyon", badge: "🔵🔴" },
+      { name: "Monaco", badge: "🔴⚪" }, { name: "Leverkusen", badge: "🔴⚫" },
+      { name: "Leipzig", badge: "🔴⚪" }, { name: "Roma", badge: "🟡🔴" },
+      { name: "Lazio", badge: "🩵⚪" }, { name: "Atalanta", badge: "🔵⚫" },
+      { name: "Villarreal", badge: "🟡" }, { name: "Sociedad", badge: "🔵⚪" },
+      { name: "Betis", badge: "🟢⚪" }, { name: "Sevilla", badge: "⚪🔴" },
+      { name: "Valencia", badge: "⚪⚫" }, { name: "Athletic Club", badge: "🔴⚪" },
+      { name: "Sporting CP", badge: "🟢⚪" }, { name: "Braga", badge: "🔴" },
+      { name: "Shakhtar", badge: "🟠⚫" }, { name: "Brugge", badge: "🔵⚫" },
+      { name: "Anderlecht", badge: "🟣⚪" }, { name: "Red Star", badge: "🔴⚪" },
+      { name: "Dinamo Zagreb", badge: "🔵" }, { name: "Besiktas", badge: "⚪⚫" },
+      { name: "Al Hilal", badge: "🔵" }, { name: "Al Nassr", badge: "🟡🔵" },
+      { name: "Inter Miami", badge: "🩷⚫" }, { name: "Boca Juniors", badge: "🔵🟡" }
+    ];
+
+    const COUNTRY_CATALOG = [
+      { name: "Nigeria", badge: "🇳🇬" }, { name: "Indonesia", badge: "🇮🇩" },
+      { name: "United Kingdom", badge: "🇬🇧" }, { name: "USA", badge: "🇺🇸" },
+      { name: "Italy", badge: "🇮🇹" }, { name: "Netherlands", badge: "🇳🇱" },
+      { name: "Uruguay", badge: "🇺🇾" }, { name: "Chile", badge: "🇨🇱" },
+      { name: "Egypt", badge: "🇪🇬" }, { name: "Ghana", badge: "🇬🇭" },
+      { name: "Cameroon", badge: "🇨🇲" }, { name: "Ivory Coast", badge: "🇨🇮" },
+      { name: "South Africa", badge: "🇿🇦" }, { name: "Mali", badge: "🇲🇱" },
+      { name: "Tunisia", badge: "🇹🇳" }, { name: "Morocco", badge: "🇲🇦" },
+      { name: "Algeria", badge: "🇩🇿" }, { name: "Senegal", badge: "🇸🇳" },
+      { name: "DR Congo", badge: "🇨🇩" }, { name: "Kenya", badge: "🇰🇪" },
+      { name: "Japan", badge: "🇯🇵" }, { name: "South Korea", badge: "🇰🇷" },
+      { name: "Saudi Arabia", badge: "🇸🇦" }, { name: "Qatar", badge: "🇶🇦" },
+      { name: "Australia", badge: "🇦🇺" }, { name: "Brazil", badge: "🇧🇷" },
+      { name: "Argentina", badge: "🇦🇷" }, { name: "France", badge: "🇫🇷" },
+      { name: "Spain", badge: "🇪🇸" }, { name: "Portugal", badge: "🇵🇹" },
+      { name: "Germany", badge: "🇩🇪" }, { name: "England", badge: "🏴󠁧󠁢󠁥󠁮󠁧󠁿" },
+      { name: "Belgium", badge: "🇧🇪" }, { name: "Croatia", badge: "🇭🇷" },
+      { name: "Colombia", badge: "🇨🇴" }, { name: "Mexico", badge: "🇲🇽" },
+      { name: "Canada", badge: "🇨🇦" }, { name: "Switzerland", badge: "🇨🇭" },
+      { name: "Sweden", badge: "🇸🇪" }, { name: "Norway", badge: "🇳🇴" },
+      { name: "Denmark", badge: "🇩🇰" }, { name: "Poland", badge: "🇵🇱" },
+      { name: "Turkey", badge: "🇹🇷" }, { name: "Ukraine", badge: "🇺🇦" },
+      { name: "Greece", badge: "🇬🇷" }, { name: "Austria", badge: "🇦🇹" },
+      { name: "Serbia", badge: "🇷🇸" }, { name: "Peru", badge: "🇵🇪" },
+      { name: "Ecuador", badge: "🇪🇨" }, { name: "Costa Rica", badge: "🇨🇷" }
+    ];
 
     function escapeHtml(value) {
       return String(value ?? "").replace(/[&<>"']/g, (ch) => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
       }[ch]));
     }
-    function normName(v) { return String(v || "").trim().toUpperCase().replace(/\s+/g, " "); }
-    function setAdminFeedback(msg, isOk = false) {
-      if (!adminMsg) return;
-      adminMsg.className = isOk ? "ok-msg" : "error";
-      adminMsg.textContent = msg;
+    function normTeamName(v) {
+      return String(v || "").trim().toUpperCase().replace(/\s+/g, " ");
     }
 
-    /* PWA Install */
+    // PWA Install
     let deferredInstallPrompt = null;
     const iosInstallModal = document.getElementById("ios-install-modal");
+    document.getElementById("close-ios-install-btn")?.addEventListener("click", () => iosInstallModal.classList.remove("open"));
+    iosInstallModal?.addEventListener("click", (e) => { if (e.target === iosInstallModal) iosInstallModal.classList.remove("open"); });
     window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredInstallPrompt = e; });
     async function triggerPwaInstall() {
-      if (deferredInstallPrompt) { deferredInstallPrompt.prompt(); await deferredInstallPrompt.userChoice; deferredInstallPrompt = null; return; }
-      iosInstallModal?.classList.add("open");
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        return;
+      }
+      iosInstallModal.classList.add("open");
     }
     document.getElementById("install-app-btn")?.addEventListener("click", triggerPwaInstall);
     document.getElementById("gate-install-btn")?.addEventListener("click", triggerPwaInstall);
-    document.getElementById("close-ios-install-btn")?.addEventListener("click", () => iosInstallModal?.classList.remove("open"));
-    iosInstallModal?.addEventListener("click", (e) => { if (e.target === iosInstallModal) iosInstallModal.classList.remove("open"); });
 
-    /* Champions League Audio + Web Audio Fallback */
+    // CL Audio + Web Audio Synth Fallback
     const uclAudioEl = document.getElementById("ucl-anthem-audio");
     const CL_PLAYLIST = ["anthem.mp3", "Song2.mp3", "Song3.m4a", "Song4.mp3"];
     let clTrackIndex = 0;
-    const clAudio = { playing: false, muted: false, fallbackActive: false };
-    let synthCtx = null, synthTimer = null, synthStep = 0;
+    const clAudio = { playing: false, muted: false, usingSynth: false };
+    let synthCtx = null, synthTimer = null;
 
     function startSynthFallback() {
-      if (synthTimer) return;
+      stopSynthFallback();
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (!AudioCtx) return;
-        if (!synthCtx) synthCtx = new AudioCtx();
+        synthCtx = synthCtx || new AudioCtx();
         if (synthCtx.state === "suspended") synthCtx.resume();
-        const notes = [293.66, 440.0, 523.25, 587.33, 523.25, 440.0, 392.0, 329.63];
-        clAudio.fallbackActive = true;
-        clAudio.playing = true;
-        synthTimer = setInterval(() => {
-          if (!clAudio.playing || clAudio.muted || !synthCtx) return;
+        const notes = [261.63, 329.63, 392.0, 523.25, 392.0, 329.63];
+        let step = 0;
+        const playNote = () => {
+          if (!clAudio.playing || !clAudio.usingSynth) return;
           const osc = synthCtx.createOscillator();
           const gain = synthCtx.createGain();
           osc.type = "triangle";
-          osc.frequency.value = notes[synthStep % notes.length];
-          gain.gain.setValueAtTime(0.05, synthCtx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.001, synthCtx.currentTime + 0.36);
-          osc.connect(gain); gain.connect(synthCtx.destination);
-          osc.start(); osc.stop(synthCtx.currentTime + 0.38);
-          synthStep++;
-        }, 420);
+          osc.frequency.value = notes[step % notes.length];
+          gain.gain.value = clAudio.muted ? 0 : 0.04;
+          osc.connect(gain);
+          gain.connect(synthCtx.destination);
+          osc.start();
+          osc.stop(synthCtx.currentTime + 0.35);
+          step++;
+        };
+        playNote();
+        synthTimer = setInterval(playNote, 450);
       } catch (e) {}
-      updateClAudioUi();
     }
     function stopSynthFallback() {
       if (synthTimer) { clearInterval(synthTimer); synthTimer = null; }
-      clAudio.fallbackActive = false;
     }
     function loadClTrack(index, autoplay = false) {
-      stopSynthFallback();
       clTrackIndex = ((index % CL_PLAYLIST.length) + CL_PLAYLIST.length) % CL_PLAYLIST.length;
-      if (uclAudioEl) { uclAudioEl.loop = false; uclAudioEl.src = CL_PLAYLIST[clTrackIndex]; try { uclAudioEl.load(); } catch (e) {} }
-      if (autoplay) startClMusic(); else updateClAudioUi();
+      if (uclAudioEl) {
+        uclAudioEl.src = CL_PLAYLIST[clTrackIndex];
+        try { uclAudioEl.load(); } catch (e) {}
+      }
+      if (autoplay) startClMusic();
+      else updateClAudioUi();
     }
     function nextClSong() { loadClTrack(clTrackIndex + 1, true); }
     function prevClSong() { loadClTrack(clTrackIndex - 1, true); }
-    if (uclAudioEl) {
-      uclAudioEl.addEventListener("play", () => { stopSynthFallback(); clAudio.playing = true; updateClAudioUi(); });
-      uclAudioEl.addEventListener("pause", () => { if (!clAudio.fallbackActive) clAudio.playing = false; updateClAudioUi(); });
-      uclAudioEl.addEventListener("ended", () => nextClSong());
-      uclAudioEl.addEventListener("error", () => { clAudio.playing = false; updateClAudioUi(); });
-    }
     function stopClMusic() {
       clAudio.playing = false;
       stopSynthFallback();
@@ -861,20 +1365,26 @@
       updateClAudioUi();
     }
     async function startClMusic() {
-      if (!uclAudioEl) { startSynthFallback(); return; }
-      if (!uclAudioEl.getAttribute("src")) uclAudioEl.src = CL_PLAYLIST[clTrackIndex];
-      try {
+      clAudio.playing = true;
+      if (uclAudioEl) {
+        if (!uclAudioEl.getAttribute("src")) uclAudioEl.src = CL_PLAYLIST[clTrackIndex];
         uclAudioEl.muted = clAudio.muted;
-        await uclAudioEl.play();
-        clAudio.playing = true;
-      } catch (e) {
-        startSynthFallback();
+        try {
+          await uclAudioEl.play();
+          clAudio.usingSynth = false;
+          updateClAudioUi();
+          return;
+        } catch (e) {
+          clAudio.usingSynth = true;
+        }
+      } else {
+        clAudio.usingSynth = true;
       }
+      startSynthFallback();
       updateClAudioUi();
     }
     function restartClMusic() {
-      if (clAudio.fallbackActive) { synthStep = 0; return; }
-      if (uclAudioEl) uclAudioEl.currentTime = 0;
+      if (uclAudioEl && !clAudio.usingSynth) uclAudioEl.currentTime = 0;
       startClMusic();
     }
     function updateClAudioUi() {
@@ -883,37 +1393,44 @@
       const muteBtn = document.getElementById("cl-audio-mute");
       const trackName = CL_PLAYLIST[clTrackIndex];
       if (statusEl) {
-        if (clAudio.muted) statusEl.textContent = `Muted • ${trackName}`;
-        else if (clAudio.fallbackActive) statusEl.textContent = `Synth Anthem • ${trackName}`;
+        if (clAudio.usingSynth && clAudio.playing) statusEl.textContent = `Synth Anthem • ${trackName}`;
+        else if (clAudio.muted) statusEl.textContent = `Muted • ${trackName}`;
         else if (clAudio.playing) statusEl.textContent = `Playing • ${trackName} (${clTrackIndex + 1}/${CL_PLAYLIST.length})`;
-        else statusEl.textContent = `Paused • ${trackName} (${clTrackIndex + 1}/${CL_PLAYLIST.length})`;
+        else statusEl.textContent = `Paused • ${trackName}`;
       }
       if (playBtn) playBtn.textContent = clAudio.playing ? "⏸ Pause" : "▶ Play";
-      if (muteBtn) { muteBtn.textContent = clAudio.muted ? "🔇 Unmute" : "🔊 Mute"; muteBtn.classList.toggle("on", clAudio.muted); }
+      if (muteBtn) {
+        muteBtn.textContent = clAudio.muted ? "🔇 Unmute" : "🔊 Mute";
+        muteBtn.classList.toggle("on", clAudio.muted);
+      }
+    }
+    if (uclAudioEl) {
+      uclAudioEl.addEventListener("ended", () => nextClSong());
+      uclAudioEl.addEventListener("error", () => {
+        if (clAudio.playing) { clAudio.usingSynth = true; startSynthFallback(); updateClAudioUi(); }
+      });
     }
     document.getElementById("next-song")?.addEventListener("click", () => nextClSong());
 
-    /* Emoji Picker Data */
+    // Emoji picker
     const EMOJI_CATEGORIES = {
-      "Quick": ["🔥","❤️","😂","👍","⚽","🏆","🐐","😍","😮","😢","😡","👏","💯","🙌","🤯","🥶","💀","😭","🤝","⚡","👑"],
-      "Sports": ["⚽","🥅","🏆","🥇","🥈","🥉","🏅","🏟️","🎯","⚡","🔥","💪","🐐","👑","🦅","🦁","🐆","⏱️","📣"],
-      "Smileys": ["😀","😂","🤣","😍","🤩","🥳","😎","🤯","😱","😡","😭","😢","😤","🤡","💀","👻"],
-      "Gestures": ["👍","👎","👏","🙌","🤝","🙏","✌️","👌","🫶","💪","🫡","👀"]
+      "Quick": ["🔥", "❤️", "😂", "👍", "⚽", "🏆", "🐐", "😍", "😮", "😢", "😡", "👏", "💯", "🙌", "🤯", "🥶", "💀", "😭", "🤝", "⚡", "👑"],
+      "Sports": ["⚽", "🥅", "🏆", "🥇", "🥈", "🥉", "🏅", "🏟️", "🎯", "⚡", "🔥", "💪", "🐐", "👑", "🦅", "🦁", "📣"],
+      "Flags": ["🇳🇬", "🇮🇩", "🇬🇧", "🇺🇸", "🇮🇹", "🇳🇱", "🇪🇬", "🇬🇭", "🇨🇲", "🇧🇷", "🇦🇷", "🇫🇷", "🇪🇸", "🇵🇹", "🇩🇪", "🏴󠁧󠁢󠁥󠁮󠁧󠁿"]
     };
-    const EMOJI_KEYWORDS = { "🔥":"fire","❤️":"heart love","😂":"laugh lol","⚽":"goal football","🏆":"trophy win","🐐":"goat","👑":"king" };
 
-    /* DOM References */
+    // DOM refs
     const codeGateOverlay = document.getElementById("code-gate-overlay");
     const gateIcon = document.getElementById("gate-icon");
     const gateTitle = document.getElementById("gate-title");
     const gateSub = document.getElementById("gate-sub");
+    const gateRoleParticipant = document.getElementById("gate-role-participant");
+    const gateRoleHost = document.getElementById("gate-role-host");
     const gateCodeInput = document.getElementById("gate-code-input");
     const gatePinInput = document.getElementById("gate-pin-input");
     const gateEnterBtn = document.getElementById("gate-enter-btn");
     const gateError = document.getElementById("gate-error");
     const gateOwnerBtn = document.getElementById("gate-owner-btn");
-    const gateRoleParticipant = document.getElementById("gate-role-participant");
-    const gateRoleHost = document.getElementById("gate-role-host");
     const activeRoomBadge = document.getElementById("active-room-badge");
     const activeRoleBadge = document.getElementById("active-role-badge");
     const switchRoomBtn = document.getElementById("switch-room-btn");
@@ -938,7 +1455,6 @@
     const newsCountEl = document.getElementById("news-count");
     const fixturesContainer = document.getElementById("fixtures-container");
     const newsContainer = document.getElementById("news-container");
-
     const scheduleBanner = document.getElementById("schedule-banner");
     const scheduleBannerText = document.getElementById("schedule-banner-text");
     const scheduleUpgradeLog = document.getElementById("schedule-upgrade-log");
@@ -982,66 +1498,53 @@
     const adminMsg = document.getElementById("admin-msg");
 
     const regType = document.getElementById("reg-type");
+    const regCatalogSearch = document.getElementById("reg-catalog-search");
     const regBadgePreset = document.getElementById("reg-badge-preset");
+    const regAutofillName = document.getElementById("reg-autofill-name");
     const regBadge = document.getElementById("reg-badge");
     const regName = document.getElementById("reg-name");
     const regPlayer = document.getElementById("reg-player");
     const regSubmitBtn = document.getElementById("reg-submit-btn");
     const rosterManagerList = document.getElementById("roster-manager-list");
 
-    const CLUB_BADGES = [
-      { label: "🔴 Manchester United", value: "🔴" },
-      { label: "🔵🔴 FC Barcelona", value: "🔵🔴" },
-      { label: "⚪ Real Madrid", value: "⚪" },
-      { label: "🔴⚪ Arsenal", value: "🔴⚪" },
-      { label: "🔴 Liverpool", value: "🔴" },
-      { label: "🩵 Man City", value: "🩵" },
-      { label: "🔴 Bayern Munich", value: "🔴" },
-      { label: "🟡⚫ Dortmund", value: "🟡⚫" },
-      { label: "🔵⚫ Inter Milan", value: "🔵⚫" },
-      { label: "🔴⚫ AC Milan", value: "🔴⚫" },
-      { label: "🔵 PSG", value: "🔵" },
-      { label: "🛡️ Custom Club Shield", value: "🛡️" }
-    ];
+    const fxHome = document.getElementById("fx-home");
+    const fxAway = document.getElementById("fx-away");
+    const fxMatchday = document.getElementById("fx-matchday");
+    const fxTime = document.getElementById("fx-time");
+    const fxStatus = document.getElementById("fx-status");
+    const fxScore = document.getElementById("fx-score");
+    const fxOdd1 = document.getElementById("fx-odd-1");
+    const fxOddX = document.getElementById("fx-odd-x");
+    const fxOdd2 = document.getElementById("fx-odd-2");
+    const saveFixtureBtn = document.getElementById("save-fixture-btn");
+    const previewForfeitBtn = document.getElementById("preview-forfeit-btn");
+    const runForfeitBtn = document.getElementById("run-forfeit-btn");
 
-    const COUNTRY_FLAGS = [
-      { label: "🇳🇬 Nigeria", value: "🇳🇬" },
-      { label: "🇮🇩 Indonesia", value: "🇮🇩" },
-      { label: "🇬🇧 United Kingdom", value: "🇬🇧" },
-      { label: "🇺🇸 USA", value: "🇺🇸" },
-      { label: "🇮🇹 Italy", value: "🇮🇹" },
-      { label: "🇳🇱 Netherlands", value: "🇳🇱" },
-      { label: "🇺🇾 Uruguay", value: "🇺🇾" },
-      { label: "🇨🇱 Chile", value: "🇨🇱" },
-      { label: "🇪🇬 Egypt", value: "🇪🇬" },
-      { label: "🇬🇭 Ghana", value: "🇬🇭" },
-      { label: "🇨🇲 Cameroon", value: "🇨🇲" },
-      { label: "🏳️ Custom Country", value: "🏳️" }
-    ];
+    const newsHeadline = document.getElementById("news-headline");
+    const newsBody = document.getElementById("news-body");
+    const newsFlagPreset = document.getElementById("news-flag-preset");
+    const newsSource = document.getElementById("news-source");
+    const newsImageUrl = document.getElementById("news-image-url");
+    const newsFileInput = document.getElementById("news-file-input");
+    const newsPhotoPreview = document.getElementById("news-photo-preview");
+    const saveNewsBtn = document.getElementById("save-news-btn");
 
-    function syncBadgePresetsForType(forceBadgeValue = true) {
-      if (!regType || !regBadgePreset) return;
-      const list = regType.value === "COUNTRY" ? COUNTRY_FLAGS : CLUB_BADGES;
-      regBadgePreset.innerHTML = list
-        .map(item => `<option value="${escapeHtml(item.value)}">${escapeHtml(item.label)}</option>`)
-        .join("");
-      if (forceBadgeValue && regBadge) regBadge.value = list[0].value;
-    }
+    const teamModal = document.getElementById("team-modal");
+    const modalTeamTitle = document.getElementById("modal-team-title");
+    const modalTeamSub = document.getElementById("modal-team-sub");
+    const modalGamesList = document.getElementById("modal-games-list");
+    const closeModalBtn = document.getElementById("close-modal-btn");
 
-    regType?.addEventListener("change", () => syncBadgePresetsForType(true));
-    regBadgePreset?.addEventListener("change", () => {
-      if (regBadge) regBadge.value = regBadgePreset.value;
-    });
-    syncBadgePresetsForType(true);
-    let activeEmojiPostId = null;
-    let activeEmojiCat = "Quick";
-    let activeView = "overall";
-    let db = null;
-    let rosterRef = null;
-    let matchesRef = null;
-    let fixturesRef = null;
-    let newsRef = null;
-    let oddsRef = null;
+    // State
+    let activeRoomCode = localStorage.getItem("efwcActiveCode") || "";
+    let activeHostPin = DEFAULT_ADMIN_PIN;
+    let roomMetaRef = null, rosterRef = null, matchesRef = null, fixturesRef = null, newsRef = null, oddsRef = null;
+    let allRoomsCache = {};
+    let masterBoardUnlocked = false;
+    let activeRoomListeners = [];
+    let metaMissCount = 0;
+
+    let gateRoleMode = "participant";
     let isAdminUnlocked = false;
     let elevenPmCodeUnlocked = false;
     let lastLockWindowKey = null;
@@ -1049,103 +1552,118 @@
     let isClFullscreen = false;
     let handlingPopState = false;
 
+    let roster = []; // Empty by default per room; host registers teams manually
+    let teams = [];
+    let matches = [];
+    let fixtures = [];
+    let newsList = [];
+    let oddsMap = {};
+    let myReactions = {};
+    let activeEmojiPostId = null;
+    let activeEmojiCat = "Quick";
+    let activeView = "overall";
+    let db = null;
+
     function getRoomBasePath(code) { return `tournaments/${code}`; }
-    function isHostActivatedForRoom(code) {
-      if (!code) return false;
-      return isAdminUnlocked || localStorage.getItem(`efwc_host_${code}`) === "1";
+
+    function setGateRoleMode(mode) {
+      gateRoleMode = mode === "host" ? "host" : "participant";
+      gateRoleParticipant.classList.toggle("active", gateRoleMode === "participant");
+      gateRoleHost.classList.toggle("active", gateRoleMode === "host");
+      gatePinInput.style.display = gateRoleMode === "host" ? "block" : "none";
+      gateEnterBtn.textContent = gateRoleMode === "host" ? "Activate Host & Enter" : "Unlock Tournament";
     }
+    gateRoleParticipant?.addEventListener("click", () => setGateRoleMode("participant"));
+    gateRoleHost?.addEventListener("click", () => setGateRoleMode("host"));
+
     function updateRoleBadge() {
       if (!activeRoleBadge) return;
-      const host = isHostActivatedForRoom(activeRoomCode);
-      activeRoleBadge.textContent = host ? "HOST" : "VIEWER";
-      activeRoleBadge.className = `role-pill ${host ? "host" : "participant"}`;
+      if (isAdminUnlocked) {
+        activeRoleBadge.textContent = "HOST";
+        activeRoleBadge.className = "role-pill host";
+      } else {
+        activeRoleBadge.textContent = "PARTICIPANT";
+        activeRoleBadge.className = "role-pill participant";
+      }
     }
-
-    function setGateRole(role) {
-      gateSelectedRole = role === "host" ? "host" : "participant";
-      const isHost = gateSelectedRole === "host";
-      gateRoleParticipant?.classList.toggle("active", !isHost);
-      gateRoleHost?.classList.toggle("active", isHost);
-      if (gatePinInput) { gatePinInput.style.display = isHost ? "block" : "none"; if (!isHost) gatePinInput.value = ""; }
-      if (gateEnterBtn) gateEnterBtn.textContent = isHost ? "Activate Host on This Phone" : "Unlock Tournament";
-      gateError.textContent = "";
-    }
-    gateRoleParticipant?.addEventListener("click", () => setGateRole("participant"));
-    gateRoleHost?.addEventListener("click", () => setGateRole("host"));
 
     function showCodeGate(mode = "enter", message = "") {
       codeGateOverlay.classList.add("open");
       gateError.textContent = message;
       gateCodeInput.value = activeRoomCode || "";
-      setGateRole(isHostActivatedForRoom(activeRoomCode) ? "host" : "participant");
+      gatePinInput.value = "";
       if (mode === "expired") {
         gateIcon.textContent = "⛔";
         gateTitle.textContent = "TOURNAMENT EXPIRED";
-        gateSub.textContent = "This tournament has ended and the code has expired. Enter a new Tournament Code.";
+        gateSub.textContent = "This tournament code has expired. Enter a new code below.";
       } else {
         gateIcon.textContent = "🏆";
         gateTitle.textContent = "ENTER TOURNAMENT CODE";
-        gateSub.textContent = "Choose your role on this phone, then enter the Tournament Code (e.g. WC-4444 or 4444).";
+        gateSub.textContent = "Choose Participant view or activate Host mode on this phone with your Host PIN.";
       }
     }
     function hideCodeGate() { codeGateOverlay.classList.remove("open"); gateError.textContent = ""; }
-    function detachRoomListeners() { activeRoomListeners.forEach(unsub => { try { unsub(); } catch (e) {} }); activeRoomListeners = []; metaMissCount = 0; }
 
-    function buildCandidateRoomCodes(rawCode) {
-      const cleaned = String(rawCode || "").trim().toUpperCase().replace(/[^A-Z0-9\-]/g, "");
-      if (!cleaned) return [];
-      const out = [cleaned];
-      if (/^\d{4,6}$/.test(cleaned)) out.push(`WC-${cleaned}`);
-      return Array.from(new Set(out));
+    function detachRoomListeners() {
+      activeRoomListeners.forEach(unsub => { try { unsub(); } catch (e) {} });
+      activeRoomListeners = [];
+      metaMissCount = 0;
     }
 
-    async function joinTournamentRoom(rawCode, options = {}) {
-      const candidates = buildCandidateRoomCodes(rawCode);
-      const requestedRole = options.role === "host" ? "host" : "participant";
-      const suppliedPin = String(options.pin || "").trim();
-      const silentRestore = Boolean(options.silentRestore);
+    function normalizeCodeCandidates(rawCode) {
+      const clean = String(rawCode || "").trim().toUpperCase().replace(/[^A-Z0-9-]/g, "");
+      if (!clean) return [];
+      const list = [clean];
+      if (/^\d{4,6}$/.test(clean)) list.push(`WC-${clean}`);
+      return list;
+    }
 
+    async function joinTournamentRoom(rawCode, enteredPin = "") {
+      const candidates = normalizeCodeCandidates(rawCode);
       if (!candidates.length) { gateError.textContent = "Enter a valid Tournament Code."; return; }
-      if (!db) { gateError.textContent = "Not connected to database yet."; return; }
+      if (!db) { gateError.textContent = "Database not connected yet."; return; }
 
       gateEnterBtn.disabled = true;
       gateError.textContent = "Checking code...";
       try {
-        let matchedCode = "";
-        let meta = null;
-        for (const candidate of candidates) {
-          const snap = await get(ref(db, `${getRoomBasePath(candidate)}/meta`));
-          if (snap.val()) { matchedCode = candidate; meta = snap.val(); break; }
+        let resolvedCode = null, meta = null;
+        for (const c of candidates) {
+          const snap = await get(ref(db, `${getRoomBasePath(c)}/meta`));
+          const val = snap.val();
+          if (val) { resolvedCode = c; meta = val; break; }
         }
-        if (!meta || !matchedCode) {
-          gateError.textContent = `Code not found (${candidates.join(" / ")}).`;
-          gateEnterBtn.disabled = false;
+        if (!meta || !resolvedCode) {
+          gateError.textContent = "Code not found. Check with your tournament host.";
           return;
         }
-        if (meta.status === "expired") { showCodeGate("expired"); gateEnterBtn.disabled = false; return; }
-
-        const roomHostPin = String(meta.hostPin || DEFAULT_ADMIN_PIN);
-        let hostUnlocked = localStorage.getItem(`efwc_host_${matchedCode}`) === "1";
-        if (requestedRole === "host") {
-          const validPin = suppliedPin && (suppliedPin === roomHostPin || suppliedPin === MASTER_PIN);
-          if (!validPin && !(silentRestore && hostUnlocked)) {
-            setGateRole("host");
-            gateError.textContent = "Invalid Host PIN for this tournament code.";
-            gateEnterBtn.disabled = false;
-            return;
-          }
-          hostUnlocked = true;
-          localStorage.setItem(`efwc_host_${matchedCode}`, "1");
+        if (meta.status === "expired") {
+          showCodeGate("expired");
+          return;
         }
 
-        activeRoomCode = matchedCode;
-        activeHostPin = roomHostPin;
-        isAdminUnlocked = hostUnlocked;
-        localStorage.setItem("efwcActiveCode", matchedCode);
-        activeRoomBadge.textContent = matchedCode;
+        activeRoomCode = resolvedCode;
+        activeHostPin = String(meta.hostPin || DEFAULT_ADMIN_PIN);
+        localStorage.setItem("efwcActiveCode", resolvedCode);
+        activeRoomBadge.textContent = resolvedCode;
+
+        const savedHost = localStorage.getItem(`efwcHost_${resolvedCode}`) === "1";
+        const pinClean = String(enteredPin || "").trim();
+        if (gateRoleMode === "host") {
+          if (pinClean === activeHostPin || pinClean === MASTER_PIN) {
+            isAdminUnlocked = true;
+            localStorage.setItem(`efwcHost_${resolvedCode}`, "1");
+          } else {
+            gateError.textContent = "Invalid Host PIN for this tournament.";
+            return;
+          }
+        } else {
+          isAdminUnlocked = savedHost;
+        }
+
         updateRoleBadge();
+        loadLocalBackup();
         hideCodeGate();
-        attachRoomListeners(matchedCode);
+        attachRoomListeners(resolvedCode);
       } catch (err) {
         gateError.textContent = "Connection error. Check your internet.";
       } finally {
@@ -1185,22 +1703,26 @@
         renderRosterManager();
         recalculateAndRender();
       });
+
       const uMatches = onValue(matchesRef, (snap) => {
-        matches = Array.isArray(val = snap.val()) ? val : [];
+        matches = Array.isArray(snap.val()) ? snap.val() : [];
         saveLocalBackup();
         recalculateAndRender();
         setSyncStatus("Live across all phones", "live");
       });
+
       const uFixtures = onValue(fixturesRef, (snap) => {
         fixtures = Array.isArray(snap.val()) ? snap.val() : [];
         saveLocalBackup();
         renderFixtures();
       });
+
       const uNews = onValue(newsRef, (snap) => {
         newsList = Array.isArray(snap.val()) ? snap.val() : [];
         saveLocalBackup();
         renderNews();
       });
+
       const uOdds = onValue(oddsRef, (snap) => {
         const val = snap.val();
         oddsMap = val && typeof val === "object" ? val : {};
@@ -1212,15 +1734,19 @@
 
       const clBase = `${base}/cl`;
       ["req", "players", "meta", "res"].forEach(k => {
-        const uCl = onValue(ref(db, `${clBase}/${k}`), (s) => { cl[k] = s.val() || {}; renderCL(); });
+        const uCl = onValue(ref(db, `${clBase}/${k}`), (s) => {
+          cl[k] = s.val() || {};
+          renderCL();
+        });
         activeRoomListeners.push(uCl);
       });
     }
 
-    /* Super Admin Master Board */
+    // Master Board
     let titleTapCount = 0, titleTapTimer = null;
     appBrandTitle?.addEventListener("click", () => {
-      titleTapCount++; clearTimeout(titleTapTimer);
+      titleTapCount++;
+      clearTimeout(titleTapTimer);
       titleTapTimer = setTimeout(() => { titleTapCount = 0; }, 2200);
       if (titleTapCount >= 5) { titleTapCount = 0; openMasterBoard(); }
     });
@@ -1230,7 +1756,7 @@
       if (!masterBoardUnlocked) {
         const pin = prompt("Enter Owner Master PIN:");
         if (pin === null) return;
-        if (pin.trim() !== MASTER_PIN) { setAdminFeedback("Access denied."); return; }
+        if (pin.trim() !== MASTER_PIN) { masterMsg.textContent = "Access denied."; return; }
         masterBoardUnlocked = true;
       }
       masterMsg.textContent = "";
@@ -1241,16 +1767,17 @@
     masterModal?.addEventListener("click", (e) => { if (e.target === masterModal) masterModal.classList.remove("open"); });
 
     async function loadMasterRooms() {
-      if (!db) return;
-      masterRoomsList.innerHTML = `<p class="empty-games">Loading tournament codes...</p>`;
+      if (!db) { masterRoomsList.innerHTML = `<p class="empty-games">Database connecting...</p>`; return; }
       const snap = await get(ref(db, "tournaments"));
       allRoomsCache = snap.val() || {};
       renderMasterRooms();
     }
 
     function renderMasterRooms() {
-      const entries = Object.entries(allRoomsCache).filter(([, v]) => v && v.meta).sort((a, b) => (b[1].meta.createdAt || 0) - (a[1].meta.createdAt || 0));
-      if (!entries.length) { masterRoomsList.innerHTML = `<p class="empty-games">No tournament codes created yet.</p>`; return; }
+      const entries = Object.entries(allRoomsCache)
+        .filter(([, val]) => val && val.meta)
+        .sort((a, b) => (b[1].meta.createdAt || 0) - (a[1].meta.createdAt || 0));
+      if (!entries.length) { masterRoomsList.innerHTML = `<p class="empty-games">No rooms created yet.</p>`; return; }
       masterRoomsList.innerHTML = entries.map(([code, data]) => {
         const m = data.meta;
         const isExp = m.status === "expired";
@@ -1260,92 +1787,157 @@
               <span class="master-code">${escapeHtml(code)}</span>
               <span class="master-status ${isExp ? "ms-expired" : "ms-active"}">${isExp ? "EXPIRED" : "ACTIVE"}</span>
             </div>
-            <div class="master-meta"><strong>${escapeHtml(m.label || "Tournament")}</strong> • Host PIN: <strong style="color:#facc15;">${escapeHtml(m.hostPin || DEFAULT_ADMIN_PIN)}</strong></div>
+            <div class="master-meta">
+              <strong>${escapeHtml(m.label || "Tournament")}</strong><br>
+              Host PIN: <strong style="color:#facc15;">${escapeHtml(m.hostPin || DEFAULT_ADMIN_PIN)}</strong>
+            </div>
             <div class="master-actions">
               <button type="button" class="m-btn m-copy" data-m-copy="${escapeHtml(code)}">Copy Info</button>
               <button type="button" class="m-btn m-open" data-m-open="${escapeHtml(code)}">Open</button>
-              ${isExp ? `<button type="button" class="m-btn m-activate" data-m-toggle="${escapeHtml(code)}" data-m-next="active">Reactivate</button>`
+              ${isExp
+                ? `<button type="button" class="m-btn m-activate" data-m-toggle="${escapeHtml(code)}" data-m-next="active">Reactivate</button>`
                 : `<button type="button" class="m-btn m-expire" data-m-toggle="${escapeHtml(code)}" data-m-next="expired">Expire</button>`}
               <button type="button" class="m-btn m-del" data-m-del="${escapeHtml(code)}">Delete</button>
             </div>
-          </div>`;
+          </div>
+        `;
       }).join("");
-      masterRoomsList.querySelectorAll("[data-m-copy]").forEach(btn => btn.addEventListener("click", () => {
-        const c = btn.dataset.mCopy, m = allRoomsCache[c]?.meta || {};
-        navigator.clipboard?.writeText(`Code: ${c}\nHost PIN: ${m.hostPin || DEFAULT_ADMIN_PIN}`);
-        btn.textContent = "Copied!"; setTimeout(() => { btn.textContent = "Copy Info"; }, 1200);
-      }));
-      masterRoomsList.querySelectorAll("[data-m-open]").forEach(btn => btn.addEventListener("click", () => { masterModal.classList.remove("open"); joinTournamentRoom(btn.dataset.mOpen, { role: "host", pin: MASTER_PIN }); }));
-      masterRoomsList.querySelectorAll("[data-m-toggle]").forEach(btn => btn.addEventListener("click", async () => { await update(ref(db, `tournaments/${btn.dataset.mToggle}/meta`), { status: btn.dataset.mNext }); await loadMasterRooms(); }));
-      masterRoomsList.querySelectorAll("[data-m-del]").forEach(btn => btn.addEventListener("click", async () => { await remove(ref(db, `tournaments/${btn.dataset.mDel}`)); await loadMasterRooms(); }));
+
+      masterRoomsList.querySelectorAll("[data-m-copy]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const c = btn.dataset.mCopy;
+          const m = allRoomsCache[c]?.meta || {};
+          const text = `🏆 Tournament Code: ${c}\n🔑 Host PIN: ${m.hostPin || DEFAULT_ADMIN_PIN}`;
+          try {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+            btn.textContent = "Copied!";
+            setTimeout(() => { btn.textContent = "Copy Info"; }, 1400);
+          } catch (e) {}
+        });
+      });
+      masterRoomsList.querySelectorAll("[data-m-open]").forEach(btn => {
+        btn.addEventListener("click", () => { masterModal.classList.remove("open"); joinTournamentRoom(btn.dataset.mOpen); });
+      });
+      masterRoomsList.querySelectorAll("[data-m-toggle]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          await update(ref(db, `tournaments/${btn.dataset.mToggle}/meta`), { status: btn.dataset.mNext });
+          await loadMasterRooms();
+        });
+      });
+      masterRoomsList.querySelectorAll("[data-m-del]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          await remove(ref(db, `tournaments/${btn.dataset.mDel}`));
+          await loadMasterRooms();
+        });
+      });
     }
 
     masterCreateBtn?.addEventListener("click", async () => {
       if (!db) return;
       const label = masterLabelInput.value.trim() || "New Tournament";
-      let code = masterCustomCode.value.trim().toUpperCase().replace(/[^A-Z0-9\-]/g, "");
+      let code = masterCustomCode.value.trim().toUpperCase().replace(/[^A-Z0-9-]/g, "");
       if (!code) code = `WC-${Math.floor(1000 + Math.random() * 9000)}`;
+      if (/^\d{4,6}$/.test(code)) code = `WC-${code}`;
       const hostPin = String(Math.floor(1000 + Math.random() * 9000));
-      masterCreateBtn.disabled = true; masterMsg.textContent = "";
+
+      masterCreateBtn.disabled = true;
+      masterMsg.textContent = "";
       try {
-        // Creates empty custom room without switching owner's active room
-        await set(ref(db, `tournaments/${code}/meta`), { label, hostPin, rosterMode: "custom", status: "active", createdAt: Date.now() });
-        masterLabelInput.value = ""; masterCustomCode.value = "";
+        // Creates room without switching the owner's active room
+        await set(ref(db, `tournaments/${code}/meta`), {
+          label, hostPin, status: "active", rosterMode: "custom", createdAt: Date.now()
+        });
+        masterLabelInput.value = "";
+        masterCustomCode.value = "";
         await loadMasterRooms();
-        masterMsg.style.color = "#4ade80";
-        masterMsg.textContent = `Created ${code} • Host PIN: ${hostPin} (empty custom roster)`;
-      } catch (e) { masterMsg.style.color = "#f87171"; masterMsg.textContent = "Could not create room."; }
-      finally { masterCreateBtn.disabled = false; }
+        masterMsg.className = "ok-msg";
+        masterMsg.textContent = `Created ${code} (Host PIN: ${hostPin}) — your active room stayed unchanged.`;
+      } catch (e) {
+        masterMsg.className = "error";
+        masterMsg.textContent = "Could not create room.";
+      } finally {
+        masterCreateBtn.disabled = false;
+      }
     });
 
-    gateEnterBtn?.addEventListener("click", () => joinTournamentRoom(gateCodeInput.value, { role: gateSelectedRole, pin: gatePinInput?.value || "" }));
-    gateCodeInput?.addEventListener("keydown", (e) => { if (e.key === "Enter") joinTournamentRoom(gateCodeInput.value, { role: gateSelectedRole, pin: gatePinInput?.value || "" }); });
+    gateEnterBtn?.addEventListener("click", () => joinTournamentRoom(gateCodeInput.value, gatePinInput.value));
+    gateCodeInput?.addEventListener("keydown", (e) => { if (e.key === "Enter") joinTournamentRoom(gateCodeInput.value, gatePinInput.value); });
     switchRoomBtn?.addEventListener("click", () => showCodeGate("enter"));
 
-    /* Navigation & Host PIN */
+    // Navigation & CL history
     function syncHistoryState(inCl) {
       if (handlingPopState) return;
       try {
-        const s = window.history.state || {};
-        if (inCl && !s.efwcCl) window.history.pushState({ ...s, efwcCl: true }, "", "#cl");
-        else if (!inCl && s.efwcCl) window.history.replaceState({ ...s, efwcCl: false }, "", window.location.pathname + window.location.search);
+        const currentState = window.history.state || {};
+        if (inCl && !currentState.efwcCl) window.history.pushState({ ...currentState, efwcCl: true }, "", "#cl");
+        else if (!inCl && currentState.efwcCl) window.history.replaceState({ ...currentState, efwcCl: false }, "", window.location.pathname + window.location.search);
       } catch (e) {}
     }
-    window.addEventListener("popstate", (e) => { handlingPopState = true; showCL(Boolean(e.state && e.state.efwcCl), { skipHistory: true }); handlingPopState = false; });
-
+    window.addEventListener("popstate", (e) => {
+      handlingPopState = true;
+      showCL(Boolean(e.state && e.state.efwcCl), { skipHistory: true });
+      handlingPopState = false;
+    });
     function switchPage(pageName) {
       if (isClFullscreen && pageName !== "standings") showCL(false);
-      Object.entries(pages).forEach(([k, el]) => { if (el) el.style.display = k === pageName ? "block" : "none"; });
+      Object.entries(pages).forEach(([key, el]) => { if (el) el.style.display = key === pageName ? "block" : "none"; });
       navButtons.forEach(btn => btn.classList.toggle("active", btn.dataset.page === pageName));
     }
     navButtons.forEach(btn => btn.addEventListener("click", () => switchPage(btn.dataset.page)));
-    filterTabs.forEach(tab => tab.addEventListener("click", () => { activeView = tab.dataset.view; filterTabs.forEach(t => t.classList.toggle("active", t === tab)); recalculateAndRender(); }));
+    filterTabs.forEach(tab => {
+      tab.addEventListener("click", () => {
+        activeView = tab.dataset.view;
+        filterTabs.forEach(t => t.classList.toggle("active", t === tab));
+        recalculateAndRender();
+      });
+    });
 
+    // Host Desk Auth & Tabs
     function verifyAdminPin() {
-      if (isHostActivatedForRoom(activeRoomCode)) { isAdminUnlocked = true; updateRoleBadge(); return true; }
+      if (isAdminUnlocked) return true;
       const entered = prompt("Enter Host PIN for this tournament:");
       if (entered !== null && (entered.trim() === activeHostPin || entered.trim() === MASTER_PIN)) {
         isAdminUnlocked = true;
-        if (activeRoomCode) localStorage.setItem(`efwc_host_${activeRoomCode}`, "1");
+        if (activeRoomCode) localStorage.setItem(`efwcHost_${activeRoomCode}`, "1");
         updateRoleBadge();
         return true;
       }
-      if (entered !== null) setAdminFeedback("Wrong Host PIN.");
+      if (entered !== null) adminMsg.textContent = "Wrong Host PIN.";
       return false;
     }
 
     function switchAdminTab(tab) {
-      const map = { register: adminRegisterPanel, roster: adminRosterPanel, fixture: adminFixturePanel, news: adminNewsPanel };
-      const btns = { register: tabAdminRegister, roster: tabAdminRoster, fixture: tabAdminFixture, news: tabAdminNews };
-      Object.keys(map).forEach(k => { map[k].style.display = k === tab ? "block" : "none"; btns[k].classList.toggle("active", k === tab); });
+      const panels = {
+        register: adminRegisterPanel,
+        roster: adminRosterPanel,
+        fixture: adminFixturePanel,
+        news: adminNewsPanel
+      };
+      const tabs = {
+        register: tabAdminRegister,
+        roster: tabAdminRoster,
+        fixture: tabAdminFixture,
+        news: tabAdminNews
+      };
+      Object.keys(panels).forEach(k => {
+        if (panels[k]) panels[k].style.display = k === tab ? "block" : "none";
+        if (tabs[k]) tabs[k].classList.toggle("active", k === tab);
+      });
       if (tab === "roster") renderRosterManager();
     }
+
     function openAdminModal(defaultTab = "register") {
       if (!verifyAdminPin()) return;
       adminMsg.textContent = "";
       switchAdminTab(defaultTab);
       adminModal.classList.add("open");
     }
+
     openAdminBtn?.addEventListener("click", () => openAdminModal("register"));
     quickAddFixtureBtn?.addEventListener("click", () => openAdminModal("fixture"));
     quickAddNewsBtn?.addEventListener("click", () => openAdminModal("news"));
@@ -1355,16 +1947,49 @@
     tabAdminFixture?.addEventListener("click", () => switchAdminTab("fixture"));
     tabAdminNews?.addEventListener("click", () => switchAdminTab("news"));
 
-    /* Custom Roster Registration */
-    function getTeamInfo(name) {
-      return roster.find(r => normName(r.name) === normName(name)) || { name, badge: "🛡️", player: "", type: "TEAM" };
+    // 50-Club & 50-Country Catalog Sync
+    function syncBadgePresetsForType(forceFillName = false) {
+      if (!regType || !regBadgePreset) return;
+      const isCountry = regType.value === "COUNTRY";
+      const source = isCountry ? COUNTRY_CATALOG : CLUB_CATALOG;
+      const query = String(regCatalogSearch?.value || "").trim().toLowerCase();
+      const filtered = query
+        ? source.filter(item => item.name.toLowerCase().includes(query) || item.badge.includes(query))
+        : source;
+      const list = filtered.length ? filtered : source;
+
+      regBadgePreset.innerHTML = list
+        .map((item, idx) => `<option value="${idx}" data-badge="${escapeHtml(item.badge)}" data-name="${escapeHtml(item.name)}">${escapeHtml(item.badge)} ${escapeHtml(item.name)}</option>`)
+        .join("");
+
+      const first = list[0];
+      if (first && regBadge) regBadge.value = first.badge;
+      if (first && regName && (forceFillName || (regAutofillName?.checked && !regName.value.trim()))) {
+        regName.value = first.name;
+      }
     }
+
+    regType?.addEventListener("change", () => syncBadgePresetsForType(Boolean(regAutofillName?.checked)));
+    regCatalogSearch?.addEventListener("input", () => syncBadgePresetsForType(false));
+    regBadgePreset?.addEventListener("change", () => {
+      const opt = regBadgePreset.selectedOptions?.[0];
+      if (!opt) return;
+      if (regBadge) regBadge.value = opt.dataset.badge || "";
+      if (regName && (regAutofillName?.checked || !regName.value.trim())) {
+        regName.value = opt.dataset.name || "";
+      }
+    });
+    syncBadgePresetsForType(false);
+
     function populateDropdowns() {
-      const sorted = [...roster].sort((a, b) => a.name.localeCompare(b.name));
+      const sorted = [...roster].sort((a, b) => String(a.name).localeCompare(String(b.name)));
       [homeSelect, awaySelect, fxHome, fxAway].forEach((sel, idx) => {
         if (!sel) return;
         sel.innerHTML = "";
-        if (!sorted.length) { sel.add(new Option("Register teams in Host Desk", "")); return; }
+        if (!sorted.length) {
+          sel.add(new Option("Register teams in Host Desk", ""));
+          return;
+        }
         sorted.forEach((t, i) => {
           sel.add(new Option(`${t.badge || "🛡️"} ${t.name} (${t.player || t.type})`, t.name));
           if (idx % 2 === 1 && i === 1) sel.selectedIndex = 1;
@@ -1379,7 +2004,7 @@
     function renderRosterManager() {
       if (!rosterManagerList) return;
       if (!roster.length) {
-        rosterManagerList.innerHTML = `<p class="empty-games">No custom teams registered yet. Use the Register tab to add Clubs or Countries.</p>`;
+        rosterManagerList.innerHTML = `<p class="empty-games">No teams registered in this room yet. Use the Register tab to add Clubs or Countries.</p>`;
         return;
       }
       rosterManagerList.innerHTML = roster.map((t, idx) => `
@@ -1387,52 +2012,85 @@
           <div>
             <strong>${escapeHtml(t.badge || "🛡️")} ${escapeHtml(t.name)}</strong>
             <span class="roster-tag">${escapeHtml(t.type || "CLUB")}</span>
-            <div class="subtitle">${escapeHtml(t.player || "No handle")}</div>
+            <div style="font-size:10.5px;color:#c4b5d6;">${escapeHtml(t.player || "No handle")}</div>
           </div>
-          <button type="button" class="small-del-btn" data-rm-team="${idx}">Remove</button>
-        </div>`).join("");
-      rosterManagerList.querySelectorAll("[data-rm-team]").forEach(btn => btn.addEventListener("click", async () => {
-        if (!verifyAdminPin()) return;
-        const next = roster.filter((_, i) => i !== Number(btn.dataset.rmTeam));
-        roster = next;
-        saveLocalBackup();
-        populateDropdowns();
-        renderRosterManager();
-        recalculateAndRender();
-        if (rosterRef) await set(rosterRef, next);
-      }));
+          <button type="button" class="small-del-btn" data-del-roster="${idx}">Remove</button>
+        </div>
+      `).join("");
+
+      rosterManagerList.querySelectorAll("[data-del-roster]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          if (!verifyAdminPin()) return;
+          const idx = Number(btn.dataset.delRoster);
+          const next = roster.filter((_, i) => i !== idx);
+          roster = next;
+          saveLocalBackup();
+          populateDropdowns();
+          renderRosterManager();
+          recalculateAndRender();
+          if (rosterRef) await set(rosterRef, next);
+        });
+      });
     }
 
     regSubmitBtn?.addEventListener("click", async () => {
       if (!verifyAdminPin()) return;
-      const name = normName(regName.value);
+      const name = String(regName.value || "").trim().replace(/\s+/g, " ");
+      const norm = normTeamName(name);
       const type = regType.value === "COUNTRY" ? "COUNTRY" : "CLUB";
-      const fallbackBadge = type === "COUNTRY" ? "🏳️" : "🛡️";
-      const badge = (regBadge.value || fallbackBadge).trim();
-      const player = regPlayer.value.trim();
+      const badge = String(regBadge.value || (type === "COUNTRY" ? "🏳️" : "🛡️")).trim();
+      const player = String(regPlayer.value || "").trim();
 
-      if (!name) { setAdminFeedback("Enter a club or country name."); return; }
-      if (BLOCKED_DEFAULT_COUNTRIES.has(name)) {
-        setAdminFeedback(`"${name}" is blocked (part of the 26 default countries). Register a custom club or another team.`);
+      adminMsg.className = "error";
+      if (!name) { adminMsg.textContent = "Enter a club or country name."; return; }
+      if (BLOCKED_DEFAULT_COUNTRIES.has(norm)) {
+        adminMsg.textContent = `"${name}" is in the blocked 26-country preset. Register a custom club or another team.`;
         return;
       }
-      if (roster.some(t => normName(t.name) === name)) {
-        setAdminFeedback(`"${name}" is already registered in this tournament.`);
+      if (roster.some(t => normTeamName(t.name) === norm)) {
+        adminMsg.textContent = `"${name}" is already registered in this room.`;
         return;
       }
+
       const next = [...roster, { name, type, badge, player }];
       roster = next;
       saveLocalBackup();
       populateDropdowns();
       renderRosterManager();
       recalculateAndRender();
-      if (rosterRef) await set(rosterRef, next);
-      regName.value = ""; regPlayer.value = "";
-      syncBadgePresetsForType(true);
-      setAdminFeedback(`Registered ${name} (${type}).`, true);
+      if (rosterRef) {
+        try { await set(rosterRef, next); } catch (e) {}
+      }
+      regName.value = "";
+      regPlayer.value = "";
+      adminMsg.className = "ok-msg";
+      adminMsg.textContent = `Registered ${badge} ${name} (${type}).`;
     });
 
-    /* Schedule & WAT Helpers */
+    // News photo compression
+    newsFileInput?.addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          const maxSide = 320;
+          const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+          uploadedPhotoBase64 = canvas.toDataURL("image/jpeg", 0.72);
+          newsPhotoPreview.src = uploadedPhotoBase64;
+          newsPhotoPreview.style.display = "block";
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // Schedule & Lock logic
     function getWatTimeInfo(now = new Date()) {
       const parts = new Intl.DateTimeFormat("en-GB", {
         timeZone: WAT_TIMEZONE, year: "numeric", month: "2-digit", day: "2-digit",
@@ -1440,64 +2098,89 @@
       }).formatToParts(now);
       const map = {};
       for (const p of parts) if (p.type !== "literal") map[p.type] = p.value;
-      return { dateKey: `${map.year}-${map.month}-${map.day}`, weekdayShort: map.weekday, minutesOfDay: Number(map.hour) * 60 + Number(map.minute) };
+      return {
+        dateKey: `${map.year}-${map.month}-${map.day}`,
+        weekdayShort: map.weekday,
+        minutesOfDay: Number(map.hour) * 60 + Number(map.minute)
+      };
     }
     function isElevenPmAutoLocked(wat = getWatTimeInfo()) { return wat.minutesOfDay >= DAILY_LOCK_MINUTES || wat.minutesOfDay < DAILY_UNLOCK_MINUTES; }
     function isThursdayMaintenanceActive(wat = getWatTimeInfo()) { return wat.weekdayShort === "Thu" && wat.minutesOfDay < DAILY_UNLOCK_MINUTES; }
     function isHardLocked(wat = getWatTimeInfo()) { return isThursdayMaintenanceActive(wat); }
 
     function createEmptyStatBucket() { return { mp: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0 }; }
-    function saveLocalBackup() {
-      try {
-        const p = activeRoomCode ? `efwc_${activeRoomCode}_` : "efwc_";
-        localStorage.setItem(p + "Roster", JSON.stringify(roster));
-        localStorage.setItem(p + "Matches", JSON.stringify(matches));
-        localStorage.setItem(p + "Fixtures", JSON.stringify(fixtures));
-        localStorage.setItem(p + "News", JSON.stringify(newsList));
-        localStorage.setItem(p + "Odds", JSON.stringify(oddsMap));
-        localStorage.setItem(p + "MyReactions", JSON.stringify(myReactions));
-      } catch (e) {}
+    function getRosterInfo(teamName) {
+      return roster.find(r => r.name === teamName) || { name: teamName, badge: "🛡️", type: "CLUB", player: "" };
     }
-    function loadLocalBackup() {
-      try {
-        const p = activeRoomCode ? `efwc_${activeRoomCode}_` : "efwc_";
-        roster = JSON.parse(localStorage.getItem(p + "Roster") || "[]");
-        matches = JSON.parse(localStorage.getItem(p + "Matches") || "[]");
-        fixtures = JSON.parse(localStorage.getItem(p + "Fixtures") || "[]");
-        newsList = JSON.parse(localStorage.getItem(p + "News") || "[]");
-        oddsMap = JSON.parse(localStorage.getItem(p + "Odds") || "{}");
-        myReactions = JSON.parse(localStorage.getItem(p + "MyReactions") || "{}");
-      } catch (e) { roster = []; matches = []; fixtures = []; newsList = []; oddsMap = {}; myReactions = {}; }
-    }
+
     function setSyncStatus(text, type = "") {
       if (!syncStatusEl) return;
       syncStatusEl.textContent = text;
       syncStatusEl.className = "sync-status" + (type ? ` ${type}` : "");
     }
 
-    /* Odds & Fixtures */
-    function computeTeamStrength(name, venue = "overall") {
-      const team = teams.find(t => normName(t.name) === normName(name));
+    function saveLocalBackup() {
+      try {
+        const prefix = activeRoomCode ? `efwc_${activeRoomCode}_` : "efwc_";
+        localStorage.setItem(prefix + "Roster", JSON.stringify(roster));
+        localStorage.setItem(prefix + "Matches", JSON.stringify(matches));
+        localStorage.setItem(prefix + "Fixtures", JSON.stringify(fixtures));
+        localStorage.setItem(prefix + "News", JSON.stringify(newsList));
+        localStorage.setItem(prefix + "Odds", JSON.stringify(oddsMap));
+        localStorage.setItem(prefix + "MyReactions", JSON.stringify(myReactions));
+      } catch (e) {}
+    }
+
+    function loadLocalBackup() {
+      try {
+        const prefix = activeRoomCode ? `efwc_${activeRoomCode}_` : "efwc_";
+        roster = JSON.parse(localStorage.getItem(prefix + "Roster") || "[]");
+        matches = JSON.parse(localStorage.getItem(prefix + "Matches") || "[]");
+        fixtures = JSON.parse(localStorage.getItem(prefix + "Fixtures") || "[]");
+        newsList = JSON.parse(localStorage.getItem(prefix + "News") || "[]");
+        oddsMap = JSON.parse(localStorage.getItem(prefix + "Odds") || "{}");
+        myReactions = JSON.parse(localStorage.getItem(prefix + "MyReactions") || "{}");
+      } catch (e) {
+        roster = []; matches = []; fixtures = []; newsList = []; oddsMap = {}; myReactions = {};
+      }
+    }
+
+    function computeTeamStrength(teamName, venue = "overall") {
+      const team = teams.find(t => t.name === teamName);
       if (!team) return 1.0;
       const ov = team.overall || createEmptyStatBucket();
       const ven = (venue === "home" ? team.home : team.away) || ov;
       const ppgOv = ov.mp > 0 ? ov.pts / ov.mp : 1.1;
       const ppgVen = ven.mp > 0 ? ven.pts / ven.mp : ppgOv;
       const gdPerGame = ov.mp > 0 ? (ov.gf - ov.ga) / ov.mp : 0;
-      return Math.max(0.06, 0.5 * (ppgOv / 3) + 0.3 * (ppgVen / 3) + 0.2 * Math.max(0.05, Math.min(1, 0.5 + gdPerGame * 0.12)));
+      const recent = (team.form || []).slice(-5);
+      let formPts = 0;
+      recent.forEach(r => { formPts += r === "W" ? 3 : r === "D" ? 1 : 0; });
+      const formAvg = recent.length > 0 ? formPts / recent.length : 1.1;
+      return Math.max(0.06, 0.40 * (ppgOv / 3) + 0.25 * (ppgVen / 3) + 0.20 * (formAvg / 3) + 0.15 * Math.max(0.05, Math.min(1, 0.5 + gdPerGame * 0.12)));
     }
+
     function calculateMatchOdds(homeName, awayName, override = null) {
-      if (override && Number(override["1"]) >= 1.01 && Number(override["X"]) >= 1.01 && Number(override["2"]) >= 1.01) {
-        return { "1": Number(override["1"]).toFixed(2), "X": Number(override["X"]).toFixed(2), "2": Number(override["2"]).toFixed(2), source: "Custom" };
+      if (override && Number.isFinite(Number(override["1"])) && Number.isFinite(Number(override["X"])) && Number.isFinite(Number(override["2"])) && Number(override["1"]) >= 1.01 && Number(override["X"]) >= 1.01 && Number(override["2"]) >= 1.01) {
+        return { "1": Number(Number(override["1"]).toFixed(2)), "X": Number(Number(override["X"]).toFixed(2)), "2": Number(Number(override["2"]).toFixed(2)), source: "Custom" };
       }
-      const sH = computeTeamStrength(homeName, "home") * 1.05, sA = computeTeamStrength(awayName, "away");
-      const ratio = sH / Math.max(0.06, sA);
-      const close = Math.exp(-Math.pow(Math.log(Math.max(0.25, Math.min(4, ratio))), 2) / 0.35);
-      const pD = Math.max(0.06, Math.min(0.28, 0.11 + 0.16 * close));
-      const rem = 1 - pD, tot = sH + sA, over = 1 + ODDS_MARGIN;
-      const clamp = (v) => Math.max(1.04, Math.min(45, v)).toFixed(2);
-      return { "1": clamp(1 / ((rem * sH / tot) * over)), "X": clamp(1 / (pD * over)), "2": clamp(1 / ((rem * sA / tot) * over)), source: "Auto" };
+      const sHome = computeTeamStrength(homeName, "home") * 1.05;
+      const sAway = computeTeamStrength(awayName, "away");
+      const ratio = sHome / Math.max(0.06, sAway);
+      const closeness = Math.exp(-Math.pow(Math.log(Math.max(0.25, Math.min(4, ratio))), 2) / 0.35);
+      const pDrawRaw = Math.max(0.06, Math.min(0.28, 0.11 + 0.16 * closeness));
+      const remaining = 1 - pDrawRaw;
+      const total = sHome + sAway;
+      const overround = 1 + ODDS_MARGIN;
+      const clampOdd = (val) => Number(Math.max(1.04, Math.min(45.0, val)).toFixed(2));
+      return {
+        "1": clampOdd(1 / (remaining * (sHome / total) * overround)),
+        "X": clampOdd(1 / (pDrawRaw * overround)),
+        "2": clampOdd(1 / (remaining * (sAway / total) * overround)),
+        source: "Auto"
+      };
     }
+
     function findCompletedMatchForFixture(fx) {
       for (let i = matches.length - 1; i >= 0; i--) {
         const m = matches[i];
@@ -1505,121 +2188,147 @@
         const same = m.home === fx.home && m.away === fx.away;
         const flip = m.home === fx.away && m.away === fx.home;
         const sameMd = !m.matchday || !fx.matchday || m.matchday === fx.matchday;
-        if ((same || flip) && sameMd && !m.doubleForfeit) return { match: m, score: same ? `${m.homeGoals}-${m.awayGoals}` : `${m.awayGoals}-${m.homeGoals}`, finishedAt: m.finishedAt || null };
+        if ((same || flip) && sameMd && !m.doubleForfeit) {
+          return { match: m, score: same ? `${m.homeGoals}-${m.awayGoals}` : `${m.awayGoals}-${m.homeGoals}`, finishedAt: m.finishedAt || null };
+        }
       }
       return null;
     }
 
     function renderFixtures() {
-      const now = Date.now(), visible = [];
+      const now = Date.now();
+      const visibleFixtures = [];
       [...fixtures].reverse().forEach((fx) => {
         const matched = findCompletedMatchForFixture(fx);
         const isFt = fx.status === "ft" || Boolean(matched);
         const finishedAt = fx.finishedAt || (matched ? matched.finishedAt : null);
         if (isFt && finishedAt && now - finishedAt >= FT_HIDE_AFTER_MS) return;
-        visible.push({ fx, matched, isFt });
+        visibleFixtures.push({ fx, matched, isFt });
       });
-      fixturesCountEl.textContent = visible.length;
-      if (!visible.length) { fixturesContainer.innerHTML = `<p class="empty-games">No fixtures posted yet. Tap + Add Fixture.</p>`; return; }
-      fixturesContainer.innerHTML = visible.map(({ fx, matched, isFt }) => {
-        const h = getTeamInfo(fx.home), a = getTeamInfo(fx.away);
+      fixturesCountEl.textContent = visibleFixtures.length;
+      if (!visibleFixtures.length) {
+        fixturesContainer.innerHTML = `<p class="empty-games">No fixtures posted yet. Tap + Add Fixture.</p>`;
+        return;
+      }
+      fixturesContainer.innerHTML = visibleFixtures.map(({ fx, matched, isFt }) => {
+        const home = getRosterInfo(fx.home);
+        const away = getRosterInfo(fx.away);
         const st = isFt ? "ft" : fx.status;
-        const odds = calculateMatchOdds(fx.home, fx.away, oddsMap[fx.id] || null);
+        const stClass = st === "live" ? "st-live" : st === "ft" ? "st-ft" : "st-upcoming";
+        const centerText = matched ? matched.score : st === "upcoming" ? "VS" : (fx.score || "0 - 0");
+        const odds = calculateMatchOdds(fx.home, fx.away, oddsMap[fx.id] || fx.customOdds || null);
         return `
           <div class="fixture-card">
-            <div class="fixture-meta"><span>${escapeHtml(fx.matchday || "GROUP A")} • ${escapeHtml(fx.time || "WAT")}</span><span class="fixture-status st-${st}">${st.toUpperCase()}</span></div>
+            <div class="fixture-meta">
+              <span>${escapeHtml(fx.matchday || "GROUP A")} • ${escapeHtml(fx.time || "WAT")}</span>
+              <span class="fixture-status ${stClass}">${st.toUpperCase()}</span>
+            </div>
             <div class="fixture-row">
-              <div class="fixture-team">${escapeHtml(h.badge)} ${escapeHtml(fx.home)}<span class="fixture-handle">${escapeHtml(h.player)}</span></div>
-              <div class="fixture-score">${escapeHtml(matched ? matched.score : st === "upcoming" ? "VS" : (fx.score || "0 - 0"))}</div>
-              <div class="fixture-team right">${escapeHtml(fx.away)} ${escapeHtml(a.badge)}<span class="fixture-handle">${escapeHtml(a.player)}</span></div>
+              <div class="fixture-team">${escapeHtml(home.badge)} ${escapeHtml(home.name)}<span class="fixture-handle">${escapeHtml(home.player)}</span></div>
+              <div class="fixture-score">${escapeHtml(centerText)}</div>
+              <div class="fixture-team right">${escapeHtml(away.name)} ${escapeHtml(away.badge)}<span class="fixture-handle">${escapeHtml(away.player)}</span></div>
             </div>
             <div class="odds-strip">
-              <div class="odd-btn"><span class="k">1</span><span class="v">${odds["1"]}</span></div>
-              <div class="odd-btn"><span class="k">X</span><span class="v">${odds["X"]}</span></div>
-              <div class="odd-btn"><span class="k">2</span><span class="v">${odds["2"]}</span></div>
+              <div class="odd-btn"><span class="k">1</span><span class="v">${odds["1"].toFixed(2)}</span></div>
+              <div class="odd-btn"><span class="k">X</span><span class="v">${odds["X"].toFixed(2)}</span></div>
+              <div class="odd-btn"><span class="k">2</span><span class="v">${odds["2"].toFixed(2)}</span></div>
             </div>
             <div class="odds-note"><span>1X2 • ${escapeHtml(odds.source)} Odds</span></div>
-          </div>`;
+          </div>
+        `;
       }).join("");
     }
 
-    /* News & Reactions */
-    function getMyPostState(id) {
-      if (!myReactions[id]) myReactions[id] = { liked: false, emojis: {} };
-      if (!myReactions[id].emojis) myReactions[id].emojis = {};
-      return myReactions[id];
+    // Reactions & Emoji sheet
+    function getMyPostState(postId) {
+      if (!myReactions[postId]) myReactions[postId] = { liked: false, emojis: {} };
+      return myReactions[postId];
     }
-    async function toggleNewsLike(id) {
-      const idx = newsList.findIndex(n => n.id === id); if (idx === -1) return;
-      const st = getMyPostState(id); st.liked = !st.liked;
-      newsList[idx] = { ...newsList[idx], likes: Math.max(0, (Number(newsList[idx].likes) || 0) + (st.liked ? 1 : -1)) };
+    async function toggleNewsLike(postId) {
+      const idx = newsList.findIndex(n => n.id === postId);
+      if (idx === -1) return;
+      const st = getMyPostState(postId);
+      const nextLiked = !st.liked;
+      st.liked = nextLiked;
+      newsList[idx] = { ...newsList[idx], likes: Math.max(0, (Number(newsList[idx].likes) || 0) + (nextLiked ? 1 : -1)) };
       saveLocalBackup(); renderNews();
-      if (newsRef) await set(newsRef, newsList);
+      if (newsRef) { try { await set(newsRef, newsList); } catch (e) {} }
     }
-    async function toggleNewsEmoji(id, em) {
-      const idx = newsList.findIndex(n => n.id === id); if (idx === -1 || !em) return;
-      const st = getMyPostState(id);
-      const rx = { ...(newsList[idx].reactions || {}) };
-      const cur = Number(rx[em]) || 0;
-      if (st.emojis[em]) { delete st.emojis[em]; if (cur <= 1) delete rx[em]; else rx[em] = cur - 1; }
-      else { st.emojis[em] = true; rx[em] = cur + 1; }
-      newsList[idx] = { ...newsList[idx], reactions: rx };
+    async function toggleNewsEmoji(postId, rawEmoji) {
+      const emoji = String(rawEmoji || "").trim();
+      const idx = newsList.findIndex(n => n.id === postId);
+      if (!emoji || idx === -1) return;
+      const st = getMyPostState(postId);
+      const existing = { ...(newsList[idx].reactions || {}) };
+      const cur = Number(existing[emoji]) || 0;
+      if (st.emojis[emoji]) {
+        delete st.emojis[emoji];
+        if (cur <= 1) delete existing[emoji]; else existing[emoji] = cur - 1;
+      } else {
+        st.emojis[emoji] = true;
+        existing[emoji] = cur + 1;
+      }
+      newsList[idx] = { ...newsList[idx], reactions: existing };
       saveLocalBackup(); renderNews();
-      if (newsRef) await set(newsRef, newsList);
+      if (newsRef) { try { await set(newsRef, newsList); } catch (e) {} }
     }
-    function openEmojiPicker(postId) { activeEmojiPostId = postId; customEmojiInput.value = ""; emojiSearchInput.value = ""; renderEmojiCats(); renderEmojiGrid(); emojiBackdrop.classList.add("open"); }
-    function closeEmojiPicker() { emojiBackdrop.classList.remove("open"); activeEmojiPostId = null; }
-    function renderEmojiCats() {
-      emojiCatsEl.innerHTML = Object.keys(EMOJI_CATEGORIES).map(c => `<button type="button" class="emoji-cat-btn ${c === activeEmojiCat ? "active" : ""}" data-cat="${c}">${c}</button>`).join("");
-      emojiCatsEl.querySelectorAll(".emoji-cat-btn").forEach(b => b.addEventListener("click", () => { activeEmojiCat = b.dataset.cat; renderEmojiCats(); renderEmojiGrid(); }));
-    }
-    function renderEmojiGrid() {
+    function openEmojiPicker(postId) {
+      activeEmojiPostId = postId;
+      customEmojiInput.value = ""; emojiSearchInput.value = "";
+      emojiCatsEl.innerHTML = Object.keys(EMOJI_CATEGORIES).map(cat => `<button type="button" class="emoji-cat-btn ${cat === activeEmojiCat ? "active" : ""}" data-cat="${cat}">${cat}</button>`).join("");
+      emojiCatsEl.querySelectorAll(".emoji-cat-btn").forEach(btn => btn.addEventListener("click", () => { activeEmojiCat = btn.dataset.cat; openEmojiPicker(postId); }));
       const q = emojiSearchInput.value.trim().toLowerCase();
-      let list = EMOJI_CATEGORIES[activeEmojiCat] || [];
-      if (q) list = Array.from(new Set(Object.values(EMOJI_CATEGORIES).flat())).filter(em => (EMOJI_KEYWORDS[em] || "").includes(q) || em.includes(q));
-      emojiGridEl.innerHTML = list.map(em => `<button type="button" class="emoji-cell" data-em="${em}">${em}</button>`).join("");
-      emojiGridEl.querySelectorAll(".emoji-cell").forEach(b => b.addEventListener("click", () => { if (activeEmojiPostId) toggleNewsEmoji(activeEmojiPostId, b.dataset.em); closeEmojiPicker(); }));
+      const list = q ? Array.from(new Set(Object.values(EMOJI_CATEGORIES).flat())).filter(e => e.includes(q)) : (EMOJI_CATEGORIES[activeEmojiCat] || []);
+      emojiGridEl.innerHTML = list.map(em => `<button type="button" class="emoji-cell" data-em="${escapeHtml(em)}">${escapeHtml(em)}</button>`).join("");
+      emojiGridEl.querySelectorAll(".emoji-cell").forEach(btn => btn.addEventListener("click", () => { toggleNewsEmoji(activeEmojiPostId, btn.dataset.em); closeEmojiPicker(); }));
+      emojiBackdrop.classList.add("open");
     }
+    function closeEmojiPicker() { emojiBackdrop.classList.remove("open"); activeEmojiPostId = null; }
     closeEmojiBtn?.addEventListener("click", closeEmojiPicker);
     emojiBackdrop?.addEventListener("click", (e) => { if (e.target === emojiBackdrop) closeEmojiPicker(); });
-    emojiSearchInput?.addEventListener("input", renderEmojiGrid);
-    customEmojiSendBtn?.addEventListener("click", () => { if (customEmojiInput.value.trim() && activeEmojiPostId) toggleNewsEmoji(activeEmojiPostId, customEmojiInput.value.trim()); closeEmojiPicker(); });
+    customEmojiSendBtn?.addEventListener("click", () => { if (activeEmojiPostId && customEmojiInput.value.trim()) { toggleNewsEmoji(activeEmojiPostId, customEmojiInput.value.trim()); closeEmojiPicker(); } });
 
     function renderNews() {
       newsCountEl.textContent = newsList.length;
       if (!newsList.length) { newsContainer.innerHTML = `<p class="empty-games">No news posted yet. Tap + Post News.</p>`; return; }
       newsContainer.innerHTML = [...newsList].reverse().map((item) => {
-        const my = getMyPostState(item.id);
-        const rx = item.reactions || {};
-        const pills = Object.entries(rx).filter(([, c]) => Number(c) > 0).map(([em, c]) => `<button type="button" class="react-pill ${my.emojis[em] ? "active" : ""}" data-react-post="${escapeHtml(item.id)}" data-react-emoji="${escapeHtml(em)}">${escapeHtml(em)} ${Number(c)}</button>`).join("");
+        const thumb = item.image ? `<img src="${escapeHtml(item.image)}" alt="">` : `<span>${escapeHtml(item.flag || "🏆")}</span>`;
+        const st = getMyPostState(item.id);
+        const pills = Object.entries(item.reactions || {}).filter(([, c]) => Number(c) > 0)
+          .map(([em, c]) => `<button type="button" class="react-pill ${st.emojis[em] ? "active" : ""}" data-react-post="${escapeHtml(item.id)}" data-react-emoji="${escapeHtml(em)}"><span>${escapeHtml(em)}</span><span>${Number(c)}</span></button>`).join("");
         return `
           <div class="news-card">
             <div class="news-top">
-              <div class="news-thumb">${item.image ? `<img src="${escapeHtml(item.image)}" alt="">` : escapeHtml(item.badge || "🏆")}</div>
+              <div class="news-thumb">${thumb}</div>
               <div>
                 <h3 class="news-title">${escapeHtml(item.headline)}</h3>
                 <p class="news-body">${escapeHtml(item.body || "")}</p>
-                <div class="news-footer"><span>● ${escapeHtml(item.source || "WC Desk")}</span><button type="button" class="small-del-btn" data-del-news="${escapeHtml(item.id)}">Delete</button></div>
+                <div class="news-footer">
+                  <span>● ${escapeHtml(item.source || "WC Desk")} • ${escapeHtml(item.timeLabel || "")}</span>
+                  <button type="button" class="small-del-btn" data-del-news="${escapeHtml(item.id)}">Delete</button>
+                </div>
               </div>
             </div>
             <div class="reactions-bar">
-              <button type="button" class="react-pill ${my.liked ? "active" : ""}" data-like-post="${escapeHtml(item.id)}">👍 ${Number(item.likes) || 0}</button>
+              <button type="button" class="react-pill ${st.liked ? "active" : ""}" data-like-post="${escapeHtml(item.id)}"><span>👍</span><span>${Number(item.likes) || 0}</span></button>
               ${pills}
               <button type="button" class="react-add-btn" data-open-emoji="${escapeHtml(item.id)}">+ React</button>
             </div>
-          </div>`;
+          </div>
+        `;
       }).join("");
-      newsContainer.querySelectorAll("[data-like-post]").forEach(b => b.addEventListener("click", () => toggleNewsLike(b.dataset.likePost)));
-      newsContainer.querySelectorAll("[data-react-post]").forEach(b => b.addEventListener("click", () => toggleNewsEmoji(b.dataset.reactPost, b.dataset.reactEmoji)));
-      newsContainer.querySelectorAll("[data-open-emoji]").forEach(b => b.addEventListener("click", () => openEmojiPicker(b.dataset.openEmoji)));
-      newsContainer.querySelectorAll("[data-del-news]").forEach(b => b.addEventListener("click", async () => {
+      newsContainer.querySelectorAll("[data-like-post]").forEach(btn => btn.addEventListener("click", () => toggleNewsLike(btn.dataset.likePost)));
+      newsContainer.querySelectorAll("[data-react-post]").forEach(btn => btn.addEventListener("click", () => toggleNewsEmoji(btn.dataset.reactPost, btn.dataset.reactEmoji)));
+      newsContainer.querySelectorAll("[data-open-emoji]").forEach(btn => btn.addEventListener("click", () => openEmojiPicker(btn.dataset.openEmoji)));
+      newsContainer.querySelectorAll("[data-del-news]").forEach(btn => btn.addEventListener("click", async () => {
         if (!verifyAdminPin()) return;
-        newsList = newsList.filter(n => n.id !== b.dataset.delNews);
-        saveLocalBackup(); renderNews(); if (newsRef) await set(newsRef, newsList);
+        newsList = newsList.filter(n => n.id !== btn.dataset.delNews);
+        saveLocalBackup(); renderNews();
+        if (newsRef) await set(newsRef, newsList);
       }));
     }
 
-    /* Standings & History */
+    // Standings & History
     function applyMatchToBucket(bucket, gf, ga, isDoubleLoss = false) {
       bucket.mp += 1; bucket.gf += gf; bucket.ga += ga;
       if (isDoubleLoss) bucket.l += 1;
@@ -1627,67 +2336,91 @@
       else if (gf < ga) { bucket.l += 1; }
       else { bucket.d += 1; bucket.pts += 1; }
     }
+
     function renderMatchHistoryByWeek() {
       if (!matches.length) { historyContainer.innerHTML = `<p class="empty-games">No matches recorded yet.</p>`; return; }
       const grouped = new Map();
-      matches.forEach((m, i) => {
-        const w = Number.isInteger(m.week) ? m.week : Math.floor(i / MATCHES_PER_WEEK) + 1;
+      matches.forEach((m, idx) => {
+        const w = Number.isInteger(m.week) ? m.week : Math.floor(idx / MATCHES_PER_WEEK) + 1;
         if (!grouped.has(w)) grouped.set(w, []);
         grouped.get(w).push(m);
       });
-      historyContainer.innerHTML = Array.from(grouped.keys()).sort((a, b) => b - a).map(w => `
-        <div class="mw-group">
-          <div class="mw-title"><span>MATCH WEEK ${w}</span><span>${grouped.get(w).length} Matches</span></div>
-          <ul>${[...grouped.get(w)].reverse().map(m => `<li>${escapeHtml(m.home)} ${Number(m.homeGoals)} - ${Number(m.awayGoals)} ${escapeHtml(m.away)}${m.doubleForfeit ? `<span class="forfeit-tag">DOUBLE LOSS (0-3)</span>` : ""}</li>`).join("")}</ul>
-        </div>`).join("");
+      historyContainer.innerHTML = Array.from(grouped.keys()).sort((a, b) => b - a).map(w => {
+        const list = [...grouped.get(w)].reverse().map(m => {
+          const badge = m.doubleForfeit ? `<span class="forfeit-tag">DOUBLE LOSS (0-3)</span>` : "";
+          return `<li>${escapeHtml(m.home)} ${Number(m.homeGoals)} - ${Number(m.awayGoals)} ${escapeHtml(m.away)}${badge}</li>`;
+        }).join("");
+        return `<div class="mw-group"><div class="mw-title"><span>MATCH WEEK ${w}</span><span>${grouped.get(w).length} Matches</span></div><ul>${list}</ul></div>`;
+      }).join("");
     }
+
     function recalculateAndRender() {
-      teams = roster.map(r => ({ ...r, overall: createEmptyStatBucket(), home: createEmptyStatBucket(), away: createEmptyStatBucket(), form: [] }));
+      teams = roster.map(entry => ({
+        ...entry,
+        overall: createEmptyStatBucket(),
+        home: createEmptyStatBucket(),
+        away: createEmptyStatBucket(),
+        form: []
+      }));
       matches.forEach(m => {
-        const h = teams.find(t => normName(t.name) === normName(m.home));
-        const a = teams.find(t => normName(t.name) === normName(m.away));
-        if (!h || !a) return;
+        const home = teams.find(t => t.name === m.home);
+        const away = teams.find(t => t.name === m.away);
+        if (!home || !away) return;
         const dbl = Boolean(m.doubleForfeit);
-        applyMatchToBucket(h.overall, m.homeGoals, m.awayGoals, dbl);
-        applyMatchToBucket(h.home, m.homeGoals, m.awayGoals, dbl);
-        applyMatchToBucket(a.overall, m.awayGoals, m.homeGoals, dbl);
-        applyMatchToBucket(a.away, m.awayGoals, m.homeGoals, dbl);
-        if (dbl) { h.form.push("L"); a.form.push("L"); }
-        else if (m.homeGoals > m.awayGoals) { h.form.push("W"); a.form.push("L"); }
-        else if (m.awayGoals > m.homeGoals) { h.form.push("L"); a.form.push("W"); }
-        else { h.form.push("D"); a.form.push("D"); }
+        applyMatchToBucket(home.overall, m.homeGoals, m.awayGoals, dbl);
+        applyMatchToBucket(home.home, m.homeGoals, m.awayGoals, dbl);
+        applyMatchToBucket(away.overall, m.awayGoals, m.homeGoals, dbl);
+        applyMatchToBucket(away.away, m.awayGoals, m.homeGoals, dbl);
+        if (dbl) { home.form.push("L"); away.form.push("L"); }
+        else if (m.homeGoals > m.awayGoals) { home.form.push("W"); away.form.push("L"); }
+        else if (m.awayGoals > m.homeGoals) { home.form.push("L"); away.form.push("W"); }
+        else { home.form.push("D"); away.form.push("D"); }
       });
+
       const statKey = activeView === "form" ? "overall" : activeView;
       teams.sort((a, b) => {
-        const sA = a[statKey], sB = b[statKey], gdA = sA.gf - sA.ga, gdB = sB.gf - sB.ga;
-        return sB.pts - sA.pts || gdB - gdA || sB.gf - sA.gf || a.name.localeCompare(b.name);
+        const sA = a[statKey], sB = b[statKey];
+        const gdA = sA.gf - sA.ga, gdB = sB.gf - sB.ga;
+        return (sB.pts - sA.pts) || (gdB - gdA) || (sB.gf - sA.gf) || String(a.name).localeCompare(String(b.name));
       });
+
       tableHead.innerHTML = activeView === "form"
         ? `<tr><th>#</th><th class="left">Team / Player</th><th>MP</th><th>LAST 5</th><th>PTS</th></tr>`
         : `<tr><th>#</th><th class="left">Team / Player</th><th>MP</th><th>W</th><th>D</th><th>L</th><th>G</th><th>GD</th><th>PTS</th></tr>`;
+
       tableBody.innerHTML = "";
       if (!teams.length) {
         tableBody.innerHTML = `<tr><td colspan="9" class="empty-games">No teams registered yet. Open ✍️ Host Desk to register Clubs or Countries.</td></tr>`;
-        renderMatchHistoryByWeek(); renderFixtures(); return;
+        renderMatchHistoryByWeek();
+        renderFixtures();
+        return;
       }
+
       teams.forEach((t, i) => {
-        const rank = i + 1, s = t[statKey], gd = s.gf - s.ga;
+        const rank = i + 1;
+        const s = t[statKey];
+        const gd = s.gf - s.ga;
         const row = document.createElement("tr");
         row.className = "team-row" + (rank <= 5 ? " zone-top5" : "");
         const badge = `<span class="rank-badge ${rank <= 5 ? "rank-top5" : ""}">${rank}.</span>`;
         if (activeView === "form") {
           const pills = t.form.slice(-5).map(r => `<span class="form-badge ${r === "W" ? "form-w" : r === "D" ? "form-d" : "form-l"}">${r}</span>`).join("");
-          row.innerHTML = `<td>${badge}</td><td class="left"><span class="nation">${escapeHtml(t.badge || "🛡️")} ${escapeHtml(t.name)}<span class="tap-hint">›</span></span><span class="player">${escapeHtml(t.player || t.type || "")}</span></td><td>${s.mp}</td><td><div class="form-pills">${pills || "—"}</div></td><td class="pts">${s.pts}</td>`;
+          row.innerHTML = `<td>${badge}</td><td class="left"><span class="nation">${escapeHtml(t.badge)} ${escapeHtml(t.name)}<span class="tap-hint">›</span></span><span class="player">${escapeHtml(t.player || t.type)}</span></td><td>${s.mp}</td><td><div class="form-pills">${pills || "—"}</div></td><td class="pts">${s.pts}</td>`;
         } else {
-          row.innerHTML = `<td>${badge}</td><td class="left"><span class="nation">${escapeHtml(t.badge || "🛡️")} ${escapeHtml(t.name)}<span class="tap-hint">›</span></span><span class="player">${escapeHtml(t.player || t.type || "")}</span></td><td>${s.mp}</td><td>${s.w}</td><td>${s.d}</td><td>${s.l}</td><td class="goals-col">${s.gf}:${s.ga}</td><td class="${gd > 0 ? "gd-pos" : gd < 0 ? "gd-neg" : ""}">${gd > 0 ? "+" + gd : gd}</td><td class="pts">${s.pts}</td>`;
+          row.innerHTML = `<td>${badge}</td><td class="left"><span class="nation">${escapeHtml(t.badge)} ${escapeHtml(t.name)}<span class="tap-hint">›</span></span><span class="player">${escapeHtml(t.player || t.type)}</span></td><td>${s.mp}</td><td>${s.w}</td><td>${s.d}</td><td>${s.l}</td><td class="goals-col">${s.gf}:${s.ga}</td><td class="${gd > 0 ? "gd-pos" : gd < 0 ? "gd-neg" : ""}">${gd > 0 ? "+" + gd : gd}</td><td class="pts">${s.pts}</td>`;
         }
         row.addEventListener("click", () => {
-          const teamGames = matches.map((m, idx) => ({ ...m, weekNum: Number.isInteger(m.week) ? m.week : Math.floor(idx / MATCHES_PER_WEEK) + 1 })).filter(m => m.home === t.name || m.away === t.name).reverse();
-          modalTeamTitle.textContent = `${t.badge || "🛡️"} ${t.name}`;
-          modalTeamSub.textContent = `${t.player || t.type || ""} • ${teamGames.length} Games Played`;
+          const teamGames = matches
+            .map((m, idx) => ({ ...m, weekNum: Number.isInteger(m.week) ? m.week : Math.floor(idx / MATCHES_PER_WEEK) + 1 }))
+            .filter(m => m.home === t.name || m.away === t.name)
+            .reverse();
+          modalTeamTitle.textContent = `${t.badge} ${t.name}`;
+          modalTeamSub.textContent = `${t.player || t.type} • ${teamGames.length} Games Played`;
           modalGamesList.innerHTML = teamGames.length ? teamGames.map(g => {
-            const isHome = g.home === t.name, gf = isHome ? g.homeGoals : g.awayGoals, ga = isHome ? g.awayGoals : g.homeGoals;
-            const opp = getTeamInfo(isHome ? g.away : g.home);
+            const isHome = g.home === t.name;
+            const gf = isHome ? g.homeGoals : g.awayGoals;
+            const ga = isHome ? g.awayGoals : g.homeGoals;
+            const opp = getRosterInfo(isHome ? g.away : g.home);
             const res = g.doubleForfeit || gf < ga ? "L" : gf > ga ? "W" : "D";
             return `<div class="team-game-item"><div><span class="res-badge res-${res.toLowerCase()}">${res}</span> <strong>vs ${escapeHtml(opp.badge)} ${escapeHtml(opp.name)}</strong> <span style="font-size:10px;color:#c4b5d6;">(MW ${g.weekNum})</span></div><div class="game-score">${gf} - ${ga}</div></div>`;
           }).join("") : `<p class="empty-games">No matches played yet.</p>`;
@@ -1695,142 +2428,149 @@
         });
         tableBody.appendChild(row);
       });
-      renderMatchHistoryByWeek(); renderFixtures();
+      renderMatchHistoryByWeek();
+      renderFixtures();
     }
 
     async function persistMatches(nextMatches) {
       matches = Array.isArray(nextMatches) ? nextMatches : [];
-      saveLocalBackup(); recalculateAndRender();
-      if (matchesRef) { try { await set(matchesRef, matches); setSyncStatus("Live across all phones", "live"); } catch (e) { setSyncStatus("Sync error", "warn"); } }
+      saveLocalBackup();
+      recalculateAndRender();
+      if (matchesRef) {
+        try { await set(matchesRef, matches); setSyncStatus("Live across all phones", "live"); }
+        catch (e) { setSyncStatus("Sync error", "warn"); }
+      }
     }
 
-    /* 11:00 PM WAT Forfeit Engine (keyed on fixtureId + matchday) */
-    function computeForfeitCandidates() {
-      const forfeitedKeys = new Set(matches.filter(m => m && m.doubleForfeit).map(m => `${m.fixtureId || ""}::${m.matchday || ""}`));
-      const out = [];
-      fixtures.forEach(fx => {
-        if (!fx || !fx.home || !fx.away || fx.home === fx.away) return;
-        const key = `${fx.id || ""}::${fx.matchday || ""}`;
-        if (fx.id && forfeitedKeys.has(key)) return;
-        if (fx.status === "ft" || findCompletedMatchForFixture(fx)) return;
-        out.push({ fxId: fx.id || `fx_${fx.home}_${fx.away}`, home: fx.home, away: fx.away, matchday: fx.matchday || "GROUP A" });
-      });
-      return out;
+    function computeForfeitCandidates(fixturesList, matchesList) {
+      const forfeitedIds = new Set(matchesList.filter(m => m && m.doubleForfeit && m.fixtureId).map(m => m.fixtureId));
+      return fixturesList.filter(fx => fx && fx.home && fx.away && fx.home !== fx.away && (!fx.id || !forfeitedIds.has(fx.id)) && fx.status !== "ft" && !findCompletedMatchForFixture(fx));
     }
 
     async function enforceElevenPmForfeits({ previewOnly = false, force = false } = {}) {
-      const wat = getWatTimeInfo(), stamp = `${wat.dateKey}-2300`, candidates = computeForfeitCandidates();
+      const wat = getWatTimeInfo();
+      const stamp = `${wat.dateKey}-2300`;
+      const candidates = computeForfeitCandidates(fixtures, matches);
       if (previewOnly) {
-        setAdminFeedback(candidates.length ? `Eligible (${candidates.length}): ${candidates.map(c => `${c.home} vs ${c.away} (${c.matchday})`).join(", ")}` : "No unplayed fixtures eligible for 0-3 forfeit.", true);
+        adminMsg.className = "ok-msg";
+        adminMsg.textContent = candidates.length ? `Eligible (${candidates.length}): ${candidates.map(c => `${c.home} vs ${c.away}`).join(", ")}` : "No unplayed fixtures to forfeit.";
         return candidates.length;
       }
-      if (!candidates.length) { setAdminFeedback("No unplayed fixtures to forfeit.", true); return 0; }
+      if (!candidates.length) { adminMsg.className = "ok-msg"; adminMsg.textContent = "No unplayed fixtures to forfeit."; return 0; }
       const lastStamp = localStorage.getItem(`efwc_${activeRoomCode}_lastForfeitStamp`);
       if (!force && lastStamp === stamp) return 0;
-      const entries = candidates.map(c => ({ fixtureId: c.fxId, matchday: c.matchday, home: c.home, away: c.away, homeGoals: 0, awayGoals: 3, dateKey: wat.dateKey, finishedAt: Date.now(), doubleForfeit: true, forfeitStamp: stamp }));
-      fixtures = fixtures.map(fx => candidates.some(c => c.fxId === fx.id) ? { ...fx, status: "ft", score: "0-3 (FF)", finishedAt: Date.now(), doubleForfeit: true } : fx);
+      const entries = candidates.map(c => ({ fixtureId: c.id, matchday: c.matchday || "GROUP A", home: c.home, away: c.away, homeGoals: 0, awayGoals: 3, dateKey: wat.dateKey, finishedAt: Date.now(), doubleForfeit: true, forfeitStamp: stamp }));
+      fixtures = fixtures.map(fx => candidates.some(c => c.id === fx.id) ? { ...fx, status: "ft", score: "0-3 (FF)", finishedAt: Date.now(), doubleForfeit: true } : fx);
       if (fixturesRef) { try { await set(fixturesRef, fixtures); } catch (e) {} }
       await persistMatches([...matches, ...entries]);
       localStorage.setItem(`efwc_${activeRoomCode}_lastForfeitStamp`, stamp);
-      setAdminFeedback(`Applied ${entries.length} double-loss (0-3) forfeit(s).`, true);
+      adminMsg.className = "ok-msg";
+      adminMsg.textContent = `Applied ${entries.length} double-loss (0-3) forfeit(s).`;
       return entries.length;
     }
+
     previewForfeitBtn?.addEventListener("click", () => enforceElevenPmForfeits({ previewOnly: true }));
     runForfeitBtn?.addEventListener("click", () => enforceElevenPmForfeits({ previewOnly: false, force: true }));
 
     saveFixtureBtn?.addEventListener("click", async () => {
-      if (!fxHome.value || !fxAway.value || fxHome.value === fxAway.value) { setAdminFeedback("Register and pick two different teams."); return; }
+      if (!fxHome.value || !fxAway.value || fxHome.value === fxAway.value) { adminMsg.className = "error"; adminMsg.textContent = "Register and pick two different teams."; return; }
       const fxId = "fx_" + Date.now();
       const o1 = parseFloat(fxOdd1.value), ox = parseFloat(fxOddX.value), o2 = parseFloat(fxOdd2.value);
-      const newFx = { id: fxId, home: fxHome.value, away: fxAway.value, matchday: fxMatchday.value.trim() || "GROUP A", time: fxTime.value.trim() || "WAT", status: fxStatus.value, score: fxScore.value.trim() };
-      if (fxStatus.value === "ft") newFx.finishedAt = Date.now();
-      if (o1 >= 1.01 && ox >= 1.01 && o2 >= 1.01) { oddsMap = { ...oddsMap, [fxId]: { "1": o1, "X": ox, "2": o2 } }; if (oddsRef) await set(oddsRef, oddsMap); }
-      fixtures = [...fixtures, newFx];
-      saveLocalBackup(); renderFixtures(); if (fixturesRef) await set(fixturesRef, fixtures);
+      const hasCustom = Number.isFinite(o1) && Number.isFinite(ox) && Number.isFinite(o2) && o1 >= 1.01 && ox >= 1.01 && o2 >= 1.01;
+      const newFixture = { id: fxId, home: fxHome.value, away: fxAway.value, matchday: fxMatchday.value.trim() || "GROUP A", time: fxTime.value.trim() || "WAT", status: fxStatus.value, score: fxScore.value.trim() };
+      if (fxStatus.value === "ft") newFixture.finishedAt = Date.now();
+      if (hasCustom) { oddsMap = { ...oddsMap, [fxId]: { "1": o1, "X": ox, "2": o2 } }; if (oddsRef) await set(oddsRef, oddsMap); }
+      fixtures = [...fixtures, newFixture];
+      saveLocalBackup(); renderFixtures();
+      if (fixturesRef) await set(fixturesRef, fixtures);
       fxScore.value = ""; fxOdd1.value = ""; fxOddX.value = ""; fxOdd2.value = "";
-      adminModal.classList.remove("open"); switchPage("fixtures");
-    });
-
-    newsFileInput?.addEventListener("change", (e) => {
-      const f = e.target.files?.[0]; if (!f) return;
-      const r = new FileReader();
-      r.onload = (ev) => {
-        const img = new Image();
-        img.onload = () => {
-          const c = document.createElement("canvas"), s = Math.min(1, 320 / Math.max(img.width, img.height));
-          c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
-          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-          uploadedPhotoBase64 = c.toDataURL("image/jpeg", 0.72);
-          newsPhotoPreview.src = uploadedPhotoBase64; newsPhotoPreview.style.display = "block";
-        };
-        img.src = ev.target.result;
-      };
-      r.readAsDataURL(f);
+      adminModal.classList.remove("open");
+      switchPage("fixtures");
     });
 
     saveNewsBtn?.addEventListener("click", async () => {
       const headline = newsHeadline.value.trim();
-      if (!headline) { setAdminFeedback("Enter a news headline."); return; }
-      newsList = [...newsList, { id: "nw_" + Date.now(), headline, body: newsBody.value.trim(), badge: newsFlagPreset.value, image: uploadedPhotoBase64 || newsImageUrl.value.trim() || "", source: newsSource.value.trim() || "WC Desk", likes: 0, reactions: {} }];
-      saveLocalBackup(); renderNews(); if (newsRef) await set(newsRef, newsList);
+      if (!headline) { adminMsg.className = "error"; adminMsg.textContent = "Enter a news headline."; return; }
+      const chosenImage = uploadedPhotoBase64 || newsImageUrl.value.trim() || "";
+      newsList = [...newsList, { id: "nw_" + Date.now(), headline, body: newsBody.value.trim(), flag: newsFlagPreset.value, image: chosenImage, source: newsSource.value.trim() || "WC Desk", timeLabel: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }), likes: 0, reactions: {} }];
+      saveLocalBackup(); renderNews();
+      if (newsRef) await set(newsRef, newsList);
       newsHeadline.value = ""; newsBody.value = ""; newsImageUrl.value = ""; newsFileInput.value = ""; uploadedPhotoBase64 = ""; newsPhotoPreview.style.display = "none";
-      adminModal.classList.remove("open"); switchPage("news");
+      adminModal.classList.remove("open");
+      switchPage("news");
     });
 
     closeModalBtn?.addEventListener("click", () => teamModal.classList.remove("open"));
     teamModal?.addEventListener("click", (e) => { if (e.target === teamModal) teamModal.classList.remove("open"); });
 
     function applyLockStateToUi() {
-      const wat = getWatTimeInfo(), hardLocked = isHardLocked(wat), isEleven = isElevenPmAutoLocked(wat);
-      const lockKey = isEleven ? `${wat.dateKey}-${wat.minutesOfDay >= DAILY_LOCK_MINUTES ? "pm" : "am"}` : null;
+      const wat = getWatTimeInfo();
+      const hardLocked = isHardLocked(wat);
+      const isElevenLocked = isElevenPmAutoLocked(wat);
+      const lockKey = isElevenLocked ? `${wat.dateKey}-${wat.minutesOfDay >= DAILY_LOCK_MINUTES ? "pm" : "am"}` : null;
       if (lockKey !== lastLockWindowKey) { elevenPmCodeUnlocked = false; lastLockWindowKey = lockKey; }
       document.querySelectorAll("[data-admin-action='true']").forEach(el => { el.disabled = hardLocked; });
-      scheduleBanner.className = "schedule-banner"; scheduleUpgradeLog.textContent = "";
-      if (hardLocked) { scheduleBanner.classList.add("maintenance"); scheduleBannerText.textContent = "🛠️ Thursday Maintenance (12:00 AM – 8:00 AM WAT): Hard-locked."; }
-      else if (isEleven) {
+      scheduleBanner.className = "schedule-banner";
+      scheduleUpgradeLog.textContent = "";
+      if (hardLocked) {
+        scheduleBanner.classList.add("maintenance");
+        scheduleBannerText.textContent = "🛠️ Thursday Maintenance (12:00 AM – 8:00 AM WAT): Hard-locked.";
+      } else if (isElevenLocked) {
         scheduleBanner.classList.add("locked");
-        scheduleBannerText.textContent = elevenPmCodeUnlocked ? "🔓 11:00 PM WAT Auto-Lock Overridden." : "🔒 Auto-Locked at 11:00 PM WAT (until 8:00 AM WAT): Unplayed fixtures forfeit 0-3.";
-        if (wat.minutesOfDay >= DAILY_LOCK_MINUTES && activeRoomCode && isHostActivatedForRoom(activeRoomCode)) {
-          enforceElevenPmForfeits({ previewOnly: false, force: false }).then(c => { if (c > 0) scheduleUpgradeLog.textContent = `Applied ${c} automated 0-3 forfeit(s).`; });
-        }
+        scheduleBannerText.textContent = elevenPmCodeUnlocked
+          ? "🔓 11:00 PM WAT Auto-Lock Overridden."
+          : "🔒 Auto-Locked at 11:00 PM WAT (until 8:00 AM WAT): Unplayed fixtures forfeit 0-3.";
       }
       recalculateAndRender();
     }
 
-    /* Champions League Mode */
-    const CL_CLUBS = ["Arsenal","Aston Villa","Liverpool","Man City","Man United","Barcelona","Real Madrid","Atlético Madrid","Villarreal","Real Betis","Inter","Milan","Napoli","Como","Roma","Bayern","Dortmund","RB Leipzig","Stuttgart","Paris","Lens","Lille","PSV","Club Brugge","Galatasaray","Fenerbahçe","Shakhtar Donetsk","Slavia Praha","LASK","Sabah","Viking","AEK Athens"];
-    const CL_GROUPS = "ABCDEFGH".split(""), CL_PAIRS = [[0,1],[2,3],[0,2],[1,3],[0,3],[1,2]], CL_KR = [["r16","Round of 16",8],["qf","Quarter-finals",4],["sf","Semi-finals",2],["f","Final",1]];
-    const clRoot = document.getElementById("cl-root"), swWc = document.getElementById("sw-wc"), swCl = document.getElementById("sw-cl");
+    // Champions League Module
+    const CL_CLUBS = [
+      "Arsenal","Aston Villa","Liverpool","Man City","Man United","Barcelona","Real Madrid","Atlético Madrid",
+      "Villarreal","Real Betis","Inter","Milan","Napoli","Como","Roma","Bayern",
+      "Dortmund","RB Leipzig","Stuttgart","Paris","Lens","Lille","PSV","Club Brugge",
+      "Galatasaray","Fenerbahçe","Shakhtar Donetsk","Slavia Praha","LASK","Sabah","Viking","AEK Athens"
+    ];
+    const CL_GROUPS = "ABCDEFGH".split("");
+    const CL_PAIRS = [[0,1],[2,3],[0,2],[1,3],[0,3],[1,2]];
+    const CL_KR = [["r16","Round of 16",8],["qf","Quarter-finals",4],["sf","Semi-finals",2],["f","Final",1]];
+    const clRoot = document.getElementById("cl-root");
+    const swWc = document.getElementById("sw-wc");
+    const swCl = document.getElementById("sw-cl");
     const cl = { req: {}, players: {}, meta: {}, res: {} };
     let clView = "reg", clGrp = "A", clEdit = false, clMsg = "", clBusy = false;
+    const getClPath = () => `${getRoomBasePath(activeRoomCode)}/cl`;
     const clP = (id) => { const p = id && cl.players ? cl.players[id] : null; return p ? { id, ...p } : { id, name: "?", club: "TBD" }; };
     const clList = () => Object.entries(cl.players || {}).map(([id, p]) => ({ id, ...p }));
-    const hasGroups = () => { const g = cl.meta?.groups; return !!(cl.meta?.drawn && g && CL_GROUPS.every(L => Array.isArray(g[L]) && g[L].length === 4)); };
+    const hasGroups = () => { const g = cl.meta && cl.meta.groups; return !!(cl.meta && cl.meta.drawn && g && CL_GROUPS.every(L => Array.isArray(g[L]) && g[L].length === 4)); };
+    function clGate() { return !isHardLocked() && verifyAdminPin(); }
     function clMatch(L, i) {
       const key = `g_${L}_${i}`, ids = cl.meta?.groups?.[L];
       if (!Array.isArray(ids) || ids.length < 4) return { key, a: null, b: null, done: false };
       const [ai, bi] = CL_PAIRS[i], a = ids[ai], b = ids[bi], r = cl.res?.[key];
-      if (r && Number.isInteger(r.h) && Number.isInteger(r.a)) return { key, a, b, h: r.h, g: r.a, done: true };
+      if (r && Number.isInteger(r.h) && Number.isInteger(r.a)) return { key, a, b, h: r.h, g: r.a, done: true, saved: true };
       const ao = !!clP(a).out, bo = !!clP(b).out;
       if (ao && !bo) return { key, a, b, h: 0, g: 3, done: true, ff: true };
       if (bo && !ao) return { key, a, b, h: 3, g: 0, done: true, ff: true };
       return { key, a, b, done: false };
     }
     function clTable(L) {
-      const ids = cl.meta?.groups?.[L]; if (!Array.isArray(ids)) return [];
+      const ids = cl.meta?.groups?.[L];
+      if (!Array.isArray(ids)) return [];
       const t = {}; ids.forEach(id => { t[id] = { id, mp: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0 }; });
       for (let i = 0; i < 6; i++) {
         const m = clMatch(L, i); if (!m.done || !t[m.a] || !t[m.b]) continue;
         const A = t[m.a], B = t[m.b]; A.mp++; B.mp++; A.gf += m.h; A.ga += m.g; B.gf += m.g; B.ga += m.h;
         if (m.h > m.g) { A.w++; A.pts += 3; B.l++; } else if (m.h < m.g) { B.w++; B.pts += 3; A.l++; } else { A.d++; B.d++; A.pts++; B.pts++; }
       }
-      return Object.values(t).sort((x, y) => y.pts - x.pts || (y.gf - y.ga) - (x.gf - x.ga) || y.gf - x.gf);
+      return Object.values(t).sort((x, y) => y.pts - x.pts || (y.gf - y.ga) - (x.gf - x.ga) || y.gf - x.gf || clP(x.id).club.localeCompare(clP(y.id).club));
     }
-    const clGroupsDone = () => hasGroups() && CL_GROUPS.every(L => [0,1,2,3,4,5].every(i => clMatch(L, i).done));
+    function clGroupsDone() { return hasGroups() && CL_GROUPS.every(L => [0,1,2,3,4,5].every(i => clMatch(L, i).done)); }
     function clTie(ri, i) {
-      const key = `k_${CL_KR[ri][0]}_${i}`;
-      if (ri === 0) { const q = Math.floor(i / 2) * 2; return { key, h: clTable(CL_GROUPS[i % 2 === 0 ? q : q + 1])[0]?.id ?? null, a: clTable(CL_GROUPS[i % 2 === 0 ? q + 1 : q])[1]?.id ?? null }; }
-      return { key, h: clWin(ri - 1, 2 * i), a: clWin(ri - 1, 2 * i + 1) };
+      const key = `k_${CL_KR[ri][0]}_${i}`; let h = null, a = null;
+      if (ri === 0) { const q = Math.floor(i / 2) * 2, w = i % 2 === 0 ? q : q + 1, r = i % 2 === 0 ? q + 1 : q; h = clTable(CL_GROUPS[w])[0]?.id ?? null; a = clTable(CL_GROUPS[r])[1]?.id ?? null; }
+      else { h = clWin(ri - 1, 2 * i); a = clWin(ri - 1, 2 * i + 1); }
+      return { key, h, a };
     }
     function clWin(ri, i) {
       const t = clTie(ri, i), r = cl.res?.[t.key];
@@ -1845,65 +2585,101 @@
       let ed = "";
       if (clEdit) {
         const r = sc || {};
-        ed = `<div class="ed"><input class="n" type="number" min="0" id="i_${key}_h" value="${r.h ?? ""}"> - <input class="n" type="number" min="0" id="i_${key}_a" value="${r.a ?? ""}">${ko ? `<select id="i_${key}_p"><option value="">pens</option><option value="h" ${r.p === "h" ? "selected" : ""}>${escapeHtml(A.club)}</option><option value="a" ${r.p === "a" ? "selected" : ""}>${escapeHtml(B.club)}</option></select>` : ""}<button type="button" class="sm" data-act="save" data-key="${key}" data-ko="${ko ? 1 : 0}" ${clBusy ? "disabled" : ""}>Save</button>${hasSaved ? `<button type="button" class="sm" data-act="clear" data-key="${key}" ${clBusy ? "disabled" : ""}>Clear</button>` : ""}</div>`;
+        ed = `<div class="ed"><input class="n" type="number" min="0" id="i_${key}_h" value="${r.h ?? ""}"> - <input class="n" type="number" min="0" id="i_${key}_a" value="${r.a ?? ""}">${ko ? `<select id="i_${key}_p"><option value="">pens winner</option><option value="h" ${r.p === "h" ? "selected" : ""}>${escapeHtml(A.club)}</option><option value="a" ${r.p === "a" ? "selected" : ""}>${escapeHtml(B.club)}</option></select>` : ""}<button type="button" class="sm" data-act="save" data-key="${key}" data-ko="${ko ? 1 : 0}" ${clBusy ? "disabled" : ""}>Save</button>${hasSaved ? `<button type="button" class="sm" data-act="clear" data-key="${key}" ${clBusy ? "disabled" : ""}>Clear</button>` : ""}</div>`;
       }
       return `<div class="tie"><div class="tl"><span>${escapeHtml(A.club)}<i>${escapeHtml(A.name)}</i></span><span style="text-align:center">${mid}</span><span style="text-align:right">${escapeHtml(B.club)}<i>${escapeHtml(B.name)}</i></span></div>${ed}</div>`;
     }
     function renderCL() {
       if (!clRoot || clRoot.style.display === "none") return;
       const drawn = hasGroups(), done = drawn && clGroupsDone(), champ = done ? clWin(3, 0) : null;
-      const stg = champ ? 3 : done ? 2 : drawn ? 1 : 0, fill = [0, 34, 67, 100][stg];
-      let h = `<div class="cl-topbar"><button type="button" class="cl-back-btn" data-act="back">← Back</button><span class="cl-topbar-title">SOFASCORE • UCL 2026/2027</span></div><div class="cl"><div class="cl-audio-bar"><div class="cl-audio-top"><strong style="font-size:12px;">🎵 UCL Anthem</strong><span id="cl-audio-status" class="cl-audio-status"></span></div><div class="cl-audio-controls"><button type="button" class="sm" id="cl-audio-prev">⏮ Prev</button><button type="button" class="sm" id="cl-audio-toggle">▶ Play</button><button type="button" class="sm" id="cl-audio-next">⏭ Next</button><button type="button" class="sm" id="cl-audio-restart">↻ Restart</button><button type="button" class="sm" id="cl-audio-mute">🔊 Mute</button></div></div><div style="display:flex;align-items:center;gap:6px;margin-bottom:8px"><span class="dot" style="background:#eceef0"></span><div class="trk"><b style="width:${Math.min(100, fill * 2)}%"></b></div><span class="dot" style="background:${stg >= 1 ? "#eceef0" : "#26394a"}"></span><div class="trk"><b style="width:${Math.max(0, Math.min(100, (fill - 34) * 3))}%"></b></div><span class="dot" style="background:${stg >= 3 ? "#eceef0" : "#26394a"};width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:13px">🏆</span></div>`;
+      const stg = champ ? 3 : done ? 2 : drawn ? 1 : 0;
+      const stageName = ["Registration", "Group stage", "Knockouts", "Final played"][stg];
+      let h = `
+        <div class="cl-topbar">
+          <button type="button" class="cl-back-btn" data-act="back">← Back</button>
+          <span class="cl-topbar-title">SOFASCORE • UCL 2026/2027</span>
+        </div>
+        <div class="cl">
+          <div class="cl-audio-bar">
+            <div class="cl-audio-top"><strong style="font-size:12px;">🎵 UCL Anthem</strong><span id="cl-audio-status" class="cl-audio-status"></span></div>
+            <div class="cl-audio-controls">
+              <button type="button" class="sm" id="cl-audio-prev">⏮ Prev</button>
+              <button type="button" class="sm" id="cl-audio-toggle">▶ Play</button>
+              <button type="button" class="sm" id="cl-audio-next">⏭ Next</button>
+              <button type="button" class="sm" id="cl-audio-restart">↻ Restart</button>
+              <button type="button" class="sm" id="cl-audio-mute">🔊 Mute</button>
+            </div>
+          </div>
+          <div style="display:flex;gap:5px;margin-bottom:10px">` + [["reg", "Join"], ["grp", "Groups"], ["ko", "Knockouts"]].map(([k, t]) => `<button type="button" class="sm ${clView === k ? "on" : ""}" data-view="${k}" style="flex:1">${t}</button>`).join("") + `</div>`;
       if (champ) h += `<div class="box" style="text-align:center"><div class="mut" style="font-size:12px">Champion</div><div style="font-size:18px;font-weight:600">🏆 ${escapeHtml(clP(champ).club)}</div></div>`;
-      h += `<div style="display:flex;gap:5px;margin-bottom:10px">${[["reg","Join"],["grp","Groups"],["ko","Knockouts"]].map(([k, t]) => `<button type="button" class="sm ${clView === k ? "on" : ""}" data-view="${k}" style="flex:1">${t}</button>`).join("")}</div>`;
       if (clView === "reg") {
         const ps = clList(), reqs = Object.entries(cl.req || {});
-        h += `<div class="box"><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px"><b>Clubs filled</b><span>${ps.length} / ${CL_CLUBS.length}</span></div><div class="trk"><b style="width:${Math.round(ps.length / CL_CLUBS.length * 100)}%"></b></div></div>`;
-        if (!drawn) h += `<div class="box"><b style="font-size:13px">Request to join</b><div style="display:flex;gap:6px;margin-top:7px"><input id="cl-name" type="text" maxlength="24" placeholder="Your name or handle" style="flex:1;min-width:0"><button type="button" class="sm" data-act="req">Request</button></div></div>`;
-        if (clMsg) h += `<div class="mut" style="font-size:12px;margin:0 0 8px">${escapeHtml(clMsg)}</div>`;
+        h += `<div class="box"><b>Clubs filled: ${ps.length} / ${CL_CLUBS.length}</b>${!drawn ? `<div style="display:flex;gap:6px;margin-top:7px"><input id="cl-name" type="text" maxlength="24" placeholder="Your name or handle"><button type="button" class="sm" data-act="req">Request</button></div>` : ""}${clMsg ? `<div class="mut" style="margin-top:6px;">${escapeHtml(clMsg)}</div>` : ""}</div>`;
         if (reqs.length && !drawn) {
-          h += `<div class="box"><b style="font-size:13px">Pending requests</b>`;
+          h += `<div class="box"><b>Pending requests</b>`;
           reqs.forEach(([id, r]) => { h += `<div class="row"><span>${escapeHtml(r.name)}</span><span style="display:flex;gap:5px"><button type="button" class="sm" data-act="accept" data-id="${escapeHtml(id)}">Accept</button><button type="button" class="sm" data-act="reject" data-id="${escapeHtml(id)}">Reject</button></span></div>`; });
           h += `</div>`;
         }
-        h += `<div class="box"><b style="font-size:13px">Players</b>`;
-        ps.forEach(p => { h += `<div class="row"><span>${escapeHtml(p.name)}${p.out ? ' <span class="mut">(out)</span>' : ""}</span><span class="mut">${escapeHtml(p.club)}</span></div>`; });
-        h += `</div>`;
+        h += `<div class="box"><b>Players</b>` + ps.map(p => `<div class="row"><span>${escapeHtml(p.name)}</span><span class="mut">${escapeHtml(p.club)}</span></div>`).join("") + `</div>`;
         if (!drawn && ps.length === CL_CLUBS.length) h += `<button type="button" class="big" data-act="draw">Draw groups</button>`;
-      } else if (!drawn) h += `<div class="box mut">Groups appear after the host draws them.</div>`;
-      else if (clView === "grp") {
-        h += `<div class="chips">${CL_GROUPS.map(L => `<button type="button" class="sm ${L === clGrp ? "on" : ""}" data-g="${L}">Group ${L}</button>`).join("")}</div>`;
-        h += `<div class="box" style="padding:0;overflow:hidden"><table><thead><tr><th>#</th><th class="l">Club</th><th>MP</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>PTS</th></tr></thead><tbody>`;
-        clTable(clGrp).forEach((r, i) => { const p = clP(r.id), gd = r.gf - r.ga; h += `<tr class="${i < 2 ? "q" : ""}"><td>${i + 1}</td><td class="l">${escapeHtml(p.club)}<i>${escapeHtml(p.name)}</i></td><td>${r.mp}</td><td>${r.w}</td><td>${r.d}</td><td>${r.l}</td><td>${gd > 0 ? "+" + gd : gd}</td><td><b>${r.pts}</b></td></tr>`; });
-        h += `</tbody></table></div><div class="hh">Group games</div>`;
+      } else if (!drawn) {
+        h += `<div class="box mut">Groups appear after the host draws them.</div>`;
+      } else if (clView === "grp") {
+        h += `<div class="chips">` + CL_GROUPS.map(L => `<button type="button" class="sm ${L === clGrp ? "on" : ""}" data-g="${L}">Group ${L}</button>`).join("") + `</div>`;
+        h += `<div class="box" style="padding:0;overflow:hidden"><table><thead><tr><th>#</th><th class="l">Club</th><th>MP</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>PTS</th></tr></thead><tbody>` +
+          clTable(clGrp).map((r, i) => { const p = clP(r.id), gd = r.gf - r.ga; return `<tr class="${i < 2 ? "q" : ""}"><td>${i + 1}</td><td class="l">${escapeHtml(p.club)}<i>${escapeHtml(p.name)}</i></td><td>${r.mp}</td><td>${r.w}</td><td>${r.d}</td><td>${r.l}</td><td>${gd > 0 ? "+" + gd : gd}</td><td><b>${r.pts}</b></td></tr>`; }).join("") +
+          `</tbody></table></div>`;
         for (let i = 0; i < 6; i++) { const m = clMatch(clGrp, i), saved = cl.res?.[m.key] || null; h += clRow(m.key, m.a, m.b, m.done ? { h: m.h, a: m.g, p: null } : saved, false, m.ff, !!saved); }
       } else {
-        if (!done) h += `<div class="box mut">Knockouts open when every group game is played.</div>`;
-        else CL_KR.forEach((rd, ri) => { h += `<div class="hh">${rd[1]}</div>`; for (let i = 0; i < rd[2]; i++) { const t = clTie(ri, i), saved = cl.res?.[t.key] || null; h += t.h && t.a ? clRow(t.key, t.h, t.a, saved, true, false, !!saved) : `<div class="tie mut">Waiting</div>`; } });
+        CL_KR.forEach((rd, ri) => {
+          h += `<div class="hh">${rd[1]}</div>`;
+          for (let i = 0; i < rd[2]; i++) { const t = clTie(ri, i), saved = cl.res?.[t.key] || null; h += (t.h && t.a) ? clRow(t.key, t.h, t.a, saved, true, false, !!saved) : `<div class="tie mut">Waiting</div>`; }
+        });
       }
       h += `<div style="display:flex;gap:6px;margin-top:10px"><button type="button" class="sm" data-act="edit" style="flex:1">${clEdit ? "Done editing" : "Host: edit scores"}</button><button type="button" class="sm" data-act="reset">Reset</button></div></div>`;
       clRoot.innerHTML = h;
       document.getElementById("cl-audio-toggle")?.addEventListener("click", () => { if (clAudio.playing) stopClMusic(); else startClMusic(); });
-      document.getElementById("cl-audio-prev")?.addEventListener("click", prevClSong);
-      document.getElementById("cl-audio-next")?.addEventListener("click", nextClSong);
-      document.getElementById("cl-audio-restart")?.addEventListener("click", restartClMusic);
+      document.getElementById("cl-audio-prev")?.addEventListener("click", () => prevClSong());
+      document.getElementById("cl-audio-next")?.addEventListener("click", () => nextClSong());
+      document.getElementById("cl-audio-restart")?.addEventListener("click", () => restartClMusic());
       document.getElementById("cl-audio-mute")?.addEventListener("click", () => { clAudio.muted = !clAudio.muted; if (uclAudioEl) uclAudioEl.muted = clAudio.muted; updateClAudioUi(); });
       updateClAudioUi();
     }
 
     async function clAct(b) {
-      const d = b.dataset, clPath = `${getRoomBasePath(activeRoomCode)}/cl`, root = ref(db, clPath);
-      if (d.act === "back") { stopClMusic(); if (window.history.state?.efwcCl) window.history.back(); else showCL(false); return; }
+      const d = b.dataset, clPath = getClPath(), root = ref(db, clPath);
+      if (d.act === "back") { stopClMusic(); if (window.history.state && window.history.state.efwcCl) window.history.back(); else showCL(false); return; }
       clBusy = true; renderCL();
       try {
-        if (d.act === "req") { const name = (document.getElementById("cl-name")?.value || "").trim().slice(0, 24); if (!name) { clMsg = "Enter a name."; return; } await push(ref(db, clPath + "/req"), { name, ts: Date.now() }); clMsg = "Request sent."; }
-        else if (d.act === "accept") { if (!verifyAdminPin()) return; const r = cl.req?.[d.id]; if (!r) return; const used = new Set(clList().map(p => p.club)); const free = CL_CLUBS.filter(c => !used.has(c)); if (!free.length) return; await update(root, { ["players/" + d.id]: { name: r.name, club: free[Math.floor(Math.random() * free.length)] }, ["req/" + d.id]: null }); }
-        else if (d.act === "reject") { if (!verifyAdminPin()) return; await remove(ref(db, clPath + "/req/" + d.id)); }
-        else if (d.act === "draw") { if (!verifyAdminPin()) return; const ids = clList().map(p => p.id); if (ids.length !== CL_CLUBS.length) return; for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; } const groups = {}; CL_GROUPS.forEach((L, i) => { groups[L] = ids.slice(i * 4, i * 4 + 4); }); await set(ref(db, clPath + "/meta"), { drawn: true, groups }); clView = "grp"; }
-        else if (d.act === "edit") { clEdit = clEdit ? false : verifyAdminPin(); }
-        else if (d.act === "reset") { if (!verifyAdminPin()) return; await set(root, null); clEdit = false; clView = "reg"; }
-        else if (d.act === "save") { if (!verifyAdminPin()) return; const k = d.key, ko = d.ko === "1", h = parseInt(document.getElementById(`i_${k}_h`)?.value ?? "", 10), a = parseInt(document.getElementById(`i_${k}_a`)?.value ?? "", 10), p = document.getElementById(`i_${k}_p`)?.value ?? ""; if (!Number.isInteger(h) || !Number.isInteger(a) || h < 0 || a < 0) return; await set(ref(db, clPath + "/res/" + k), ko && h === a ? { h, a, p } : { h, a }); }
-        else if (d.act === "clear") { if (!verifyAdminPin()) return; await remove(ref(db, clPath + "/res/" + d.key)); }
+        if (d.act === "req") {
+          const name = (document.getElementById("cl-name")?.value || "").trim().slice(0, 24);
+          if (!name) { clMsg = "Enter a name first."; return; }
+          await push(ref(db, clPath + "/req"), { name, ts: Date.now() }); clMsg = "Request sent.";
+        } else if (d.act === "accept") {
+          if (!clGate()) return;
+          const r = cl.req?.[d.id]; if (!r) return;
+          const used = new Set(clList().map(p => p.club));
+          const free = CL_CLUBS.filter(c => !used.has(c));
+          if (!free.length) { clMsg = "All clubs taken."; return; }
+          await update(root, { ["players/" + d.id]: { name: r.name, club: free[Math.floor(Math.random() * free.length)] }, ["req/" + d.id]: null });
+        } else if (d.act === "reject") { if (clGate()) await remove(ref(db, clPath + "/req/" + d.id)); }
+        else if (d.act === "draw") {
+          if (!clGate()) return;
+          const ids = clList().map(p => p.id);
+          if (ids.length !== CL_CLUBS.length || cl.meta?.drawn) return;
+          for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; }
+          const groups = {}; CL_GROUPS.forEach((L, i) => { groups[L] = ids.slice(i * 4, i * 4 + 4); });
+          await set(ref(db, clPath + "/meta"), { drawn: true, groups }); clView = "grp";
+        } else if (d.act === "edit") { clEdit = clEdit ? false : clGate(); }
+        else if (d.act === "reset") { if (clGate()) { await set(root, null); clEdit = false; clView = "reg"; } }
+        else if (d.act === "save") {
+          if (!clGate()) return;
+          const h = parseInt(document.getElementById(`i_${d.key}_h`)?.value ?? "", 10);
+          const a = parseInt(document.getElementById(`i_${d.key}_a`)?.value ?? "", 10);
+          const p = document.getElementById(`i_${d.key}_p`)?.value ?? "";
+          if (!Number.isInteger(h) || !Number.isInteger(a) || h < 0 || a < 0) return;
+          await set(ref(db, clPath + "/res/" + d.key), d.ko === "1" && h === a ? { h, a, p } : { h, a });
+        } else if (d.act === "clear") { if (clGate()) await remove(ref(db, clPath + "/res/" + d.key)); }
       } finally { clBusy = false; renderCL(); }
     }
 
@@ -1914,41 +2690,52 @@
       clRoot.style.display = on ? "block" : "none";
       swWc.classList.toggle("on", !on); swCl.classList.toggle("on", on);
       if (!opts.skipHistory) syncHistoryState(isClFullscreen);
-      if (on) { switchPage("standings"); renderCL(); window.scrollTo({ top: 0, behavior: "instant" }); startClMusic(); } else { stopClMusic(); }
+      if (on) { switchPage("standings"); renderCL(); window.scrollTo({ top: 0, behavior: "instant" }); startClMusic(); }
+      else { stopClMusic(); }
     }
     swWc?.addEventListener("click", () => showCL(false));
     swCl?.addEventListener("click", () => showCL(true));
     clRoot?.addEventListener("click", (e) => {
-      const b = e.target.closest("[data-act],[data-view],[data-g]"); if (!b) return;
+      const b = e.target.closest("[data-act],[data-view],[data-g]");
+      if (!b) return;
       if (b.dataset.view) { clView = b.dataset.view; renderCL(); return; }
       if (b.dataset.g) { clGrp = b.dataset.g; renderCL(); return; }
-      clAct(b);
+      if (db) clAct(b).catch(() => { clMsg = "Could not save."; clBusy = false; renderCL(); });
     });
 
-    /* Match Actions & Scoped Guard */
+    // Match recording & guards
     submitMatchBtn?.addEventListener("click", async () => {
-      if (isHardLocked()) { errorMsg.textContent = "Table is locked for Thursday maintenance."; return; }
+      if (isHardLocked()) { errorMsg.textContent = "Locked for Thursday maintenance."; return; }
       const home = homeSelect.value, away = awaySelect.value;
       const hGoals = parseInt(homeScoreInput.value, 10), aGoals = parseInt(awayScoreInput.value, 10);
-      if (!home || !away || home === away) { errorMsg.textContent = "Register and pick two different teams."; return; }
+      if (!home || !away || home === away) { errorMsg.textContent = "Register and select two different teams."; return; }
       if (isNaN(hGoals) || isNaN(aGoals) || hGoals < 0 || aGoals < 0) { errorMsg.textContent = "Enter valid goal numbers."; return; }
       errorMsg.textContent = "";
       const finishedAt = Date.now();
       const entry = { home, away, homeGoals: hGoals, awayGoals: aGoals, dateKey: getWatTimeInfo().dateKey, finishedAt };
       if (matchWeekSelect.value !== "auto") entry.week = parseInt(matchWeekSelect.value, 10);
-      fixtures = fixtures.map(fx => ((fx.home === home && fx.away === away) || (fx.home === away && fx.away === home)) ? { ...fx, status: "ft", score: `${hGoals}-${aGoals}`, finishedAt } : fx);
-      if (fixturesRef) { try { await set(fixturesRef, fixtures); } catch (e) {} }
+
+      let fixtureUpdated = false;
+      const updatedFixtures = fixtures.map((fx) => {
+        const same = fx.home === home && fx.away === away;
+        const flip = fx.home === away && fx.away === home;
+        if (same || flip) { fixtureUpdated = true; return { ...fx, status: "ft", score: same ? `${hGoals}-${aGoals}` : `${aGoals}-${hGoals}`, finishedAt }; }
+        return fx;
+      });
+      if (fixtureUpdated) { fixtures = updatedFixtures; if (fixturesRef) { try { await set(fixturesRef, fixtures); } catch (e) {} } }
       homeScoreInput.value = 0; awayScoreInput.value = 0;
       await persistMatches([...matches, entry]);
     });
+
     undoBtn?.addEventListener("click", async () => { if (matches.length) await persistMatches(matches.slice(0, -1)); });
     resetBtn?.addEventListener("click", async () => { await persistMatches([]); });
 
     document.addEventListener("click", (e) => {
-      const btn = e.target.closest("button"); if (!btn) return;
+      const btn = e.target.closest("button");
+      if (!btn) return;
       if (btn.id === "submit-match-btn" || btn.id === "reset-btn" || btn.id === "undo-btn") {
         const wat = getWatTimeInfo();
-        if (isHardLocked(wat)) { e.stopImmediatePropagation(); e.preventDefault(); return; }
+        if (isHardLocked(wat)) { e.stopImmediatePropagation(); e.preventDefault(); errorMsg.textContent = "Hard-locked during Thursday maintenance."; return; }
         if (isElevenPmAutoLocked(wat) && !elevenPmCodeUnlocked) {
           const code = prompt("Auto-locked at 11:00 PM WAT. Enter Special Override Code:");
           if (code && code.trim() === ELEVEN_OCLOCK_CODE) { elevenPmCodeUnlocked = true; applyLockStateToUi(); }
@@ -1959,19 +2746,31 @@
     }, true);
 
     function initFirebaseSync() {
-      loadLocalBackup(); populateDropdowns(); renderRosterManager(); renderFixtures(); renderNews(); recalculateAndRender(); updateRoleBadge();
+      loadLocalBackup();
+      populateDropdowns();
+      renderFixtures();
+      renderNews();
+      recalculateAndRender();
       try {
         const app = initializeApp(firebaseConfig);
         db = getDatabase(app);
         setSyncStatus("Ready — enter code", "live");
-        if (activeRoomCode) joinTournamentRoom(activeRoomCode, { role: isHostActivatedForRoom(activeRoomCode) ? "host" : "participant", silentRestore: true });
-        else showCodeGate("enter");
-      } catch (err) { setSyncStatus("Local fallback — Firebase unavailable", "warn"); }
+        if (activeRoomCode) {
+          activeRoomBadge.textContent = activeRoomCode;
+          isAdminUnlocked = localStorage.getItem(`efwcHost_${activeRoomCode}`) === "1";
+          updateRoleBadge();
+          joinTournamentRoom(activeRoomCode);
+        } else {
+          showCodeGate("enter");
+        }
+      } catch (err) {
+        setSyncStatus("Local fallback", "warn");
+      }
     }
 
     initFirebaseSync();
     applyLockStateToUi();
-    if (window.location.hash === "#cl" || window.history.state?.efwcCl) showCL(true, { skipHistory: true });
+    if (window.location.hash === "#cl" || (window.history.state && window.history.state.efwcCl)) showCL(true, { skipHistory: true });
     setInterval(applyLockStateToUi, 15000);
   </script>
 </body>
