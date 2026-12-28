@@ -7,7 +7,6 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="WC Hub">
-  <link rel="manifest" href="manifest.json">
   <title>eFootball World Cup 2026</title>
   <style>
     * { box-sizing: border-box; }
@@ -16,7 +15,7 @@
       background-color: #160624;
       color: #f8fafc;
       margin: 0;
-      padding: 12px 12px 24px 12px;
+      padding: 12px 12px 28px 12px;
     }
 
     /* Full-screen Champions League (Sofascore) mode */
@@ -31,12 +30,8 @@
     body.in-cl #standings-page > section.wc-sec {
       display: none !important;
     }
-    body.in-cl #standings-page {
-      margin: 0;
-    }
-    body.in-cl #cl-root {
-      display: block !important;
-    }
+    body.in-cl #standings-page { margin: 0; }
+    body.in-cl #cl-root { display: block !important; }
 
     /* Splash Screen Overlay */
     #splash-screen {
@@ -133,11 +128,9 @@
       animation: footerFade 0.8s ease forwards;
       animation-delay: 2.2s;
     }
-    @keyframes footerFade {
-      to { opacity: 0.95; }
-    }
+    @keyframes footerFade { to { opacity: 0.95; } }
 
-    /* ===== ACCESS GATE (TOURNAMENT CODE / EXPIRED) ===== */
+    /* ===== ACCESS GATE (TOURNAMENT CODE / INDEPENDENT HOST & PARTICIPANT) ===== */
     #code-gate-overlay {
       display: none;
       position: fixed;
@@ -149,10 +142,9 @@
       padding: 20px;
       align-items: center;
       justify-content: center;
+      overflow-y: auto;
     }
-    #code-gate-overlay.open {
-      display: flex;
-    }
+    #code-gate-overlay.open { display: flex; }
     .gate-card {
       width: 100%;
       max-width: 390px;
@@ -161,11 +153,31 @@
       border-radius: 16px;
       padding: 22px 18px;
       text-align: center;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
     }
     .gate-icon { font-size: 40px; margin-bottom: 8px; }
     .gate-title { margin: 0 0 6px 0; font-size: 18px; font-weight: 900; color: #facc15; letter-spacing: 0.4px; }
-    .gate-sub { margin: 0 0 16px 0; font-size: 12px; color: #c4b5d6; line-height: 1.45; }
+    .gate-sub { margin: 0 0 14px 0; font-size: 12px; color: #c4b5d6; line-height: 1.45; }
+    .gate-role-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .gate-role-btn {
+      background: #160624;
+      color: #c4b5d6;
+      border: 1px solid #4a2668;
+      border-radius: 8px;
+      padding: 9px 8px;
+      font-size: 11.5px;
+      font-weight: 800;
+    }
+    .gate-role-btn.active {
+      background: linear-gradient(90deg, #eab308, #ca8a04);
+      color: #160624;
+      border-color: #facc15;
+    }
     .gate-input {
       background-color: #160624;
       color: #facc15;
@@ -179,8 +191,38 @@
       text-transform: uppercase;
       width: 100%;
     }
-    .gate-input::placeholder { letter-spacing: 0.5px; color: #7e6899; font-weight: 600; font-size: 13px; }
-    .gate-error { color: #f87171; font-size: 12px; margin: 10px 0 0 0; min-height: 16px; font-weight: 600; }
+    .gate-input::placeholder {
+      letter-spacing: 0.5px;
+      color: #7e6899;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .gate-pin-input {
+      margin-top: 8px;
+      background-color: #160624;
+      color: #fef08a;
+      border: 1px solid #eab308;
+      border-radius: 8px;
+      padding: 11px;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 3px;
+      text-align: center;
+      width: 100%;
+    }
+    .gate-pin-input::placeholder {
+      letter-spacing: 0.4px;
+      color: #9e8cb8;
+      font-weight: 600;
+      font-size: 12px;
+    }
+    .gate-error {
+      color: #f87171;
+      font-size: 12px;
+      margin: 10px 0 0 0;
+      min-height: 16px;
+      font-weight: 600;
+    }
     .gate-install-row {
       margin-top: 16px;
       padding-top: 12px;
@@ -215,12 +257,7 @@
       gap: 6px;
       margin-bottom: 6px;
     }
-    .master-code {
-      font-size: 14px;
-      font-weight: 900;
-      color: #facc15;
-      letter-spacing: 1px;
-    }
+    .master-code { font-size: 14px; font-weight: 900; color: #facc15; letter-spacing: 1px; }
     .master-status {
       font-size: 10px;
       font-weight: 800;
@@ -232,12 +269,7 @@
     .ms-expired { background: rgba(248, 113, 113, 0.22); color: #fca5a5; }
     .master-meta { font-size: 11px; color: #c4b5d6; margin-bottom: 8px; line-height: 1.4; }
     .master-actions { display: flex; flex-wrap: wrap; gap: 5px; }
-    .m-btn {
-      padding: 5px 9px;
-      font-size: 11px;
-      border-radius: 6px;
-      font-weight: 700;
-    }
+    .m-btn { padding: 5px 9px; font-size: 11px; border-radius: 6px; font-weight: 700; }
     .m-copy { background: #411f5e; color: #f8fafc; }
     .m-expire { background: rgba(234, 179, 8, 0.2); color: #fef08a; border: 1px solid #eab308; }
     .m-activate { background: rgba(74, 222, 128, 0.2); color: #4ade80; border: 1px solid #4ade80; }
@@ -270,22 +302,30 @@
       font-weight: 800;
       letter-spacing: 0.5px;
     }
+    .role-pill {
+      display: inline-block;
+      margin-left: 4px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+    }
+    .role-pill.host {
+      background: rgba(234, 179, 8, 0.2);
+      border: 1px solid #eab308;
+      color: #facc15;
+    }
+    .role-pill.participant {
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      color: #7dd3fc;
+    }
     h2 { font-size: 13px; margin: 0 0 10px 0; color: #facc15; text-transform: uppercase; letter-spacing: 0.5px; }
 
     .header-actions { display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-end; flex-shrink: 0; }
-    .admin-btn {
-      background: linear-gradient(90deg, #eab308, #ca8a04);
-      color: #160624;
-      padding: 6px 9px;
-      font-size: 10.5px;
-    }
-    .hdr-sec-btn {
-      background: #240c38;
-      color: #facc15;
-      border: 1px solid #4a2668;
-      padding: 6px 8px;
-      font-size: 10.5px;
-    }
+    .admin-btn { background: linear-gradient(90deg, #eab308, #ca8a04); color: #160624; padding: 6px 9px; font-size: 10.5px; }
+    .hdr-sec-btn { background: #240c38; color: #facc15; border: 1px solid #4a2668; padding: 6px 8px; font-size: 10.5px; }
 
     .schedule-banner {
       display: none;
@@ -311,12 +351,7 @@
     .upgrade-log { font-size: 11px; color: #cbd5e1; margin-top: 4px; font-weight: 500; }
 
     /* 4-Tab Top Navigation */
-    .page-nav {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      margin-bottom: 12px;
-    }
+    .page-nav { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
     .page-tab {
       background-color: #240c38;
       color: #c4b5d6;
@@ -337,12 +372,7 @@
       color: #160624;
       border-color: #facc15;
     }
-    .nav-badge {
-      background: rgba(22, 6, 36, 0.25);
-      padding: 1px 5px;
-      border-radius: 999px;
-      font-size: 9.5px;
-    }
+    .nav-badge { background: rgba(22, 6, 36, 0.25); padding: 1px 5px; border-radius: 999px; font-size: 9.5px; }
 
     .card {
       background-color: #240c38;
@@ -382,35 +412,19 @@
       border-radius: 5px;
     }
 
-    .history-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-      gap: 8px;
-    }
+    .history-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }
     .history-header h2 { margin: 0; }
 
-    .form-top-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
+    .form-top-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
     .form-top-row label { font-size: 11px; color: #c4b5d6; font-weight: 700; }
     .mw-select { width: auto; padding: 5px 8px; font-size: 12px; font-weight: 700; color: #facc15; }
 
-    .match-form {
-      display: grid;
-      grid-template-columns: 1fr 48px auto 48px 1fr;
-      gap: 5px;
-      align-items: center;
-    }
+    .match-form { display: grid; grid-template-columns: 1fr 48px auto 48px 1fr; gap: 5px; align-items: center; }
     .match-form select { padding: 9px 4px; }
     .match-form input { padding: 9px 4px; text-align: center; font-weight: bold; }
     .vs { font-size: 11px; font-weight: bold; color: #facc15; }
     .error { color: #f87171; font-size: 12px; margin: 6px 0 0 0; }
+    .status-ok { color: #4ade80; font-size: 12px; margin: 6px 0 0 0; font-weight: 700; }
 
     /* White Premier League Standings Card */
     .table-card {
@@ -464,7 +478,7 @@
       padding: 8px 3px; border-bottom: 1px solid #eef0f4;
       vertical-align: middle; white-space: nowrap; color: #241933; font-weight: 600;
     }
-    .left { text-align: left; padding-left: 5px; max-width: 122px; overflow: hidden; text-overflow: ellipsis; }
+    .left { text-align: left; padding-left: 5px; max-width: 132px; overflow: hidden; text-overflow: ellipsis; }
     .nation { font-weight: 800; color: #180a2b; display: block; font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; }
     .player { font-size: 10px; color: #6c6a7a; font-weight: 500; display: block; overflow: hidden; text-overflow: ellipsis; }
     .goals-col { color: #3f364d; font-weight: 600; font-size: 11px; }
@@ -513,22 +527,11 @@
       margin-bottom: 8px;
       font-weight: 700;
     }
-    .fixture-status {
-      padding: 2px 7px;
-      border-radius: 999px;
-      font-size: 10px;
-      font-weight: 800;
-      text-transform: uppercase;
-    }
+    .fixture-status { padding: 2px 7px; border-radius: 999px; font-size: 10px; font-weight: 800; text-transform: uppercase; }
     .st-upcoming { background: rgba(250, 204, 21, 0.16); color: #facc15; }
     .st-live { background: rgba(239, 68, 68, 0.22); color: #fca5a5; }
     .st-ft { background: rgba(74, 222, 128, 0.18); color: #4ade80; }
-    .fixture-row {
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      align-items: center;
-      gap: 8px;
-    }
+    .fixture-row { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; }
     .fixture-team { font-size: 12.5px; font-weight: 800; color: #f8fafc; }
     .fixture-team.right { text-align: right; }
     .fixture-handle { display: block; font-size: 10px; color: #c4b5d6; font-weight: 500; }
@@ -563,13 +566,7 @@
     }
     .odd-btn .k { color: #c4b5d6; font-weight: 800; }
     .odd-btn .v { color: #33ea8c; font-weight: 900; font-size: 12px; }
-    .odds-note {
-      margin-top: 5px;
-      font-size: 9.5px;
-      color: #9e8cb8;
-      display: flex;
-      justify-content: space-between;
-    }
+    .odds-note { margin-top: 5px; font-size: 9.5px; color: #9e8cb8; display: flex; justify-content: space-between; }
 
     /* News Cards & Emoji Reactions */
     .news-card {
@@ -579,150 +576,61 @@
       padding: 10px;
       margin-bottom: 10px;
     }
-    .news-top {
-      display: grid;
-      grid-template-columns: 74px 1fr;
-      gap: 10px;
-      align-items: start;
-    }
+    .news-top { display: grid; grid-template-columns: 74px 1fr; gap: 10px; align-items: start; }
     .news-thumb {
-      width: 74px;
-      height: 74px;
-      border-radius: 8px;
-      background: #240c38;
-      border: 1px solid #3c1b57;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      font-size: 34px;
+      width: 74px; height: 74px; border-radius: 8px;
+      background: #240c38; border: 1px solid #3c1b57;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden; font-size: 34px;
     }
     .news-thumb img { width: 100%; height: 100%; object-fit: cover; }
     .news-title { font-size: 13px; font-weight: 800; color: #facc15; margin: 0 0 4px 0; }
     .news-body { font-size: 11.5px; color: #e9d5ff; margin: 0 0 6px 0; line-height: 1.35; }
-    .news-footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 10px;
-      color: #c4b5d6;
-    }
+    .news-footer { display: flex; justify-content: space-between; align-items: center; font-size: 10px; color: #c4b5d6; }
     .reactions-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-      margin-top: 9px;
-      padding-top: 8px;
-      border-top: 1px solid #35164f;
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+      margin-top: 9px; padding-top: 8px; border-top: 1px solid #35164f;
     }
     .react-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      background: #240c38;
-      border: 1px solid #4a2668;
-      color: #f8fafc;
-      border-radius: 999px;
-      padding: 4px 9px;
-      font-size: 11.5px;
-      font-weight: 700;
+      display: inline-flex; align-items: center; gap: 4px;
+      background: #240c38; border: 1px solid #4a2668; color: #f8fafc;
+      border-radius: 999px; padding: 4px 9px; font-size: 11.5px; font-weight: 700;
     }
-    .react-pill.active {
-      background: rgba(234, 179, 8, 0.2);
-      border-color: #facc15;
-      color: #fef08a;
-    }
+    .react-pill.active { background: rgba(234, 179, 8, 0.2); border-color: #facc15; color: #fef08a; }
     .react-add-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 3px;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px dashed #6b468f;
-      color: #e9d5ff;
-      border-radius: 999px;
-      padding: 4px 9px;
-      font-size: 11px;
-      font-weight: 700;
+      display: inline-flex; align-items: center; gap: 3px;
+      background: rgba(255, 255, 255, 0.06); border: 1px dashed #6b468f;
+      color: #e9d5ff; border-radius: 999px; padding: 4px 9px; font-size: 11px; font-weight: 700;
     }
 
     /* Emoji Picker Bottom Sheet */
     .emoji-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      z-index: 1200;
-      background: rgba(10, 2, 18, 0.78);
-      align-items: flex-end;
-      justify-content: center;
+      display: none; position: fixed; inset: 0; z-index: 1200;
+      background: rgba(10, 2, 18, 0.78); align-items: flex-end; justify-content: center;
     }
     .emoji-backdrop.open { display: flex; }
     .emoji-sheet {
-      width: 100%;
-      max-width: 480px;
-      max-height: 75vh;
-      background: #240c38;
-      border: 1px solid #4a2668;
-      border-bottom: none;
-      border-radius: 18px 18px 0 0;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+      width: 100%; max-width: 480px; max-height: 75vh;
+      background: #240c38; border: 1px solid #4a2668; border-bottom: none;
+      border-radius: 18px 18px 0 0; padding: 14px;
+      display: flex; flex-direction: column; gap: 10px;
     }
-    .emoji-sheet-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .emoji-sheet-title {
-      font-size: 14px;
-      font-weight: 800;
-      color: #facc15;
-      margin: 0;
-    }
-    .custom-emoji-row {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 6px;
-    }
-    .emoji-tabs {
-      display: flex;
-      gap: 5px;
-      overflow-x: auto;
-      padding-bottom: 2px;
-    }
+    .emoji-sheet-head { display: flex; justify-content: space-between; align-items: center; }
+    .emoji-sheet-title { font-size: 14px; font-weight: 800; color: #facc15; margin: 0; }
+    .custom-emoji-row { display: grid; grid-template-columns: 1fr auto; gap: 6px; }
+    .emoji-tabs { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 2px; }
     .emoji-cat-btn {
-      background: #160624;
-      color: #c4b5d6;
-      border: 1px solid #4a2668;
-      border-radius: 999px;
-      padding: 5px 10px;
-      font-size: 11px;
-      white-space: nowrap;
+      background: #160624; color: #c4b5d6; border: 1px solid #4a2668;
+      border-radius: 999px; padding: 5px 10px; font-size: 11px; white-space: nowrap;
     }
-    .emoji-cat-btn.active {
-      background: #eab308;
-      color: #160624;
-      border-color: #facc15;
-    }
+    .emoji-cat-btn.active { background: #eab308; color: #160624; border-color: #facc15; }
     .emoji-grid {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 6px;
-      overflow-y: auto;
-      max-height: 240px;
-      padding-right: 2px;
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px;
+      overflow-y: auto; max-height: 240px; padding-right: 2px;
     }
     .emoji-cell {
-      background: #160624;
-      border: 1px solid #3c1b57;
-      border-radius: 8px;
-      font-size: 22px;
-      padding: 6px 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      background: #160624; border: 1px solid #3c1b57; border-radius: 8px;
+      font-size: 22px; padding: 6px 0; display: flex; align-items: center; justify-content: center;
     }
 
     /* History */
@@ -756,8 +664,8 @@
     .modal-title { margin: 0; font-size: 15px; color: #facc15; }
     .modal-sub { margin: 3px 0 0 0; font-size: 11px; color: #c4b5d6; }
     .close-btn { background-color: #411f5e; color: #f8fafc; padding: 6px 11px; font-size: 12px; }
-    .admin-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 12px; }
-    .admin-tab { background: #160624; color: #c4b5d6; border: 1px solid #4a2668; padding: 8px; font-size: 11.5px; }
+    .admin-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
+    .admin-tab { background: #160624; color: #c4b5d6; border: 1px solid #4a2668; padding: 8px 4px; font-size: 11px; }
     .admin-tab.active { background: #eab308; color: #160624; border-color: #facc15; }
     .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
     .field-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
@@ -765,6 +673,11 @@
     .photo-preview {
       margin-top: 6px; width: 72px; height: 72px; border-radius: 8px;
       object-fit: cover; border: 1px solid #eab308; display: none;
+    }
+    .roster-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      background: #160624; border: 1px solid #3c1b57; border-radius: 8px;
+      padding: 8px 10px; margin-bottom: 6px; font-size: 12px;
     }
     .team-game-item {
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
@@ -781,7 +694,7 @@
     .game-score { font-weight: 800; font-size: 13px; color: #facc15; }
     .empty-games { text-align: center; color: #94a3b8; font-size: 13px; padding: 18px 8px; margin: 0; }
 
-    /* ===== CHAMPIONS LEAGUE STYLES ===== */
+    /* Champions League */
     .cl-sw { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
     .cl-sw button {
       padding: 9px 4px; font-size: 12px; background: #240c38;
@@ -792,105 +705,43 @@
     .cl-topbar {
       position: sticky; top: 0; z-index: 50;
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 10px 14px;
-      background: rgba(11, 30, 43, 0.94);
-      backdrop-filter: blur(8px);
-      border-bottom: 1px solid #1d3a4e;
-      margin-bottom: 10px;
+      padding: 10px 14px; background: rgba(11, 30, 43, 0.94);
+      backdrop-filter: blur(8px); border-bottom: 1px solid #1d3a4e; margin-bottom: 10px;
     }
     .cl-back-btn {
       background: #1a3649; color: #eceef0; border: 1px solid #2e4a5f;
       border-radius: 8px; padding: 7px 12px; font-size: 12.5px; font-weight: 700;
     }
     .cl-topbar-title { font-size: 12px; font-weight: 700; color: #8aa0ae; letter-spacing: 0.4px; }
-
-    /* CL Anthem Audio Bar */
     .cl-audio-bar {
-      background: #102a3b;
-      border: 1px solid #1d3a4e;
-      border-radius: 12px;
-      padding: 9px 11px;
-      margin-bottom: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
+      background: #102a3b; border: 1px solid #1d3a4e; border-radius: 12px;
+      padding: 9px 11px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 7px;
     }
-    .cl-audio-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 12px;
-    }
-    .cl-audio-status {
-      color: #8aa0ae;
-      font-size: 11px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .cl-audio-controls {
-      display: flex;
-      gap: 5px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-    .cl-audio-controls button.on {
-      background: #eceef0;
-      color: #0b1e2b;
-      border-color: #eceef0;
-    }
-
-    #cl-root .cl { background: #0b1e2b; border-radius: 0; padding: 6px 14px 18px 14px; color: #eceef0; margin-bottom: 12px; }
+    .cl-audio-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; }
+    .cl-audio-status { color: #8aa0ae; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cl-audio-controls { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
+    .cl-audio-controls button.on { background: #eceef0; color: #0b1e2b; border-color: #eceef0; }
+    #cl-root .cl { background: #0b1e2b; padding: 6px 14px 18px 14px; color: #eceef0; }
     #cl-root .mut { color: #8aa0ae; }
     #cl-root .box { background: #102a3b; border: 1px solid #1d3a4e; border-radius: 12px; padding: 10px; margin-bottom: 8px; }
     #cl-root button { background: #1a3649; color: #eceef0; border: 1px solid #2e4a5f; border-radius: 6px; cursor: pointer; }
-    #cl-root button:disabled { opacity: .5; cursor: not-allowed; }
     #cl-root button.sm { font-size: 12px; padding: 6px 10px; }
     #cl-root button.on { background: #eceef0; color: #0b1e2b; border-color: #eceef0; }
-    #cl-root button.big {
-      width: 100%; padding: 11px; background: #eceef0; color: #0b1e2b;
-      border: none; font-size: 13px; margin-top: 6px; font-weight: 600;
-    }
-    #cl-root input, #cl-root select {
-      background: #0b1e2b; color: #eceef0; border: 1px solid #2e4a5f;
-      border-radius: 6px; padding: 8px; font-size: 13px;
-    }
-    #cl-root input.n { width: 48px; text-align: center; padding: 6px 2px; }
+    #cl-root input, #cl-root select { background: #0b1e2b; color: #eceef0; border: 1px solid #2e4a5f; border-radius: 6px; padding: 8px; font-size: 13px; }
     #cl-root table { width: 100%; border-collapse: collapse; font-size: 12px; text-align: center; background: transparent; }
-    #cl-root th {
-      color: #8aa0ae; font-size: 11px; font-weight: 600; padding: 6px 2px;
-      border-bottom: 1px solid #1d3a4e; background: transparent;
-    }
-    #cl-root td {
-      padding: 7px 2px; border-bottom: 1px solid #16303f; color: #eceef0; font-weight: 500;
-    }
+    #cl-root th { color: #8aa0ae; font-size: 11px; padding: 6px 2px; border-bottom: 1px solid #1d3a4e; background: transparent; }
+    #cl-root td { padding: 7px 2px; border-bottom: 1px solid #16303f; color: #eceef0; }
     #cl-root td.l, #cl-root th.l { text-align: left; }
-    #cl-root tr.q td { background: #143247; }
-    #cl-root tr.q td:first-child { border-left: 3px solid #e8e8ea; }
-    #cl-root i { display: block; font-size: 11px; color: #8aa0ae; font-style: normal; }
-    #cl-root .row {
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      padding: 8px 0; border-bottom: 1px solid #16303f; font-size: 13px;
-    }
-    #cl-root .tie {
-      padding: 8px 9px; border: 1px solid #1d3a4e; border-radius: 8px;
-      background: #102a3b; margin-bottom: 6px; font-size: 12px;
-    }
-    #cl-root .tl { display: grid; grid-template-columns: 1fr auto 1fr; gap: 6px; align-items: center; }
-    #cl-root .ed { display: flex; gap: 6px; align-items: center; justify-content: center; margin-top: 7px; flex-wrap: wrap; }
-    #cl-root .hh { font-size: 12px; color: #8aa0ae; margin: 12px 0 5px; font-weight: 600; }
-    #cl-root .chips { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
     #cl-root .trk { height: 6px; border-radius: 3px; background: #26394a; overflow: hidden; flex: 1; }
     #cl-root .trk b { display: block; height: 100%; background: #eceef0; transition: width .2s ease; }
-    #cl-root .dot { width: 18px; height: 18px; border-radius: 50%; flex-shrink: 0; }
   </style>
 </head>
 <body>
 
-  <!-- Hidden HTML5 Audio Player for UCL Anthem -->
-  <audio id="ucl-anthem-audio" src="anthem.mp3" loop preload="auto"></audio>
+  <!-- Hidden HTML5 Audio Player for UCL Anthem Playlist -->
+  <audio id="ucl-anthem-audio" preload="none"></audio>
 
+  <!-- Splash Screen Overlay -->
   <div id="splash-screen" aria-hidden="true">
     <div class="splash-center">
       <div class="splash-brand-name">
@@ -914,14 +765,19 @@
     </div>
   </div>
 
-  <!-- TOURNAMENT CODE GATE (Separates Every Paid Tournament Room) -->
+  <!-- INDEPENDENT PER-DEVICE TOURNAMENT GATE -->
   <div id="code-gate-overlay" role="dialog" aria-modal="true">
     <div class="gate-card">
       <div id="gate-icon" class="gate-icon">🏆</div>
       <h2 id="gate-title" class="gate-title">ENTER TOURNAMENT CODE</h2>
-      <p id="gate-sub" class="gate-sub">Enter the unique code shared by your tournament host to unlock your live table and fixtures.</p>
+      <p id="gate-sub" class="gate-sub">Choose your role on this phone, then enter your Tournament Code (and Host PIN if activating as Host).</p>
+      <div class="gate-role-switch" role="tablist" aria-label="Session Role">
+        <button type="button" id="gate-role-participant" class="gate-role-btn active" data-role="participant">👤 Participant</button>
+        <button type="button" id="gate-role-host" class="gate-role-btn" data-role="host">👑 Host (Activate)</button>
+      </div>
       <input type="text" id="gate-code-input" class="gate-input" placeholder="e.g. WC-8492" maxlength="16" autocomplete="off">
-      <button type="button" id="gate-enter-btn" class="full-btn">Unlock Tournament</button>
+      <input type="password" id="gate-pin-input" class="gate-pin-input" placeholder="Host PIN (4 digits)" maxlength="8" autocomplete="off" style="display:none;">
+      <button type="button" id="gate-enter-btn" class="full-btn">Join Tournament</button>
       <p id="gate-error" class="gate-error"></p>
       <div class="gate-install-row">
         <button type="button" id="gate-install-btn" class="gate-subtle-btn">📲 Install App</button>
@@ -933,7 +789,11 @@
   <header>
     <div>
       <h1 id="app-brand-title" title="eFootball World Cup">🏆 eFOOTBALL WORLD CUP</h1>
-      <p class="subtitle">26 NATIONS • 1 CHAMPION <span id="active-room-badge" class="room-pill"></span></p>
+      <p class="subtitle">
+        <span id="roster-count-label">26 TEAMS</span> • 1 CHAMPION
+        <span id="active-room-badge" class="room-pill"></span>
+        <span id="active-role-badge" class="role-pill participant">PARTICIPANT</span>
+      </p>
       <div id="sync-status" class="sync-status">Connecting live sync...</div>
     </div>
     <div class="header-actions">
@@ -1015,7 +875,7 @@
           <thead id="table-head">
             <tr>
               <th>#</th>
-              <th class="left">Nation / Player</th>
+              <th class="left">Team / Player</th>
               <th>MP</th><th>W</th><th>D</th><th>L</th><th>G</th><th>GD</th><th>PTS</th>
             </tr>
           </thead>
@@ -1039,7 +899,7 @@
   <div id="fixtures-page" style="display: none;">
     <section class="card">
       <div class="history-header">
-        <h2>Matchday Fixtures & Odds</h2>
+        <h2>Matchday Fixtures &amp; Odds</h2>
         <button type="button" id="quick-add-fixture-btn" class="undo-btn">+ Add Fixture</button>
       </div>
       <div id="fixtures-container"></div>
@@ -1091,7 +951,7 @@
       <div class="modal-header">
         <div>
           <h3 class="modal-title">👑 Master Board (Super Admin)</h3>
-          <p class="modal-sub">Generate Tournament Codes, Host PINs & manually expire rooms</p>
+          <p class="modal-sub">Generate buyer codes &amp; PINs without changing your active room</p>
         </div>
         <button type="button" id="close-master-btn" class="close-btn">Close</button>
       </div>
@@ -1099,10 +959,17 @@
       <div class="card" style="background:#160624;margin-bottom:12px;">
         <label class="field-label" for="master-label-input">New Tournament Name / Buyer</label>
         <div class="field-grid">
-          <input type="text" id="master-label-input" placeholder="e.g. Isaac Weekend Cup">
-          <input type="text" id="master-custom-code" placeholder="Code (optional, auto if blank)">
+          <input type="text" id="master-label-input" placeholder="e.g. Isaac Club Cup">
+          <input type="text" id="master-custom-code" placeholder="Code (optional)">
         </div>
-        <button type="button" id="master-create-btn" class="full-btn">+ Generate Tournament Code & Host PIN</button>
+        <div class="field-grid">
+          <select id="master-roster-mode">
+            <option value="blank" selected>Blank Custom Roster (Buyer registers teams)</option>
+            <option value="default26">Default 26 Countries</option>
+          </select>
+          <input type="text" id="master-format-label" placeholder="Format (e.g. CLUB CUP)">
+        </div>
+        <button type="button" id="master-create-btn" class="full-btn">+ Generate Tournament Code &amp; Host PIN</button>
       </div>
 
       <div id="master-rooms-list"></div>
@@ -1121,9 +988,9 @@
         <button type="button" id="close-ios-install-btn" class="close-btn">Close</button>
       </div>
       <p style="font-size:13px;color:#e9d5ff;line-height:1.55;text-align:left;margin:6px 0 0 0;">
-        1. Tap the <strong>Share</strong> icon (square with arrow ↑) at the bottom of Safari.<br><br>
-        2. Scroll down and tap <strong>"Add to Home Screen"</strong>.<br><br>
-        3. Tap <strong>Add</strong> in the top-right corner — the app icon will appear on your home screen!
+        1. Tap <strong>Share</strong> in Safari.<br><br>
+        2. Tap <strong>"Add to Home Screen"</strong>.<br><br>
+        3. Tap <strong>Add</strong> to install the app icon.
       </p>
     </div>
   </div>
@@ -1134,32 +1001,33 @@
       <div class="modal-header">
         <div>
           <h3 class="modal-title">✍️ Admin Desk</h3>
-          <p class="modal-sub">Syncs Fixtures, Odds & News to Firebase Realtime DB</p>
+          <p class="modal-sub">Manage Teams, Fixtures, Odds, Forfeits &amp; News</p>
         </div>
         <button type="button" id="close-admin-btn" class="close-btn">Close</button>
       </div>
 
       <div class="admin-tabs">
-        <button type="button" id="tab-admin-fixture" class="admin-tab active">Post Fixture</button>
-        <button type="button" id="tab-admin-news" class="admin-tab">Post News</button>
+        <button type="button" id="tab-admin-fixture" class="admin-tab active">Fixtures</button>
+        <button type="button" id="tab-admin-roster" class="admin-tab">Teams</button>
+        <button type="button" id="tab-admin-news" class="admin-tab">News</button>
       </div>
 
       <!-- Post Fixture Form -->
       <div id="admin-fixture-panel">
         <div class="field-grid">
           <div>
-            <label class="field-label" for="fx-home">Home Nation</label>
+            <label class="field-label" for="fx-home">Home Team</label>
             <select id="fx-home"></select>
           </div>
           <div>
-            <label class="field-label" for="fx-away">Away Nation</label>
+            <label class="field-label" for="fx-away">Away Team</label>
             <select id="fx-away"></select>
           </div>
         </div>
         <div class="field-grid">
           <div>
             <label class="field-label" for="fx-matchday">Matchday / Group</label>
-            <input type="text" id="fx-matchday" value="MATCHDAY 3 • GROUP A">
+            <input type="text" id="fx-matchday" value="MATCHDAY 1 • GROUP A">
           </div>
           <div>
             <label class="field-label" for="fx-time">Time (WAT)</label>
@@ -1181,7 +1049,7 @@
           </div>
         </div>
 
-        <label class="field-label">Custom 1X2 Odds Override (leave blank for Auto from Table)</label>
+        <label class="field-label">Custom 1X2 Odds Override (optional)</label>
         <div class="field-grid-3">
           <input type="number" step="0.01" min="1.01" id="fx-odd-1" placeholder="1 (Home)">
           <input type="number" step="0.01" min="1.01" id="fx-odd-x" placeholder="X (Draw)">
@@ -1189,19 +1057,51 @@
         </div>
 
         <button type="button" id="save-fixture-btn" class="full-btn">Publish Fixture</button>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px;">
+          <button type="button" id="preview-forfeit-btn" class="undo-btn">Preview 0-3 Forfeits</button>
+          <button type="button" id="run-forfeit-btn" class="danger-btn">Apply 0-3 Forfeits Now</button>
+        </div>
+      </div>
+
+      <!-- Custom Club / Country Registration Panel -->
+      <div id="admin-roster-panel" style="display:none;">
+        <div class="field-grid">
+          <div>
+            <label class="field-label" for="reg-type">Type</label>
+            <select id="reg-type">
+              <option value="CLUB">Club</option>
+              <option value="COUNTRY">Country</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="reg-flag">Badge / Flag</label>
+            <input type="text" id="reg-flag" value="🛡️" maxlength="6">
+          </div>
+        </div>
+        <div class="field-grid">
+          <div>
+            <label class="field-label" for="reg-name">Club or Country Name</label>
+            <input type="text" id="reg-name" placeholder="e.g. Real Madrid">
+          </div>
+          <div>
+            <label class="field-label" for="reg-player">Player Handle</label>
+            <input type="text" id="reg-player" placeholder="e.g. @Isaac">
+          </div>
+        </div>
+        <button type="button" id="reg-add-btn" class="full-btn">+ Register Team (Blocks 26 Default Countries)</button>
+        <div id="roster-list-container" style="margin-top:10px;"></div>
       </div>
 
       <!-- Post News Form -->
       <div id="admin-news-panel" style="display: none;">
         <label class="field-label" for="news-headline">Headline</label>
-        <input type="text" id="news-headline" placeholder="e.g. @Isaac backs Algeria for Group A" style="margin-bottom:8px;">
-
+        <input type="text" id="news-headline" placeholder="e.g. @Isaac backs Real Madrid for Group A" style="margin-bottom:8px;">
         <label class="field-label" for="news-body">Summary / Match Report</label>
         <textarea id="news-body" placeholder="Write quick recap, banter, or player notes..." style="margin-bottom:8px;"></textarea>
-
         <div class="field-grid">
           <div>
-            <label class="field-label" for="news-flag-preset">Country Flag Preset</label>
+            <label class="field-label" for="news-flag-preset">Badge Preset</label>
             <select id="news-flag-preset"></select>
           </div>
           <div>
@@ -1209,14 +1109,11 @@
             <input type="text" id="news-source" value="WC Desk">
           </div>
         </div>
-
-        <label class="field-label" for="news-image-url">Player / Photo URL (optional)</label>
-        <input type="url" id="news-image-url" placeholder="https://... (overrides flag preset)" style="margin-bottom:8px;">
-
-        <label class="field-label" for="news-file-input">Or Pick Photo From Phone Gallery</label>
+        <label class="field-label" for="news-image-url">Photo URL (optional)</label>
+        <input type="url" id="news-image-url" placeholder="https://..." style="margin-bottom:8px;">
+        <label class="field-label" for="news-file-input">Or Pick Photo From Gallery</label>
         <input type="file" id="news-file-input" accept="image/*">
         <img id="news-photo-preview" class="photo-preview" alt="Preview">
-
         <button type="button" id="save-news-btn" class="full-btn">Publish News</button>
       </div>
 
@@ -1259,13 +1156,13 @@
       setTimeout(() => {
         splash.classList.add("splash-hide");
         setTimeout(() => splash.remove(), 650);
-      }, 3800);
+      }, 3600);
     })();
   </script>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getDatabase, ref, set, get, onValue, push, update, remove, off } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+    import { getDatabase, ref, set, get, onValue, push, update, remove } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDLd12CHVCaoOWb3EdRT1bJotXb6Y7-37Q",
@@ -1282,115 +1179,91 @@
     const WAT_TIMEZONE = "Africa/Lagos";
     const DAILY_LOCK_MINUTES = 23 * 60;
     const DAILY_UNLOCK_MINUTES = 8 * 60;
-    const MASTER_PIN = "9999"; // <--- YOUR SECRET OWNER PIN (Hidden Master Board)
+    const MASTER_PIN = "9999";
     const DEFAULT_ADMIN_PIN = "2026";
     const ELEVEN_OCLOCK_CODE = "1100";
     const ODDS_MARGIN = 0.06;
     const FT_HIDE_AFTER_MS = 5 * 60 * 1000;
+    const DEVICE_SESSION_KEY = "efwcDeviceSessionV1";
 
-    /* ===== PWA INSTALL PROMPT (ANDROID + IOS GUIDE) ===== */
-    let deferredInstallPrompt = null;
-    const iosInstallModal = document.getElementById("ios-install-modal");
-    const closeIosInstallBtn = document.getElementById("close-ios-install-btn");
-    const installAppBtn = document.getElementById("install-app-btn");
-    const gateInstallBtn = document.getElementById("gate-install-btn");
+    const initialRoster = [
+      { nation: "ARGENTINA", flag: "🇦🇷", player: "@DEAD MAN", kind: "COUNTRY" },
+      { nation: "NORWAY", flag: "🇳🇴", player: "@admin", kind: "COUNTRY" },
+      { nation: "CAPE VERDE", flag: "🇨🇻", player: "@Desolo", kind: "COUNTRY" },
+      { nation: "FRANCE", flag: "🇫🇷", player: "@Boy Alone", kind: "COUNTRY" },
+      { nation: "PORTUGAL", flag: "🇵🇹", player: "@Franzt Ari", kind: "COUNTRY" },
+      { nation: "BRAZIL", flag: "🇧🇷", player: "@Emrks", kind: "COUNTRY" },
+      { nation: "SPAIN", flag: "🇪🇸", player: "@Ñédù Ñátiøñ", kind: "COUNTRY" },
+      { nation: "CANADA", flag: "🇨🇦", player: "@Just Me", kind: "COUNTRY" },
+      { nation: "JAPAN", flag: "🇯🇵", player: "@Sandra", kind: "COUNTRY" },
+      { nation: "ENGLAND", flag: "🏴󠁧󠁢󠁥󠁮󠁧󠁿", player: "@Garnet", kind: "COUNTRY" },
+      { nation: "MOROCCO", flag: "🇲🇦", player: "@cool", kind: "COUNTRY" },
+      { nation: "GERMANY", flag: "🇩🇪", player: "@Verified .以撒.", kind: "COUNTRY" },
+      { nation: "SENEGAL", flag: "🇸🇳", player: "@Football", kind: "COUNTRY" },
+      { nation: "CROATIA", flag: "🇭🇷", player: "@Lamba", kind: "COUNTRY" },
+      { nation: "IRAQ", flag: "🇮🇶", player: "@Vincent Promise", kind: "COUNTRY" },
+      { nation: "SWEDEN", flag: "🇸🇪", player: "@Ur Ex-boyfriend", kind: "COUNTRY" },
+      { nation: "SWITZERLAND", flag: "🇨🇭", player: "@Pirates", kind: "COUNTRY" },
+      { nation: "BELGIUM", flag: "🇧🇪", player: "@ELgerel", kind: "COUNTRY" },
+      { nation: "TURKIYE", flag: "🇹🇷", player: "@chisome", kind: "COUNTRY" },
+      { nation: "SOUTH KOREA", flag: "🇰🇷", player: "@Gambit", kind: "COUNTRY" },
+      { nation: "MEXICO", flag: "🇲🇽", player: "@Charles Okpala", kind: "COUNTRY" },
+      { nation: "SCOTLAND", flag: "🏴󠁧󠁢󠁳󠁣󠁴󠁿", player: "@Efootball 2", kind: "COUNTRY" },
+      { nation: "TUNISIA", flag: "🇹🇳", player: "@Toxic talker", kind: "COUNTRY" },
+      { nation: "DR CONGO", flag: "🇨🇩", player: "@ÇŸPHÈR", kind: "COUNTRY" },
+      { nation: "ALGERIA", flag: "🇩🇿", player: "@Isaac", kind: "COUNTRY" },
+      { nation: "COLOMBIA", flag: "🇨🇴", player: "@Joski", kind: "COUNTRY" }
+    ];
+    const DEFAULT_26_SET = new Set(initialRoster.map(r => r.nation.toUpperCase()));
 
-    window.addEventListener("beforeinstallprompt", (e) => {
-      e.preventDefault();
-      deferredInstallPrompt = e;
-    });
-
-    async function triggerPwaInstall() {
-      if (deferredInstallPrompt) {
-        deferredInstallPrompt.prompt();
-        await deferredInstallPrompt.userChoice;
-        deferredInstallPrompt = null;
-        return;
-      }
-      if (iosInstallModal) iosInstallModal.classList.add("open");
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, (ch) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[ch]));
     }
 
-    if (installAppBtn) installAppBtn.addEventListener("click", triggerPwaInstall);
-    if (gateInstallBtn) gateInstallBtn.addEventListener("click", triggerPwaInstall);
-    if (closeIosInstallBtn) closeIosInstallBtn.addEventListener("click", () => iosInstallModal.classList.remove("open"));
-    if (iosInstallModal) iosInstallModal.addEventListener("click", (e) => { if (e.target === iosInstallModal) iosInstallModal.classList.remove("open"); });
-
-    /* ===== CHAMPIONS LEAGUE ANTHEM (anthem.mp3) ===== */
-    const uclAudioEl = document.getElementById("ucl-anthem-audio");
-    const clAudio = { playing: false, muted: false, autoplayBlocked: false };
-
-    function stopClMusic() {
-      clAudio.playing = false;
-      if (uclAudioEl) { try { uclAudioEl.pause(); } catch (err) {} }
-      updateClAudioUi();
-    }
-    async function startClMusic() {
-      if (!uclAudioEl) return;
+    function readDeviceSession() {
       try {
-        uclAudioEl.muted = clAudio.muted;
-        await uclAudioEl.play();
-        clAudio.playing = true;
-        clAudio.autoplayBlocked = false;
-      } catch (err) {
-        clAudio.playing = false;
-        clAudio.autoplayBlocked = true;
-      }
-      updateClAudioUi();
-    }
-    function restartClMusic() {
-      if (!uclAudioEl) return;
-      uclAudioEl.currentTime = 0;
-      startClMusic();
-    }
-    if (uclAudioEl) {
-      uclAudioEl.addEventListener("play", () => { clAudio.playing = true; updateClAudioUi(); });
-      uclAudioEl.addEventListener("pause", () => { clAudio.playing = false; updateClAudioUi(); });
-    }
-    function updateClAudioUi() {
-      const statusEl = document.getElementById("cl-audio-status");
-      const playBtn = document.getElementById("cl-audio-toggle");
-      const muteBtn = document.getElementById("cl-audio-mute");
-      if (statusEl) {
-        if (clAudio.autoplayBlocked) statusEl.textContent = "Tap Play for UCL Anthem (upload anthem.mp3)";
-        else if (clAudio.muted) statusEl.textContent = "Muted • UCL Anthem (Full Version)";
-        else if (clAudio.playing) statusEl.textContent = "Playing • UCL Anthem (Full Version)";
-        else statusEl.textContent = "Paused • UCL Anthem (Full Version)";
-      }
-      if (playBtn) playBtn.textContent = clAudio.playing ? "⏸ Pause" : "▶ Play";
-      if (muteBtn) {
-        muteBtn.textContent = clAudio.muted ? "🔇 Unmute" : "🔊 Mute";
-        muteBtn.classList.toggle("on", clAudio.muted);
-      }
+        const raw = localStorage.getItem(DEVICE_SESSION_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            return {
+              roomCode: String(parsed.roomCode || "").trim().toUpperCase(),
+              role: parsed.role === "host" ? "host" : "participant",
+              hostVerifiedForRoom: String(parsed.hostVerifiedForRoom || "").trim().toUpperCase()
+            };
+          }
+        }
+      } catch (e) {}
+      return { roomCode: "", role: "participant", hostVerifiedForRoom: "" };
     }
 
-    const EMOJI_CATEGORIES = {
-      "Quick": ["🔥", "❤️", "😂", "👍", "⚽", "🏆", "🐐", "😍", "😮", "😢", "😡", "👏", "💯", "🙌", "🤯", "🥶", "💀", "😭", "🤝", "⚡", "👑"],
-      "Smileys": ["😀", "😃", "😄", "😁", "😆", "😅", "🤣", "😂", "🙂", "😉", "😊", "😍", "🥰", "😘", "😎", "🤩", "🥳", "😏", "😒", "🙄", "😬", "😌", "😴", "🤯", "😱", "😳", "😡", "🤬", "😭", "😢", "🥺", "😤", "🤡", "💀", "👻"],
-      "Sports": ["⚽", "🥅", "🏆", "🥇", "🥈", "🥉", "🏅", "🎖️", "🏟️", "🎯", "⚡", "🔥", "💪", "🐐", "👑", "🦅", "🦁", "🐆", "⏱️", "📣", "🚩"],
-      "Gestures": ["👍", "👎", "👏", "🙌", "🤝", "🙏", "✌️", "🤞", "🤟", "🤘", "👌", "🤏", "👈", "👉", "👆", "👇", "☝️", "✊", "👊", "🤛", "🤜", "🫶", "💪", "🫡", "👀"],
-      "Hearts & Flags": ["❤️", "🧡", "💛", "💚", "💙", "💜", "🖤", "🤍", "💔", "❤️‍🔥", "💯", "💥", "✨", "⭐", "🇳🇬", "🇦🇷", "🇵🇹", "🇧🇷", "🇫🇷", "🇪🇸", "🇩🇪", "🏴󠁧󠁢󠁥󠁮󠁧󠁿", "🇭🇷", "🇩🇿", "🇨🇴", "🇲🇦", "🇸🇳"]
-    };
+    function writeDeviceSession(session) {
+      try {
+        localStorage.setItem(DEVICE_SESSION_KEY, JSON.stringify({
+          roomCode: String(session.roomCode || "").trim().toUpperCase(),
+          role: session.role === "host" ? "host" : "participant",
+          hostVerifiedForRoom: String(session.hostVerifiedForRoom || "").trim().toUpperCase()
+        }));
+      } catch (e) {}
+    }
 
-    const EMOJI_KEYWORDS = {
-      "🔥": "fire hot lit", "❤️": "heart love red", "😂": "laugh lol funny cry", "👍": "like thumb up good yes",
-      "⚽": "football soccer ball goal", "🏆": "trophy win champion cup", "🐐": "goat ronaldo messi legend",
-      "😍": "love eyes heart", "😮": "wow shock surprise", "😢": "sad cry tear", "😡": "angry mad rage",
-      "👏": "clap bravo", "💯": "100 real facts", "🙌": "hands praise", "🤯": "mind blown",
-      "🥶": "cold ice", "💀": "dead skull funny", "😭": "crying sob", "🤝": "deal handshake respect",
-      "⚡": "fast lightning power", "👑": "king crown", "🎯": "target goal", "🥇": "first gold medal",
-      "🇳🇬": "nigeria flag", "🇦🇷": "argentina flag", "🇵🇹": "portugal ronaldo flag", "🇧🇷": "brazil flag",
-      "🇫🇷": "france flag", "🇪🇸": "spain flag", "🇩🇪": "germany flag", "🏴󠁧󠁢󠁥󠁮󠁧󠁿": "england flag"
-    };
-
+    // DOM refs
     const codeGateOverlay = document.getElementById("code-gate-overlay");
     const gateIcon = document.getElementById("gate-icon");
     const gateTitle = document.getElementById("gate-title");
     const gateSub = document.getElementById("gate-sub");
+    const gateRoleParticipantBtn = document.getElementById("gate-role-participant");
+    const gateRoleHostBtn = document.getElementById("gate-role-host");
     const gateCodeInput = document.getElementById("gate-code-input");
+    const gatePinInput = document.getElementById("gate-pin-input");
     const gateEnterBtn = document.getElementById("gate-enter-btn");
     const gateError = document.getElementById("gate-error");
     const gateOwnerBtn = document.getElementById("gate-owner-btn");
     const activeRoomBadge = document.getElementById("active-room-badge");
+    const activeRoleBadge = document.getElementById("active-role-badge");
+    const rosterCountLabel = document.getElementById("roster-count-label");
     const switchRoomBtn = document.getElementById("switch-room-btn");
     const appBrandTitle = document.getElementById("app-brand-title");
 
@@ -1398,9 +1271,58 @@
     const closeMasterBtn = document.getElementById("close-master-btn");
     const masterLabelInput = document.getElementById("master-label-input");
     const masterCustomCode = document.getElementById("master-custom-code");
+    const masterRosterMode = document.getElementById("master-roster-mode");
+    const masterFormatLabel = document.getElementById("master-format-label");
     const masterCreateBtn = document.getElementById("master-create-btn");
     const masterRoomsList = document.getElementById("master-rooms-list");
     const masterMsg = document.getElementById("master-msg");
+
+    const iosInstallModal = document.getElementById("ios-install-modal");
+    const closeIosInstallBtn = document.getElementById("close-ios-install-btn");
+    const installAppBtn = document.getElementById("install-app-btn");
+    const gateInstallBtn = document.getElementById("gate-install-btn");
+
+    const openAdminBtn = document.getElementById("open-admin-btn");
+    const quickAddFixtureBtn = document.getElementById("quick-add-fixture-btn");
+    const quickAddNewsBtn = document.getElementById("quick-add-news-btn");
+    const adminModal = document.getElementById("admin-modal");
+    const closeAdminBtn = document.getElementById("close-admin-btn");
+    const tabAdminFixture = document.getElementById("tab-admin-fixture");
+    const tabAdminRoster = document.getElementById("tab-admin-roster");
+    const tabAdminNews = document.getElementById("tab-admin-news");
+    const adminFixturePanel = document.getElementById("admin-fixture-panel");
+    const adminRosterPanel = document.getElementById("admin-roster-panel");
+    const adminNewsPanel = document.getElementById("admin-news-panel");
+    const adminMsg = document.getElementById("admin-msg");
+
+    const regType = document.getElementById("reg-type");
+    const regFlag = document.getElementById("reg-flag");
+    const regName = document.getElementById("reg-name");
+    const regPlayer = document.getElementById("reg-player");
+    const regAddBtn = document.getElementById("reg-add-btn");
+    const rosterListContainer = document.getElementById("roster-list-container");
+
+    const fxHome = document.getElementById("fx-home");
+    const fxAway = document.getElementById("fx-away");
+    const fxMatchday = document.getElementById("fx-matchday");
+    const fxTime = document.getElementById("fx-time");
+    const fxStatus = document.getElementById("fx-status");
+    const fxScore = document.getElementById("fx-score");
+    const fxOdd1 = document.getElementById("fx-odd-1");
+    const fxOddX = document.getElementById("fx-odd-x");
+    const fxOdd2 = document.getElementById("fx-odd-2");
+    const saveFixtureBtn = document.getElementById("save-fixture-btn");
+    const previewForfeitBtn = document.getElementById("preview-forfeit-btn");
+    const runForfeitBtn = document.getElementById("run-forfeit-btn");
+
+    const newsHeadline = document.getElementById("news-headline");
+    const newsBody = document.getElementById("news-body");
+    const newsFlagPreset = document.getElementById("news-flag-preset");
+    const newsSource = document.getElementById("news-source");
+    const newsImageUrl = document.getElementById("news-image-url");
+    const newsFileInput = document.getElementById("news-file-input");
+    const newsPhotoPreview = document.getElementById("news-photo-preview");
+    const saveNewsBtn = document.getElementById("save-news-btn");
 
     const pages = {
       standings: document.getElementById("standings-page"),
@@ -1413,7 +1335,6 @@
     const newsCountEl = document.getElementById("news-count");
     const fixturesContainer = document.getElementById("fixtures-container");
     const newsContainer = document.getElementById("news-container");
-
     const scheduleBanner = document.getElementById("schedule-banner");
     const scheduleBannerText = document.getElementById("schedule-banner-text");
     const scheduleUpgradeLog = document.getElementById("schedule-upgrade-log");
@@ -1433,6 +1354,12 @@
     const syncStatusEl = document.getElementById("sync-status");
     const filterTabs = document.querySelectorAll(".tab-pill");
 
+    const teamModal = document.getElementById("team-modal");
+    const modalTeamTitle = document.getElementById("modal-team-title");
+    const modalTeamSub = document.getElementById("modal-team-sub");
+    const modalGamesList = document.getElementById("modal-games-list");
+    const closeModalBtn = document.getElementById("close-modal-btn");
+
     const emojiBackdrop = document.getElementById("emoji-backdrop");
     const closeEmojiBtn = document.getElementById("close-emoji-btn");
     const customEmojiInput = document.getElementById("custom-emoji-input");
@@ -1441,80 +1368,25 @@
     const emojiCatsEl = document.getElementById("emoji-cats");
     const emojiGridEl = document.getElementById("emoji-grid");
 
-    const openAdminBtn = document.getElementById("open-admin-btn");
-    const quickAddFixtureBtn = document.getElementById("quick-add-fixture-btn");
-    const quickAddNewsBtn = document.getElementById("quick-add-news-btn");
-    const adminModal = document.getElementById("admin-modal");
-    const closeAdminBtn = document.getElementById("close-admin-btn");
-    const tabAdminFixture = document.getElementById("tab-admin-fixture");
-    const tabAdminNews = document.getElementById("tab-admin-news");
-    const adminFixturePanel = document.getElementById("admin-fixture-panel");
-    const adminNewsPanel = document.getElementById("admin-news-panel");
-    const adminMsg = document.getElementById("admin-msg");
+    const EMOJI_CATEGORIES = {
+      "Quick": ["🔥", "❤️", "😂", "👍", "⚽", "🏆", "🐐", "😍", "😮", "👏", "💯", "🙌"],
+      "Sports": ["⚽", "🥅", "🏆", "🥇", "🥈", "🥉", "🏟️", "🎯", "⚡", "🔥", "💪", "👑"]
+    };
 
-    const fxHome = document.getElementById("fx-home");
-    const fxAway = document.getElementById("fx-away");
-    const fxMatchday = document.getElementById("fx-matchday");
-    const fxTime = document.getElementById("fx-time");
-    const fxStatus = document.getElementById("fx-status");
-    const fxScore = document.getElementById("fx-score");
-    const fxOdd1 = document.getElementById("fx-odd-1");
-    const fxOddX = document.getElementById("fx-odd-x");
-    const fxOdd2 = document.getElementById("fx-odd-2");
-    const saveFixtureBtn = document.getElementById("save-fixture-btn");
-
-    const newsHeadline = document.getElementById("news-headline");
-    const newsBody = document.getElementById("news-body");
-    const newsFlagPreset = document.getElementById("news-flag-preset");
-    const newsSource = document.getElementById("news-source");
-    const newsImageUrl = document.getElementById("news-image-url");
-    const newsFileInput = document.getElementById("news-file-input");
-    const newsPhotoPreview = document.getElementById("news-photo-preview");
-    const saveNewsBtn = document.getElementById("save-news-btn");
-
-    const teamModal = document.getElementById("team-modal");
-    const modalTeamTitle = document.getElementById("modal-team-title");
-    const modalTeamSub = document.getElementById("modal-team-sub");
-    const modalGamesList = document.getElementById("modal-games-list");
-    const closeModalBtn = document.getElementById("close-modal-btn");
-
-    const initialRoster = [
-      { nation: "ARGENTINA", flag: "🇦🇷", player: "@DEAD MAN" },
-      { nation: "NORWAY", flag: "🇳🇴", player: "@admin" },
-      { nation: "CAPE VERDE", flag: "🇨🇻", player: "@Desolo" },
-      { nation: "FRANCE", flag: "🇫🇷", player: "@Boy Alone" },
-      { nation: "PORTUGAL", flag: "🇵🇹", player: "@Franzt Ari" },
-      { nation: "BRAZIL", flag: "🇧🇷", player: "@Emrks" },
-      { nation: "SPAIN", flag: "🇪🇸", player: "@Ñédù Ñátiøñ" },
-      { nation: "CANADA", flag: "🇨🇦", player: "@Just Me" },
-      { nation: "JAPAN", flag: "🇯🇵", player: "@Sandra" },
-      { nation: "ENGLAND", flag: "🏴󠁧󠁢󠁥󠁮󠁧󠁿", player: "@Garnet" },
-      { nation: "MOROCCO", flag: "🇲🇦", player: "@cool" },
-      { nation: "GERMANY", flag: "🇩🇪", player: "@Verified .以撒." },
-      { nation: "SENEGAL", flag: "🇸🇳", player: "@Football" },
-      { nation: "CROATIA", flag: "🇭🇷", player: "@Lamba" },
-      { nation: "IRAQ", flag: "🇮🇶", player: "@Vincent Promise" },
-      { nation: "SWEDEN", flag: "🇸🇪", player: "@Ur Ex-boyfriend" },
-      { nation: "SWITZERLAND", flag: "🇨🇭", player: "@Pirates" },
-      { nation: "BELGIUM", flag: "🇧🇪", player: "@ELgerel" },
-      { nation: "TURKIYE", flag: "🇹🇷", player: "@chisome" },
-      { nation: "SOUTH KOREA", flag: "🇰🇷", player: "@Gambit" },
-      { nation: "MEXICO", flag: "🇲🇽", player: "@Charles Okpala" },
-      { nation: "SCOTLAND", flag: "🏴󠁧󠁢󠁳󠁣󠁴󠁿", player: "@Efootball 2" },
-      { nation: "TUNISIA", flag: "🇹🇳", player: "@Toxic talker" },
-      { nation: "DR CONGO", flag: "🇨🇩", player: "@ÇŸPHÈR" },
-      { nation: "ALGERIA", flag: "🇩🇿", player: "@Isaac" },
-      { nation: "COLOMBIA", flag: "🇨🇴", player: "@Joski" }
-    ];
-
-    /* ===== MULTI-TOURNAMENT STATE ===== */
-    let activeRoomCode = localStorage.getItem("efwcActiveCode") || "";
+    const initialSession = readDeviceSession();
+    let activeRoomCode = initialSession.roomCode;
+    let activeSessionRole = initialSession.role;
     let activeHostPin = DEFAULT_ADMIN_PIN;
-    let roomMetaRef = null;
+    let isAdminUnlocked = false;
+    let gateSelectedRole = initialSession.role || "participant";
+
+    let db = null;
+    let activeRoomListeners = [];
+    let roomMetaRef = null, rosterRef = null, matchesRef = null, fixturesRef = null, newsRef = null, oddsRef = null;
     let allRoomsCache = {};
     let masterBoardUnlocked = false;
-    let activeRoomListeners = [];
 
+    let roomRoster = [...initialRoster];
     let teams = [];
     let matches = [];
     let fixtures = [];
@@ -1524,78 +1396,184 @@
     let activeEmojiPostId = null;
     let activeEmojiCat = "Quick";
     let activeView = "overall";
-    let showWinRateCol = false;
-    let db = null;
-    let matchesRef = null;
-    let fixturesRef = null;
-    let newsRef = null;
-    let oddsRef = null;
-    let isAdminUnlocked = false;
+    let uploadedPhotoBase64 = "";
     let elevenPmCodeUnlocked = false;
     let lastLockWindowKey = null;
-    let uploadedPhotoBase64 = "";
-    let isClFullscreen = false;
-    let handlingPopState = false;
 
-    function getRoomBasePath(code) {
-      return `tournaments/${code}`;
+    // Web Audio fallback for CL Anthem
+    const uclAudioEl = document.getElementById("ucl-anthem-audio");
+    const CL_PLAYLIST = ["anthem.mp3", "Song2.mp3", "Song3.m4a", "Song4.mp3"];
+    let clTrackIndex = 0;
+    let audioCtx = null;
+    const clAudio = { playing: false, muted: false, usingFallback: false };
+
+    function playFallbackChime() {
+      if (clAudio.muted) return;
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.value = 440;
+        gain.gain.value = 0.04;
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(); osc.stop(audioCtx.currentTime + 0.25);
+      } catch (e) {}
     }
 
-    function showCodeGate(mode = "enter", message = "") {
+    function updateClAudioUi() {
+      const statusEl = document.getElementById("cl-audio-status");
+      const playBtn = document.getElementById("cl-audio-toggle");
+      const muteBtn = document.getElementById("cl-audio-mute");
+      const track = CL_PLAYLIST[clTrackIndex];
+      if (statusEl) {
+        statusEl.textContent = clAudio.usingFallback
+          ? `Synth fallback • ${track}`
+          : `${clAudio.playing ? "Playing" : "Ready"} • ${track} (${clTrackIndex + 1}/${CL_PLAYLIST.length})`;
+      }
+      if (playBtn) playBtn.textContent = clAudio.playing ? "⏸ Pause" : "▶ Play";
+      if (muteBtn) { muteBtn.textContent = clAudio.muted ? "🔇 Unmute" : "🔊 Mute"; muteBtn.classList.toggle("on", clAudio.muted); }
+    }
+
+    async function startClMusic() {
+      if (!uclAudioEl) return;
+      uclAudioEl.src = CL_PLAYLIST[clTrackIndex];
+      uclAudioEl.muted = clAudio.muted;
+      try {
+        await uclAudioEl.play();
+        clAudio.playing = true; clAudio.usingFallback = false;
+      } catch (e) {
+        clAudio.playing = true; clAudio.usingFallback = true;
+        playFallbackChime();
+      }
+      updateClAudioUi();
+    }
+    function stopClMusic() {
+      clAudio.playing = false;
+      try { uclAudioEl?.pause(); } catch (e) {}
+      updateClAudioUi();
+    }
+
+    // Gate role UI
+    function syncRoleBadgeUi() {
+      const isHost = activeSessionRole === "host" && isAdminUnlocked;
+      if (activeRoleBadge) {
+        activeRoleBadge.textContent = isHost ? "HOST MODE" : "PARTICIPANT";
+        activeRoleBadge.className = `role-pill ${isHost ? "host" : "participant"}`;
+      }
+    }
+    function setGateRole(role) {
+      gateSelectedRole = role === "host" ? "host" : "participant";
+      const isHost = gateSelectedRole === "host";
+      gateRoleParticipantBtn?.classList.toggle("active", !isHost);
+      gateRoleHostBtn?.classList.toggle("active", isHost);
+      if (gatePinInput) {
+        gatePinInput.style.display = isHost ? "block" : "none";
+        if (!isHost) gatePinInput.value = "";
+      }
+      if (gateEnterBtn) gateEnterBtn.textContent = isHost ? "Activate Host on This Phone" : "Join Tournament";
+      gateError.textContent = "";
+    }
+    gateRoleParticipantBtn?.addEventListener("click", () => setGateRole("participant"));
+    gateRoleHostBtn?.addEventListener("click", () => setGateRole("host"));
+
+    function showCodeGate(mode = "enter", message = "", preferredRole = null) {
       codeGateOverlay.classList.add("open");
+      gateCodeInput.value = activeRoomCode || "";
+      setGateRole(preferredRole || activeSessionRole || "participant");
       gateError.textContent = message;
-      gateCodeInput.value = "";
       if (mode === "expired") {
         gateIcon.textContent = "⛔";
         gateTitle.textContent = "TOURNAMENT EXPIRED";
-        gateSub.textContent = "This tournament has ended and the code has expired. Enter a new Tournament Code below to join another league.";
+        gateSub.textContent = "This tournament code has expired. Enter another code to continue.";
       } else {
         gateIcon.textContent = "🏆";
         gateTitle.textContent = "ENTER TOURNAMENT CODE";
-        gateSub.textContent = "Enter the unique code shared by your tournament host to unlock your live table and fixtures.";
+        gateSub.textContent = "Choose your role on this phone, then enter your Tournament Code (and Host PIN if activating as Host).";
       }
     }
+    function hideCodeGate() { codeGateOverlay.classList.remove("open"); gateError.textContent = ""; }
 
-    function hideCodeGate() {
-      codeGateOverlay.classList.remove("open");
-      gateError.textContent = "";
+    function setSyncStatus(text, type = "") {
+      if (!syncStatusEl) return;
+      syncStatusEl.textContent = text;
+      syncStatusEl.className = "sync-status" + (type ? ` ${type}` : "");
     }
 
     function detachRoomListeners() {
-      activeRoomListeners.forEach(unsub => { try { unsub(); } catch (e) {} });
+      activeRoomListeners.forEach(fn => { try { fn(); } catch (e) {} });
       activeRoomListeners = [];
     }
 
-    async function joinTournamentRoom(rawCode) {
+    function saveLocalBackup() {
+      try {
+        const prefix = activeRoomCode ? `efwc_${activeRoomCode}_` : "efwc_";
+        localStorage.setItem(prefix + "Roster", JSON.stringify(roomRoster));
+        localStorage.setItem(prefix + "Matches", JSON.stringify(matches));
+        localStorage.setItem(prefix + "Fixtures", JSON.stringify(fixtures));
+        localStorage.setItem(prefix + "News", JSON.stringify(newsList));
+        localStorage.setItem(prefix + "Odds", JSON.stringify(oddsMap));
+      } catch (e) {}
+    }
+
+    function loadLocalBackup() {
+      try {
+        const prefix = activeRoomCode ? `efwc_${activeRoomCode}_` : "efwc_";
+        const r = JSON.parse(localStorage.getItem(prefix + "Roster") || "null");
+        if (Array.isArray(r)) roomRoster = r;
+        matches = JSON.parse(localStorage.getItem(prefix + "Matches") || "[]");
+        fixtures = JSON.parse(localStorage.getItem(prefix + "Fixtures") || "[]");
+        newsList = JSON.parse(localStorage.getItem(prefix + "News") || "[]");
+        oddsMap = JSON.parse(localStorage.getItem(prefix + "Odds") || "{}");
+      } catch (e) {}
+    }
+
+    async function joinTournamentRoom(rawCode, options = {}) {
       const code = String(rawCode || "").trim().toUpperCase().replace(/[^A-Z0-9\-]/g, "");
+      const requestedRole = options.role === "host" ? "host" : "participant";
+      const suppliedPin = String(options.pin || "").trim();
+      const silentRestore = Boolean(options.silentRestore);
+
       if (!code) { gateError.textContent = "Enter a valid Tournament Code."; return; }
-      if (!db) { gateError.textContent = "Not connected to database yet. Try again."; return; }
+      if (!db) { gateError.textContent = "Database not connected yet."; return; }
 
       gateEnterBtn.disabled = true;
       gateError.textContent = "Checking code...";
       try {
-        const metaSnap = await get(ref(db, `${getRoomBasePath(code)}/meta`));
-        const meta = metaSnap.val();
-        if (!meta) {
-          gateError.textContent = "Code not found. Check with your tournament host.";
-          gateEnterBtn.disabled = false;
-          return;
-        }
-        if (meta.status === "expired") {
-          showCodeGate("expired");
-          gateEnterBtn.disabled = false;
-          return;
+        const snap = await get(ref(db, `tournaments/${code}/meta`));
+        const meta = snap.val();
+        if (!meta) { gateError.textContent = "Tournament code not found."; gateEnterBtn.disabled = false; return; }
+        if (meta.status === "expired") { showCodeGate("expired", "", requestedRole); gateEnterBtn.disabled = false; return; }
+
+        const roomHostPin = String(meta.hostPin || DEFAULT_ADMIN_PIN);
+        const saved = readDeviceSession();
+        let effectiveRole = "participant";
+        let hostUnlocked = false;
+
+        if (requestedRole === "host") {
+          const validPin = suppliedPin && (suppliedPin === roomHostPin || suppliedPin === MASTER_PIN);
+          const restoredHost = silentRestore && saved.role === "host" && saved.hostVerifiedForRoom === code;
+          if (!validPin && !restoredHost) {
+            setGateRole("host");
+            gateError.textContent = "Invalid Host PIN for this tournament code.";
+            gateEnterBtn.disabled = false;
+            return;
+          }
+          effectiveRole = "host";
+          hostUnlocked = true;
         }
 
-        // Valid & active room
         activeRoomCode = code;
-        activeHostPin = String(meta.hostPin || DEFAULT_ADMIN_PIN);
-        isAdminUnlocked = false;
-        localStorage.setItem("efwcActiveCode", code);
+        activeHostPin = roomHostPin;
+        activeSessionRole = effectiveRole;
+        isAdminUnlocked = hostUnlocked;
+        writeDeviceSession({ roomCode: code, role: effectiveRole, hostVerifiedForRoom: hostUnlocked ? code : "" });
+
         activeRoomBadge.textContent = code;
+        syncRoleBadgeUi();
         hideCodeGate();
         attachRoomListeners(code);
-      } catch (err) {
+      } catch (e) {
         gateError.textContent = "Connection error. Check your internet.";
       } finally {
         gateEnterBtn.disabled = false;
@@ -1604,1135 +1582,605 @@
 
     function attachRoomListeners(code) {
       detachRoomListeners();
-      const base = getRoomBasePath(code);
+      const base = `tournaments/${code}`;
       roomMetaRef = ref(db, `${base}/meta`);
+      rosterRef = ref(db, `${base}/roster`);
       matchesRef = ref(db, `${base}/matches`);
       fixturesRef = ref(db, `${base}/fixtures`);
       newsRef = ref(db, `${base}/news`);
       oddsRef = ref(db, `${base}/odds`);
 
-      const uMeta = onValue(roomMetaRef, (snap) => {
-        const meta = snap.val();
-        if (!meta) {
-          localStorage.removeItem("efwcActiveCode");
-          showCodeGate("enter", "This tournament room was removed.");
-          return;
-        }
-        activeHostPin = String(meta.hostPin || DEFAULT_ADMIN_PIN);
-        if (meta.status === "expired") {
-          showCodeGate("expired");
-        }
-      });
-
-      const uMatches = onValue(matchesRef, (snap) => {
-        matches = Array.isArray(snap.val()) ? snap.val() : [];
-        saveLocalBackup();
-        recalculateAndRender();
-        setSyncStatus("Live across all phones", "live");
-      });
-      const uFixtures = onValue(fixturesRef, (snap) => {
-        fixtures = Array.isArray(snap.val()) ? snap.val() : [];
-        saveLocalBackup();
-        renderFixtures();
-      });
-      const uNews = onValue(newsRef, (snap) => {
-        newsList = Array.isArray(snap.val()) ? snap.val() : [];
-        saveLocalBackup();
-        renderNews();
-      });
-      const uOdds = onValue(oddsRef, (snap) => {
-        const val = snap.val();
-        oddsMap = val && typeof val === "object" ? val : {};
-        saveLocalBackup();
-        renderFixtures();
-      });
-
-      activeRoomListeners.push(uMeta, uMatches, uFixtures, uNews, uOdds);
-
-      const clBase = `${base}/cl`;
-      ["req", "players", "meta", "res"].forEach(k => {
-        const uCl = onValue(ref(db, `${clBase}/${k}`), (s) => {
-          cl[k] = s.val() || {};
-          renderCL();
-        });
-        activeRoomListeners.push(uCl);
-      });
+      activeRoomListeners.push(
+        onValue(roomMetaRef, (snap) => {
+          const meta = snap.val();
+          if (!meta) return;
+          activeHostPin = String(meta.hostPin || DEFAULT_ADMIN_PIN);
+          if (meta.status === "expired") showCodeGate("expired");
+        }),
+        onValue(rosterRef, (snap) => {
+          const val = snap.val();
+          if (Array.isArray(val)) roomRoster = val;
+          else if (val && typeof val === "object") roomRoster = Object.values(val);
+          populateDropdowns();
+          renderRosterList();
+          recalculateAndRender();
+        }),
+        onValue(matchesRef, (snap) => {
+          matches = Array.isArray(snap.val()) ? snap.val() : [];
+          saveLocalBackup();
+          recalculateAndRender();
+          setSyncStatus("Live across all phones", "live");
+        }),
+        onValue(fixturesRef, (snap) => {
+          fixtures = Array.isArray(snap.val()) ? snap.val() : [];
+          saveLocalBackup();
+          renderFixtures();
+        }),
+        onValue(newsRef, (snap) => {
+          newsList = Array.isArray(snap.val()) ? snap.val() : [];
+          saveLocalBackup();
+          renderNews();
+        }),
+        onValue(oddsRef, (snap) => {
+          oddsMap = snap.val() && typeof snap.val() === "object" ? snap.val() : {};
+          saveLocalBackup();
+          renderFixtures();
+        })
+      );
     }
 
-    /* ===== HIDDEN SUPER ADMIN MASTER BOARD ===== */
-    let titleTapCount = 0;
-    let titleTapTimer = null;
-    appBrandTitle.addEventListener("click", () => {
-      titleTapCount++;
-      clearTimeout(titleTapTimer);
-      titleTapTimer = setTimeout(() => { titleTapCount = 0; }, 2200);
-      if (titleTapCount >= 5) {
-        titleTapCount = 0;
-        openMasterBoard();
-      }
+    // Owner Master Board (non-destructive to owner's active room)
+    let titleTaps = 0, tapTimer = null;
+    appBrandTitle?.addEventListener("click", () => {
+      titleTaps++;
+      clearTimeout(tapTimer);
+      tapTimer = setTimeout(() => { titleTaps = 0; }, 2200);
+      if (titleTaps >= 5) { titleTaps = 0; openMasterBoard(); }
     });
-    gateOwnerBtn.addEventListener("click", openMasterBoard);
+    gateOwnerBtn?.addEventListener("click", openMasterBoard);
 
     function openMasterBoard() {
       if (!masterBoardUnlocked) {
         const pin = prompt("Enter Owner Master PIN:");
         if (pin === null) return;
-        if (pin.trim() !== MASTER_PIN) {
-          alert("Access denied.");
-          return;
-        }
+        if (pin.trim() !== MASTER_PIN) { errorMsg.textContent = "Access denied."; return; }
         masterBoardUnlocked = true;
       }
       masterMsg.textContent = "";
       masterModal.classList.add("open");
       loadMasterRooms();
     }
-
-    closeMasterBtn.addEventListener("click", () => masterModal.classList.remove("open"));
-    masterModal.addEventListener("click", (e) => { if (e.target === masterModal) masterModal.classList.remove("open"); });
+    closeMasterBtn?.addEventListener("click", () => masterModal.classList.remove("open"));
+    masterModal?.addEventListener("click", (e) => { if (e.target === masterModal) masterModal.classList.remove("open"); });
 
     async function loadMasterRooms() {
-      if (!db) { masterRoomsList.innerHTML = `<p class="empty-games">Database connecting...</p>`; return; }
-      masterRoomsList.innerHTML = `<p class="empty-games">Loading tournament codes...</p>`;
-      try {
-        const snap = await get(ref(db, "tournaments"));
-        allRoomsCache = snap.val() || {};
-        renderMasterRooms();
-      } catch (e) {
-        masterMsg.textContent = "Failed to load tournaments.";
-      }
-    }
-
-    function renderMasterRooms() {
-      const entries = Object.entries(allRoomsCache)
-        .filter(([, val]) => val && val.meta)
-        .sort((a, b) => (b[1].meta.createdAt || 0) - (a[1].meta.createdAt || 0));
-
-      if (!entries.length) {
-        masterRoomsList.innerHTML = `<p class="empty-games">No tournament codes created yet. Generate your first one above!</p>`;
-        return;
-      }
-
-      masterRoomsList.innerHTML = entries.map(([code, data]) => {
+      if (!db) return;
+      const snap = await get(ref(db, "tournaments"));
+      allRoomsCache = snap.val() || {};
+      const entries = Object.entries(allRoomsCache).filter(([, v]) => v && v.meta);
+      masterRoomsList.innerHTML = entries.length ? entries.map(([code, data]) => {
         const m = data.meta;
-        const isExp = m.status === "expired";
-        const created = m.createdAt ? new Date(m.createdAt).toLocaleDateString() : "";
+        const exp = m.status === "expired";
         return `
           <div class="master-room-card">
             <div class="master-room-top">
-              <span class="master-code">${code}</span>
-              <span class="master-status ${isExp ? "ms-expired" : "ms-active"}">${isExp ? "EXPIRED" : "ACTIVE"}</span>
+              <span class="master-code">${escapeHtml(code)}</span>
+              <span class="master-status ${exp ? "ms-expired" : "ms-active"}">${exp ? "EXPIRED" : "ACTIVE"}</span>
             </div>
-            <div class="master-meta">
-              <strong>${m.label || "Tournament"}</strong> • Created ${created}<br>
-              Host PIN: <strong style="color:#facc15;">${m.hostPin || DEFAULT_ADMIN_PIN}</strong>
-            </div>
+            <div class="master-meta"><strong>${escapeHtml(m.label || "Room")}</strong> • Host PIN: <strong style="color:#facc15;">${escapeHtml(m.hostPin || DEFAULT_ADMIN_PIN)}</strong></div>
             <div class="master-actions">
-              <button type="button" class="m-btn m-copy" data-m-copy="${code}">Copy Info</button>
-              <button type="button" class="m-btn m-open" data-m-open="${code}">Open</button>
-              ${isExp
-                ? `<button type="button" class="m-btn m-activate" data-m-toggle="${code}" data-m-next="active">Reactivate</button>`
-                : `<button type="button" class="m-btn m-expire" data-m-toggle="${code}" data-m-next="expired">Expire</button>`}
-              <button type="button" class="m-btn m-del" data-m-del="${code}">Delete</button>
+              <button type="button" class="m-btn m-copy" data-m-copy="${escapeHtml(code)}">Copy</button>
+              <button type="button" class="m-btn m-open" data-m-open="${escapeHtml(code)}">Open Host</button>
+              <button type="button" class="m-btn ${exp ? "m-activate" : "m-expire"}" data-m-toggle="${escapeHtml(code)}" data-m-next="${exp ? "active" : "expired"}">${exp ? "Reactivate" : "Expire"}</button>
+              <button type="button" class="m-btn m-del" data-m-del="${escapeHtml(code)}">Delete</button>
             </div>
           </div>
         `;
-      }).join("");
+      }).join("") : `<p class="empty-games">No rooms yet.</p>`;
 
-      masterRoomsList.querySelectorAll("[data-m-copy]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const c = btn.dataset.mCopy;
-          const m = allRoomsCache[c]?.meta || {};
-          const text = `🏆 Tournament Code: ${c}\n🔑 Host PIN: ${m.hostPin || DEFAULT_ADMIN_PIN}\nShare the Tournament Code with all players!`;
-          navigator.clipboard?.writeText(text).then(() => {
-            btn.textContent = "Copied!";
-            setTimeout(() => { btn.textContent = "Copy Info"; }, 1400);
-          }).catch(() => alert(text));
-        });
-      });
-
-      masterRoomsList.querySelectorAll("[data-m-open]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          masterModal.classList.remove("open");
-          joinTournamentRoom(btn.dataset.mOpen);
-        });
-      });
-
-      masterRoomsList.querySelectorAll("[data-m-toggle]").forEach(btn => {
-        btn.addEventListener("click", async () => {
-          const c = btn.dataset.mToggle;
-          const nextStatus = btn.dataset.mNext;
-          if (nextStatus === "expired" && !confirm(`Expire tournament ${c}? Everyone in this room will be locked out immediately.`)) return;
-          await update(ref(db, `tournaments/${c}/meta`), { status: nextStatus });
-          await loadMasterRooms();
-        });
-      });
-
-      masterRoomsList.querySelectorAll("[data-m-del]").forEach(btn => {
-        btn.addEventListener("click", async () => {
-          const c = btn.dataset.mDel;
-          if (!confirm(`Permanently DELETE tournament ${c} and all its matches?`)) return;
-          await remove(ref(db, `tournaments/${c}`));
-          await loadMasterRooms();
-        });
-      });
+      masterRoomsList.querySelectorAll("[data-m-copy]").forEach(btn => btn.addEventListener("click", () => {
+        const c = btn.dataset.mCopy;
+        const m = allRoomsCache[c]?.meta || {};
+        const txt = `Code: ${c} | Host PIN: ${m.hostPin || DEFAULT_ADMIN_PIN}`;
+        navigator.clipboard?.writeText(txt).catch(() => {});
+        btn.textContent = "Copied";
+        setTimeout(() => { btn.textContent = "Copy"; }, 1200);
+      }));
+      masterRoomsList.querySelectorAll("[data-m-open]").forEach(btn => btn.addEventListener("click", () => {
+        const c = btn.dataset.mOpen;
+        const pin = String(allRoomsCache[c]?.meta?.hostPin || DEFAULT_ADMIN_PIN);
+        masterModal.classList.remove("open");
+        joinTournamentRoom(c, { role: "host", pin });
+      }));
+      masterRoomsList.querySelectorAll("[data-m-toggle]").forEach(btn => btn.addEventListener("click", async () => {
+        await update(ref(db, `tournaments/${btn.dataset.mToggle}/meta`), { status: btn.dataset.mNext });
+        loadMasterRooms();
+      }));
+      masterRoomsList.querySelectorAll("[data-m-del]").forEach(btn => btn.addEventListener("click", async () => {
+        await remove(ref(db, `tournaments/${btn.dataset.mDel}`));
+        loadMasterRooms();
+      }));
     }
 
-    function randomCode(prefix = "WC") {
-      return `${prefix}-${Math.floor(1000 + Math.random() * 9000)}`;
-    }
-    function randomPin() {
-      return String(Math.floor(1000 + Math.random() * 9000));
-    }
-
-    masterCreateBtn.addEventListener("click", async () => {
+    masterCreateBtn?.addEventListener("click", async () => {
       if (!db) return;
-      const label = masterLabelInput.value.trim() || "New Tournament";
-      let code = masterCustomCode.value.trim().toUpperCase().replace(/[^A-Z0-9\-]/g, "");
-      if (!code) code = randomCode("WC");
-      const hostPin = randomPin();
+      const label = masterLabelInput.value.trim() || "Buyer Tournament";
+      const code = (masterCustomCode.value.trim().toUpperCase().replace(/[^A-Z0-9\-]/g, "")) || `WC-${Math.floor(1000 + Math.random() * 9000)}`;
+      const hostPin = String(Math.floor(1000 + Math.random() * 9000));
+      const mode = masterRosterMode?.value || "blank";
+      const formatLabel = (masterFormatLabel?.value || "CUSTOM").trim().toUpperCase();
+      const seedRoster = mode === "default26" ? initialRoster.map(r => ({ ...r })) : [];
 
       masterCreateBtn.disabled = true;
-      masterMsg.textContent = "";
       try {
-        await set(ref(db, `tournaments/${code}/meta`), {
-          label,
-          hostPin,
-          status: "active",
-          createdAt: Date.now()
-        });
-        masterLabelInput.value = "";
-        masterCustomCode.value = "";
+        await set(ref(db, `tournaments/${code}/meta`), { label, hostPin, status: "active", createdAt: Date.now(), rosterMode: mode, formatLabel });
+        await set(ref(db, `tournaments/${code}/roster`), seedRoster);
+        masterLabelInput.value = ""; masterCustomCode.value = "";
         await loadMasterRooms();
-        alert(`Created!\n\nCode: ${code}\nHost PIN: ${hostPin}`);
+        masterMsg.className = "status-ok";
+        masterMsg.textContent = `Created ${code} (PIN: ${hostPin}) — your active room is unchanged.`;
       } catch (e) {
-        masterMsg.textContent = "Could not create room. Check Firebase rules.";
-      } finally {
-        masterCreateBtn.disabled = false;
-      }
+        masterMsg.className = "error";
+        masterMsg.textContent = "Failed to create room.";
+      } finally { masterCreateBtn.disabled = false; }
     });
 
-    gateEnterBtn.addEventListener("click", () => joinTournamentRoom(gateCodeInput.value));
-    gateCodeInput.addEventListener("keydown", (e) => { if (e.key === "Enter") joinTournamentRoom(gateCodeInput.value); });
-    switchRoomBtn.addEventListener("click", () => showCodeGate("enter"));
+    gateEnterBtn?.addEventListener("click", () => joinTournamentRoom(gateCodeInput.value, { role: gateSelectedRole, pin: gatePinInput?.value || "" }));
+    gateCodeInput?.addEventListener("keydown", (e) => { if (e.key === "Enter") joinTournamentRoom(gateCodeInput.value, { role: gateSelectedRole, pin: gatePinInput?.value || "" }); });
+    switchRoomBtn?.addEventListener("click", () => showCodeGate("enter", "", activeSessionRole));
 
-    function syncHistoryState(inCl) {
-      if (handlingPopState) return;
-      try {
-        const currentState = window.history.state || {};
-        if (inCl && !currentState.efwcCl) {
-          window.history.pushState({ ...currentState, efwcCl: true }, "", "#cl");
-        } else if (!inCl && currentState.efwcCl) {
-          window.history.replaceState({ ...currentState, efwcCl: false }, "", window.location.pathname + window.location.search);
-        }
-      } catch (err) {}
+    // PWA Install
+    let deferredInstallPrompt = null;
+    window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredInstallPrompt = e; });
+    async function triggerInstall() {
+      if (deferredInstallPrompt) { deferredInstallPrompt.prompt(); await deferredInstallPrompt.userChoice; deferredInstallPrompt = null; return; }
+      iosInstallModal.classList.add("open");
     }
+    installAppBtn?.addEventListener("click", triggerInstall);
+    gateInstallBtn?.addEventListener("click", triggerInstall);
+    closeIosInstallBtn?.addEventListener("click", () => iosInstallModal.classList.remove("open"));
 
-    window.addEventListener("popstate", (e) => {
-      handlingPopState = true;
-      const shouldShowCl = Boolean(e.state && e.state.efwcCl);
-      showCL(shouldShowCl, { skipHistory: true });
-      handlingPopState = false;
-    });
-
-    function switchPage(pageName) {
-      if (isClFullscreen && pageName !== "standings") showCL(false);
-      Object.entries(pages).forEach(([key, el]) => {
-        el.style.display = key === pageName ? "block" : "none";
-      });
-      navButtons.forEach(btn => btn.classList.toggle("active", btn.dataset.page === pageName));
+    // Navigation & WC/CL switch
+    function switchPage(name) {
+      Object.entries(pages).forEach(([k, el]) => { if (el) el.style.display = k === name ? "block" : "none"; });
+      navButtons.forEach(b => b.classList.toggle("active", b.dataset.page === name));
     }
-    navButtons.forEach(btn => btn.addEventListener("click", () => switchPage(btn.dataset.page)));
-
-    filterTabs.forEach(tab => {
-      tab.addEventListener("click", () => {
-        activeView = tab.dataset.view;
-        filterTabs.forEach(t => t.classList.toggle("active", t === tab));
-        recalculateAndRender();
-      });
+    navButtons.forEach(b => b.addEventListener("click", () => {
+      document.body.classList.remove("in-cl");
+      document.getElementById("cl-root").style.display = "none";
+      stopClMusic();
+      switchPage(b.dataset.page);
+    }));
+    document.getElementById("sw-wc")?.addEventListener("click", () => {
+      document.body.classList.remove("in-cl");
+      document.getElementById("cl-root").style.display = "none";
+      document.querySelectorAll("#standings-page > section.wc-sec").forEach(s => s.style.display = "");
+      document.getElementById("sw-wc").classList.add("on");
+      document.getElementById("sw-cl").classList.remove("on");
+      stopClMusic();
+    });
+    document.getElementById("sw-cl")?.addEventListener("click", () => {
+      document.body.classList.add("in-cl");
+      const root = document.getElementById("cl-root");
+      root.style.display = "block";
+      document.getElementById("sw-cl").classList.add("on");
+      document.getElementById("sw-wc").classList.remove("on");
+      root.innerHTML = `
+        <div class="cl-topbar">
+          <button type="button" class="cl-back-btn" id="cl-back-btn">← Back</button>
+          <span class="cl-topbar-title">UCL 2026/2027</span>
+        </div>
+        <div class="cl">
+          <div class="cl-audio-bar">
+            <div class="cl-audio-top"><strong>🎵 UCL Anthem</strong><span id="cl-audio-status" class="cl-audio-status"></span></div>
+            <div class="cl-audio-controls">
+              <button type="button" class="sm" id="cl-audio-toggle">▶ Play</button>
+              <button type="button" class="sm" id="cl-audio-mute">🔊 Mute</button>
+            </div>
+          </div>
+          <div class="box"><strong>${roomRoster.length} Registered Teams</strong> • Room ${escapeHtml(activeRoomCode || "LOCAL")}</div>
+        </div>
+      `;
+      document.getElementById("cl-back-btn")?.addEventListener("click", () => document.getElementById("sw-wc")?.click());
+      document.getElementById("cl-audio-toggle")?.addEventListener("click", () => { if (clAudio.playing) stopClMusic(); else startClMusic(); });
+      document.getElementById("cl-audio-mute")?.addEventListener("click", () => { clAudio.muted = !clAudio.muted; updateClAudioUi(); });
+      updateClAudioUi();
+      startClMusic();
     });
 
+    // Host PIN verification
     function verifyAdminPin() {
-      if (isAdminUnlocked) return true;
-      const entered = prompt("Enter Host PIN:");
+      if (isAdminUnlocked && activeSessionRole === "host") return true;
+      const entered = prompt("Enter Host PIN to activate Host controls on this phone:");
       if (entered !== null && (entered.trim() === activeHostPin || entered.trim() === MASTER_PIN)) {
+        activeSessionRole = "host";
         isAdminUnlocked = true;
+        writeDeviceSession({ roomCode: activeRoomCode, role: "host", hostVerifiedForRoom: activeRoomCode });
+        syncRoleBadgeUi();
         return true;
       }
-      if (entered !== null) alert("Wrong PIN. Only the tournament host can do this.");
+      if (entered !== null) adminMsg.textContent = "Wrong PIN.";
       return false;
     }
 
-    function openAdminModal(defaultTab = "fixture") {
+    function openAdminModal(tab = "fixture") {
       if (!verifyAdminPin()) return;
       adminMsg.textContent = "";
-      switchAdminTab(defaultTab);
+      [tabAdminFixture, tabAdminRoster, tabAdminNews].forEach(t => t.classList.remove("active"));
+      [adminFixturePanel, adminRosterPanel, adminNewsPanel].forEach(p => p.style.display = "none");
+      if (tab === "roster") { tabAdminRoster.classList.add("active"); adminRosterPanel.style.display = "block"; renderRosterList(); }
+      else if (tab === "news") { tabAdminNews.classList.add("active"); adminNewsPanel.style.display = "block"; }
+      else { tabAdminFixture.classList.add("active"); adminFixturePanel.style.display = "block"; }
       adminModal.classList.add("open");
     }
+    openAdminBtn?.addEventListener("click", () => openAdminModal("fixture"));
+    quickAddFixtureBtn?.addEventListener("click", () => openAdminModal("fixture"));
+    quickAddNewsBtn?.addEventListener("click", () => openAdminModal("news"));
+    closeAdminBtn?.addEventListener("click", () => adminModal.classList.remove("open"));
+    tabAdminFixture?.addEventListener("click", () => openAdminModal("fixture"));
+    tabAdminRoster?.addEventListener("click", () => openAdminModal("roster"));
+    tabAdminNews?.addEventListener("click", () => openAdminModal("news"));
 
-    function switchAdminTab(tab) {
-      const isFx = tab === "fixture";
-      tabAdminFixture.classList.toggle("active", isFx);
-      tabAdminNews.classList.toggle("active", !isFx);
-      adminFixturePanel.style.display = isFx ? "block" : "none";
-      adminNewsPanel.style.display = isFx ? "none" : "block";
-    }
-
-    openAdminBtn.addEventListener("click", () => openAdminModal("fixture"));
-    quickAddFixtureBtn.addEventListener("click", () => openAdminModal("fixture"));
-    quickAddNewsBtn.addEventListener("click", () => openAdminModal("news"));
-    closeAdminBtn.addEventListener("click", () => adminModal.classList.remove("open"));
-    tabAdminFixture.addEventListener("click", () => switchAdminTab("fixture"));
-    tabAdminNews.addEventListener("click", () => switchAdminTab("news"));
-
-    newsFileInput.addEventListener("change", (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        const img = new Image();
-        img.onload = () => {
-          const canvas = document.createElement("canvas");
-          const maxSide = 320;
-          const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
-          canvas.width = Math.round(img.width * scale);
-          canvas.height = Math.round(img.height * scale);
-          const ctx = canvas.getContext("2d");
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          uploadedPhotoBase64 = canvas.toDataURL("image/jpeg", 0.72);
-          newsPhotoPreview.src = uploadedPhotoBase64;
-          newsPhotoPreview.style.display = "block";
-        };
-        img.src = ev.target.result;
-      };
-      reader.readAsDataURL(file);
+    // Custom Club / Country Registration (blocks 26 default countries + duplicates)
+    regAddBtn?.addEventListener("click", async () => {
+      if (!verifyAdminPin()) return;
+      const name = regName.value.trim().toUpperCase();
+      const player = regPlayer.value.trim() || "@Host";
+      const flag = regFlag.value.trim() || "🛡️";
+      const kind = regType.value || "CLUB";
+      if (!name) { adminMsg.textContent = "Enter a Club or Country name."; return; }
+      if (DEFAULT_26_SET.has(name)) {
+        adminMsg.textContent = `"${name}" is one of the 26 default countries. Register a custom club or another team.`;
+        return;
+      }
+      if (roomRoster.some(t => String(t.nation || "").toUpperCase() === name)) {
+        adminMsg.textContent = `"${name}" is already registered in this tournament.`;
+        return;
+      }
+      adminMsg.textContent = "";
+      roomRoster = [...roomRoster, { nation: name, flag, player, kind }];
+      saveLocalBackup();
+      populateDropdowns();
+      renderRosterList();
+      recalculateAndRender();
+      if (rosterRef) await set(rosterRef, roomRoster);
+      regName.value = "";
     });
 
-    function getWatTimeInfo(now = new Date()) {
-      const parts = new Intl.DateTimeFormat("en-GB", {
-        timeZone: WAT_TIMEZONE, year: "numeric", month: "2-digit", day: "2-digit",
-        weekday: "short", hour: "2-digit", minute: "2-digit", hour12: false
-      }).formatToParts(now);
-      const map = {};
-      for (const p of parts) if (p.type !== "literal") map[p.type] = p.value;
-      const hour = Number(map.hour);
-      const minute = Number(map.minute);
-      return { dateKey: `${map.year}-${map.month}-${map.day}`, weekdayShort: map.weekday, minutesOfDay: hour * 60 + minute };
-    }
-    function isElevenPmAutoLocked(wat = getWatTimeInfo()) {
-      return wat.minutesOfDay >= DAILY_LOCK_MINUTES || wat.minutesOfDay < DAILY_UNLOCK_MINUTES;
-    }
-    function isThursdayMaintenanceActive(wat = getWatTimeInfo()) {
-      return wat.weekdayShort === "Thu" && wat.minutesOfDay < DAILY_UNLOCK_MINUTES;
-    }
-    function isHardLocked(wat = getWatTimeInfo()) { return isThursdayMaintenanceActive(wat); }
-
-    function createEmptyStatBucket() { return { mp: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0 }; }
-    function createFreshTeams() {
-      return initialRoster.map(entry => ({
-        ...entry,
-        overall: createEmptyStatBucket(),
-        home: createEmptyStatBucket(),
-        away: createEmptyStatBucket(),
-        form: []
+    function renderRosterList() {
+      if (!rosterListContainer) return;
+      if (!roomRoster.length) {
+        rosterListContainer.innerHTML = `<p class="empty-games">No teams registered yet. Add clubs or countries above.</p>`;
+        return;
+      }
+      rosterListContainer.innerHTML = roomRoster.map((t, idx) => `
+        <div class="roster-item">
+          <div><strong>${escapeHtml(t.flag || "🛡️")} ${escapeHtml(t.nation)}</strong> <span style="font-size:10px;color:#c4b5d6;">(${escapeHtml(t.kind || "TEAM")} • ${escapeHtml(t.player || "")})</span></div>
+          <button type="button" class="small-del-btn" data-del-roster="${idx}">Remove</button>
+        </div>
+      `).join("");
+      rosterListContainer.querySelectorAll("[data-del-roster]").forEach(btn => btn.addEventListener("click", async () => {
+        const idx = Number(btn.dataset.delRoster);
+        roomRoster = roomRoster.filter((_, i) => i !== idx);
+        saveLocalBackup();
+        populateDropdowns();
+        renderRosterList();
+        recalculateAndRender();
+        if (rosterRef) await set(rosterRef, roomRoster);
       }));
-    }
-    function getRosterInfo(nationName) {
-      return initialRoster.find(r => r.nation === nationName) || { nation: nationName, flag: "🏳️", player: "" };
     }
 
     function populateDropdowns() {
-      const sorted = [...initialRoster].sort((a, b) => a.nation.localeCompare(b.nation));
+      const sorted = [...roomRoster].sort((a, b) => String(a.nation).localeCompare(String(b.nation)));
+      if (rosterCountLabel) rosterCountLabel.textContent = `${sorted.length} TEAMS`;
       [homeSelect, awaySelect, fxHome, fxAway].forEach((sel, idx) => {
+        if (!sel) return;
         sel.innerHTML = "";
         sorted.forEach((t, i) => {
-          sel.add(new Option(`${t.flag} ${t.nation} (${t.player})`, t.nation));
+          sel.add(new Option(`${t.flag || "🛡️"} ${t.nation} (${t.player || ""})`, t.nation));
           if (idx % 2 === 1 && i === 1) sel.selectedIndex = 1;
         });
       });
-      newsFlagPreset.innerHTML = `<option value="🏆">🏆 World Cup</option>`;
-      sorted.forEach(t => newsFlagPreset.add(new Option(`${t.flag} ${t.nation}`, t.flag)));
-    }
-
-    function setSyncStatus(text, type = "") {
-      syncStatusEl.textContent = text;
-      syncStatusEl.className = "sync-status" + (type ? ` ${type}` : "");
-    }
-
-    function saveLocalBackup() {
-      try {
-        const prefix = activeRoomCode ? `efwc_${activeRoomCode}_` : "efwc_";
-        localStorage.setItem(prefix + "Matches", JSON.stringify(matches));
-        localStorage.setItem(prefix + "Fixtures", JSON.stringify(fixtures));
-        localStorage.setItem(prefix + "News", JSON.stringify(newsList));
-        localStorage.setItem(prefix + "Odds", JSON.stringify(oddsMap));
-        localStorage.setItem(prefix + "MyReactions", JSON.stringify(myReactions));
-      } catch (err) {}
-    }
-
-    function loadLocalBackup() {
-      try {
-        const prefix = activeRoomCode ? `efwc_${activeRoomCode}_` : "efwc_";
-        matches = JSON.parse(localStorage.getItem(prefix + "Matches") || "[]");
-        fixtures = JSON.parse(localStorage.getItem(prefix + "Fixtures") || "[]");
-        newsList = JSON.parse(localStorage.getItem(prefix + "News") || "[]");
-        oddsMap = JSON.parse(localStorage.getItem(prefix + "Odds") || "{}");
-        myReactions = JSON.parse(localStorage.getItem(prefix + "MyReactions") || "{}");
-      } catch (err) {
-        matches = []; fixtures = []; newsList = []; oddsMap = {}; myReactions = {};
+      if (newsFlagPreset) {
+        newsFlagPreset.innerHTML = `<option value="🏆">🏆 Tournament</option>`;
+        sorted.forEach(t => newsFlagPreset.add(new Option(`${t.flag || "🛡️"} ${t.nation}`, t.flag || "🛡️")));
       }
     }
 
-    function computeTeamStrength(nationName, venue = "overall") {
-      const team = teams.find(t => t.nation === nationName);
-      if (!team) return 1.0;
-      const ov = team.overall || createEmptyStatBucket();
-      const ven = (venue === "home" ? team.home : team.away) || ov;
-      const ppgOv = ov.mp > 0 ? ov.pts / ov.mp : 1.1;
-      const ppgVen = ven.mp > 0 ? ven.pts / ven.mp : ppgOv;
-      const gdPerGame = ov.mp > 0 ? (ov.gf - ov.ga) / ov.mp : 0;
-      const recent = (team.form || []).slice(-5);
-      let formPts = 0;
-      recent.forEach(r => { formPts += r === "W" ? 3 : r === "D" ? 1 : 0; });
-      const formAvg = recent.length > 0 ? formPts / recent.length : 1.1;
-      const raw = 0.40 * (ppgOv / 3) + 0.25 * (ppgVen / 3) + 0.20 * (formAvg / 3) + 0.15 * Math.max(0.05, Math.min(1, 0.5 + gdPerGame * 0.12));
-      return Math.max(0.06, raw);
+    function getTeamInfo(name) {
+      return roomRoster.find(r => r.nation === name) || initialRoster.find(r => r.nation === name) || { nation: name, flag: "🛡️", player: "" };
     }
 
-    function calculateMatchOdds(homeNation, awayNation, override = null) {
-      if (override && Number.isFinite(Number(override["1"])) && Number.isFinite(Number(override["X"])) && Number.isFinite(Number(override["2"])) && Number(override["1"]) >= 1.01 && Number(override["X"]) >= 1.01 && Number(override["2"]) >= 1.01) {
-        return { "1": Number(Number(override["1"]).toFixed(2)), "X": Number(Number(override["X"]).toFixed(2)), "2": Number(Number(override["2"]).toFixed(2)), source: "Custom" };
-      }
-      const sHome = computeTeamStrength(homeNation, "home") * 1.05;
-      const sAway = computeTeamStrength(awayNation, "away");
-      const ratio = sHome / Math.max(0.06, sAway);
-      const closeness = Math.exp(-Math.pow(Math.log(Math.max(0.25, Math.min(4, ratio))), 2) / 0.35);
-      const pDrawRaw = Math.max(0.06, Math.min(0.28, 0.11 + 0.16 * closeness));
-      const remaining = 1 - pDrawRaw;
-      const totalStrength = sHome + sAway;
-      const pHomeRaw = remaining * (sHome / totalStrength);
-      const pAwayRaw = remaining * (sAway / totalStrength);
-      const overround = 1 + ODDS_MARGIN;
-      const clampOdd = (val) => Number(Math.max(1.04, Math.min(45.0, val)).toFixed(2));
-      return { "1": clampOdd(1 / (pHomeRaw * overround)), "X": clampOdd(1 / (pDrawRaw * overround)), "2": clampOdd(1 / (pAwayRaw * overround)), source: "Auto" };
+    function createEmptyBucket() { return { mp: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0 }; }
+    function applyBucket(b, gf, ga, dbl = false) {
+      b.mp++; b.gf += gf; b.ga += ga;
+      if (dbl) b.l++; else if (gf > ga) { b.w++; b.pts += 3; } else if (gf < ga) b.l++; else { b.d++; b.pts++; }
     }
 
-    function findCompletedMatchForFixture(fx) {
-      for (let i = matches.length - 1; i >= 0; i--) {
-        const m = matches[i];
-        const sameOrder = m.home === fx.home && m.away === fx.away;
-        const flippedOrder = m.home === fx.away && m.away === fx.home;
-        if (sameOrder || flippedOrder) {
-          return { match: m, score: sameOrder ? `${m.homeGoals}-${m.awayGoals}` : `${m.awayGoals}-${m.homeGoals}`, finishedAt: m.finishedAt || null };
+    function recalculateAndRender() {
+      teams = roomRoster.map(r => ({ ...r, overall: createEmptyBucket(), home: createEmptyBucket(), away: createEmptyBucket(), form: [] }));
+      matches.forEach(m => {
+        const h = teams.find(t => t.nation === m.home);
+        const a = teams.find(t => t.nation === m.away);
+        if (!h || !a) return;
+        const dbl = Boolean(m.doubleForfeit);
+        applyBucket(h.overall, m.homeGoals, m.awayGoals, dbl);
+        applyBucket(h.home, m.homeGoals, m.awayGoals, dbl);
+        applyBucket(a.overall, m.awayGoals, m.homeGoals, dbl);
+        applyBucket(a.away, m.awayGoals, m.homeGoals, dbl);
+        if (dbl) { h.form.push("L"); a.form.push("L"); }
+        else if (m.homeGoals > m.awayGoals) { h.form.push("W"); a.form.push("L"); }
+        else if (m.awayGoals > m.homeGoals) { h.form.push("L"); a.form.push("W"); }
+        else { h.form.push("D"); a.form.push("D"); }
+      });
+
+      const key = activeView === "form" ? "overall" : activeView;
+      teams.sort((x, y) => (y[key].pts - x[key].pts) || ((y[key].gf - y[key].ga) - (x[key].gf - x[key].ga)) || (y[key].gf - x[key].gf) || x.nation.localeCompare(y.nation));
+
+      tableHead.innerHTML = activeView === "form"
+        ? `<tr><th>#</th><th class="left">Team / Player</th><th>MP</th><th>LAST 5</th><th>PTS</th></tr>`
+        : `<tr><th>#</th><th class="left">Team / Player</th><th>MP</th><th>W</th><th>D</th><th>L</th><th>G</th><th>GD</th><th>PTS</th></tr>`;
+
+      tableBody.innerHTML = "";
+      teams.forEach((t, i) => {
+        const rank = i + 1, s = t[key], gd = s.gf - s.ga;
+        const tr = document.createElement("tr");
+        tr.className = "team-row" + (rank <= 5 ? " zone-top5" : "");
+        const badge = `<span class="rank-badge ${rank <= 5 ? "rank-top5" : ""}">${rank}.</span>`;
+        if (activeView === "form") {
+          const pills = t.form.slice(-5).map(r => `<span class="form-badge form-${r.toLowerCase()}">${r}</span>`).join("");
+          tr.innerHTML = `<td>${badge}</td><td class="left"><span class="nation">${escapeHtml(t.flag || "🛡️")} ${escapeHtml(t.nation)}</span><span class="player">${escapeHtml(t.player || "")}</span></td><td>${s.mp}</td><td><div class="form-pills">${pills || "—"}</div></td><td class="pts">${s.pts}</td>`;
+        } else {
+          tr.innerHTML = `<td>${badge}</td><td class="left"><span class="nation">${escapeHtml(t.flag || "🛡️")} ${escapeHtml(t.nation)}</span><span class="player">${escapeHtml(t.player || "")}</span></td><td>${s.mp}</td><td>${s.w}</td><td>${s.d}</td><td>${s.l}</td><td class="goals-col">${s.gf}:${s.ga}</td><td class="${gd > 0 ? "gd-pos" : gd < 0 ? "gd-neg" : ""}">${gd > 0 ? "+" + gd : gd}</td><td class="pts">${s.pts}</td>`;
         }
-      }
-      return null;
+        tr.addEventListener("click", () => {
+          const tg = matches.filter(m => m.home === t.nation || m.away === t.nation).reverse();
+          modalTeamTitle.textContent = `${t.flag || "🛡️"} ${t.nation}`;
+          modalTeamSub.textContent = `${t.player || ""} • ${tg.length} Games`;
+          modalGamesList.innerHTML = tg.length ? tg.map(g => `<div class="team-game-item"><div><strong>${escapeHtml(g.home)} vs ${escapeHtml(g.away)}</strong></div><div class="game-score">${g.homeGoals} - ${g.awayGoals}</div></div>`).join("") : `<p class="empty-games">No matches yet.</p>`;
+          teamModal.classList.add("open");
+        });
+        tableBody.appendChild(tr);
+      });
+
+      historyContainer.innerHTML = matches.length ? [...matches].reverse().map(m => `<li>${escapeHtml(m.home)} ${m.homeGoals} - ${m.awayGoals} ${escapeHtml(m.away)}${m.doubleForfeit ? '<span class="forfeit-tag">0-3 FF</span>' : ""}</li>`).join("") : `<p class="empty-games">No matches recorded yet.</p>`;
+      renderFixtures();
+    }
+
+    filterTabs.forEach(tab => tab.addEventListener("click", () => {
+      activeView = tab.dataset.view;
+      filterTabs.forEach(t => t.classList.toggle("active", t === tab));
+      recalculateAndRender();
+    }));
+
+    function calculateOdds(home, away, override) {
+      if (override && override["1"] && override["X"] && override["2"]) return override;
+      const sh = Math.max(0.2, (teams.find(t => t.nation === home)?.overall.pts || 1) + 2);
+      const sa = Math.max(0.2, (teams.find(t => t.nation === away)?.overall.pts || 1) + 1);
+      const tot = sh + sa;
+      return {
+        "1": Math.max(1.1, Number(((tot / sh) * 0.92).toFixed(2))),
+        "X": 3.25,
+        "2": Math.max(1.1, Number(((tot / sa) * 0.95).toFixed(2)))
+      };
     }
 
     function renderFixtures() {
       const now = Date.now();
-      const visibleFixtures = [];
-      [...fixtures].reverse().forEach((fx) => {
-        const matched = findCompletedMatchForFixture(fx);
-        const isFt = fx.status === "ft" || Boolean(matched);
-        const finishedAt = fx.finishedAt || (matched ? matched.finishedAt : null);
-        if (isFt && finishedAt && now - finishedAt >= FT_HIDE_AFTER_MS) return;
-        visibleFixtures.push({ fx, matched, isFt });
-      });
-
-      fixturesCountEl.textContent = visibleFixtures.length;
-      if (!visibleFixtures.length) {
-        fixturesContainer.innerHTML = `<p class="empty-games">No fixtures posted yet. Tap + Add Fixture.</p>`;
-        return;
-      }
-
-      fixturesContainer.innerHTML = visibleFixtures.map(({ fx, matched, isFt }) => {
-        const home = getRosterInfo(fx.home);
-        const away = getRosterInfo(fx.away);
-        const effectiveStatus = isFt ? "ft" : fx.status;
-        const stClass = effectiveStatus === "live" ? "st-live" : effectiveStatus === "ft" ? "st-ft" : "st-upcoming";
-        const stLabel = effectiveStatus === "live" ? "LIVE" : effectiveStatus === "ft" ? "FT" : "UPCOMING";
-        const centerText = matched ? matched.score : effectiveStatus === "upcoming" ? "VS" : (fx.score || "0 - 0");
-        const odds = calculateMatchOdds(fx.home, fx.away, oddsMap[fx.id] || fx.customOdds || null);
-
+      const visible = [...fixtures].reverse().filter(fx => !(fx.status === "ft" && fx.finishedAt && now - fx.finishedAt >= FT_HIDE_AFTER_MS));
+      fixturesCountEl.textContent = visible.length;
+      if (!visible.length) { fixturesContainer.innerHTML = `<p class="empty-games">No fixtures posted yet.</p>`; return; }
+      fixturesContainer.innerHTML = visible.map(fx => {
+        const h = getTeamInfo(fx.home), a = getTeamInfo(fx.away);
+        const odds = calculateOdds(fx.home, fx.away, oddsMap[fx.id] || null);
         return `
           <div class="fixture-card">
-            <div class="fixture-meta">
-              <span>${fx.matchday || "GROUP A"} • ${fx.time || "WAT"}</span>
-              <span class="fixture-status ${stClass}">${stLabel}</span>
-            </div>
+            <div class="fixture-meta"><span>${escapeHtml(fx.matchday || "GROUP")} • ${escapeHtml(fx.time || "WAT")}</span><span class="fixture-status st-${fx.status || "upcoming"}">${escapeHtml((fx.status || "VS").toUpperCase())}</span></div>
             <div class="fixture-row">
-              <div class="fixture-team">${home.flag} ${fx.home}<span class="fixture-handle">${home.player}</span></div>
-              <div class="fixture-score">${centerText}</div>
-              <div class="fixture-team right">${fx.away} ${away.flag}<span class="fixture-handle">${away.player}</span></div>
+              <div class="fixture-team">${escapeHtml(h.flag || "🛡️")} ${escapeHtml(fx.home)}<span class="fixture-handle">${escapeHtml(h.player || "")}</span></div>
+              <div class="fixture-score">${escapeHtml(fx.score || "VS")}</div>
+              <div class="fixture-team right">${escapeHtml(fx.away)} ${escapeHtml(a.flag || "🛡️")}<span class="fixture-handle">${escapeHtml(a.player || "")}</span></div>
             </div>
             <div class="odds-strip">
-              <div class="odd-btn"><span class="k">1</span><span class="v">${odds["1"].toFixed(2)}</span></div>
-              <div class="odd-btn"><span class="k">X</span><span class="v">${odds["X"].toFixed(2)}</span></div>
-              <div class="odd-btn"><span class="k">2</span><span class="v">${odds["2"].toFixed(2)}</span></div>
+              <div class="odd-btn"><span class="k">1</span><span class="v">${Number(odds["1"]).toFixed(2)}</span></div>
+              <div class="odd-btn"><span class="k">X</span><span class="v">${Number(odds["X"]).toFixed(2)}</span></div>
+              <div class="odd-btn"><span class="k">2</span><span class="v">${Number(odds["2"]).toFixed(2)}</span></div>
             </div>
-            <div class="odds-note"><span>1X2 • ${odds.source} Odds (Table + Form)</span></div>
           </div>
         `;
       }).join("");
     }
-
-    function getMyPostState(postId) {
-      if (!myReactions[postId]) myReactions[postId] = { liked: false, emojis: {} };
-      if (!myReactions[postId].emojis) myReactions[postId].emojis = {};
-      return myReactions[postId];
-    }
-
-    async function toggleNewsLike(postId) {
-      const idx = newsList.findIndex(n => n.id === postId);
-      if (idx === -1) return;
-      const myState = getMyPostState(postId);
-      const currentLikes = Number(newsList[idx].likes) || 0;
-      const nextLiked = !myState.liked;
-      myState.liked = nextLiked;
-      newsList[idx] = { ...newsList[idx], likes: Math.max(0, currentLikes + (nextLiked ? 1 : -1)) };
-      saveLocalBackup();
-      renderNews();
-      if (newsRef) { try { await set(newsRef, newsList); } catch (e) {} }
-    }
-
-    async function toggleNewsEmoji(postId, rawEmoji) {
-      const emoji = String(rawEmoji || "").trim();
-      if (!emoji) return;
-      const idx = newsList.findIndex(n => n.id === postId);
-      if (idx === -1) return;
-      const myState = getMyPostState(postId);
-      const existing = newsList[idx].reactions && typeof newsList[idx].reactions === "object" ? { ...newsList[idx].reactions } : {};
-      const currentCount = Number(existing[emoji]) || 0;
-      const alreadyReacted = Boolean(myState.emojis[emoji]);
-
-      if (alreadyReacted) {
-        delete myState.emojis[emoji];
-        if (currentCount <= 1) delete existing[emoji];
-        else existing[emoji] = currentCount - 1;
-      } else {
-        myState.emojis[emoji] = true;
-        existing[emoji] = currentCount + 1;
-      }
-
-      newsList[idx] = { ...newsList[idx], reactions: existing };
-      saveLocalBackup();
-      renderNews();
-      if (newsRef) { try { await set(newsRef, newsList); } catch (e) {} }
-    }
-
-    function openEmojiPicker(postId) {
-      activeEmojiPostId = postId;
-      customEmojiInput.value = "";
-      emojiSearchInput.value = "";
-      renderEmojiCats();
-      renderEmojiGrid();
-      emojiBackdrop.classList.add("open");
-    }
-    function closeEmojiPicker() { emojiBackdrop.classList.remove("open"); activeEmojiPostId = null; }
-    function renderEmojiCats() {
-      emojiCatsEl.innerHTML = Object.keys(EMOJI_CATEGORIES).map(cat => `<button type="button" class="emoji-cat-btn ${cat === activeEmojiCat ? "active" : ""}" data-cat="${cat}">${cat}</button>`).join("");
-      emojiCatsEl.querySelectorAll(".emoji-cat-btn").forEach(btn => {
-        btn.addEventListener("click", () => { activeEmojiCat = btn.dataset.cat; renderEmojiCats(); renderEmojiGrid(); });
-      });
-    }
-    function renderEmojiGrid() {
-      const q = emojiSearchInput.value.trim().toLowerCase();
-      let list = EMOJI_CATEGORIES[activeEmojiCat] || [];
-      if (q) {
-        const all = Array.from(new Set(Object.values(EMOJI_CATEGORIES).flat()));
-        list = all.filter(em => (EMOJI_KEYWORDS[em] || "").includes(q) || em.includes(q));
-      }
-      if (!list.length) {
-        emojiGridEl.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:#c4b5d6;font-size:12px;padding:14px;">No match — type any emoji above!</div>`;
-        return;
-      }
-      emojiGridEl.innerHTML = list.map(em => `<button type="button" class="emoji-cell" data-em="${em}">${em}</button>`).join("");
-      emojiGridEl.querySelectorAll(".emoji-cell").forEach(btn => {
-        btn.addEventListener("click", () => { if (activeEmojiPostId) toggleNewsEmoji(activeEmojiPostId, btn.dataset.em); closeEmojiPicker(); });
-      });
-    }
-
-    closeEmojiBtn.addEventListener("click", closeEmojiPicker);
-    emojiBackdrop.addEventListener("click", (e) => { if (e.target === emojiBackdrop) closeEmojiPicker(); });
-    emojiSearchInput.addEventListener("input", renderEmojiGrid);
-    customEmojiSendBtn.addEventListener("click", () => {
-      const val = customEmojiInput.value.trim();
-      if (!val || !activeEmojiPostId) return;
-      toggleNewsEmoji(activeEmojiPostId, val);
-      closeEmojiPicker();
-    });
 
     function renderNews() {
       newsCountEl.textContent = newsList.length;
-      if (!newsList.length) {
-        newsContainer.innerHTML = `<p class="empty-games">No news posted yet. Tap + Post News.</p>`;
-        return;
-      }
-      newsContainer.innerHTML = [...newsList].reverse().map((item) => {
-        const thumbHtml = item.image ? `<img src="${item.image}" alt="${item.headline}">` : `<span>${item.flag || "🏆"}</span>`;
-        const myState = getMyPostState(item.id);
-        const likeCount = Number(item.likes) || 0;
-        const reactionsObj = item.reactions && typeof item.reactions === "object" ? item.reactions : {};
-        const pillsHtml = Object.entries(reactionsObj)
-          .filter(([, count]) => Number(count) > 0)
-          .map(([em, count]) => `<button type="button" class="react-pill ${myState.emojis[em] ? "active" : ""}" data-react-post="${item.id}" data-react-emoji="${em}"><span>${em}</span><span>${count}</span></button>`)
-          .join("");
-        return `
-          <div class="news-card">
-            <div class="news-top">
-              <div class="news-thumb">${thumbHtml}</div>
-              <div>
-                <h3 class="news-title">${item.headline}</h3>
-                <p class="news-body">${item.body || ""}</p>
-                <div class="news-footer">
-                  <span>● ${item.source || "WC Desk"} • ${item.timeLabel || "Just now"}</span>
-                  <button type="button" class="small-del-btn" data-del-news="${item.id}">Delete</button>
-                </div>
-              </div>
-            </div>
-            <div class="reactions-bar">
-              <button type="button" class="react-pill ${myState.liked ? "active" : ""}" data-like-post="${item.id}"><span>👍</span><span>${likeCount}</span></button>
-              ${pillsHtml}
-              <button type="button" class="react-add-btn" data-open-emoji="${item.id}">+ React</button>
+      if (!newsList.length) { newsContainer.innerHTML = `<p class="empty-games">No news posted yet.</p>`; return; }
+      newsContainer.innerHTML = [...newsList].reverse().map(n => `
+        <div class="news-card">
+          <div class="news-top">
+            <div class="news-thumb">${n.image ? `<img src="${escapeHtml(n.image)}" alt="">` : escapeHtml(n.flag || "🏆")}</div>
+            <div>
+              <h3 class="news-title">${escapeHtml(n.headline)}</h3>
+              <p class="news-body">${escapeHtml(n.body || "")}</p>
+              <div class="news-footer"><span>${escapeHtml(n.source || "WC Desk")}</span><button type="button" class="small-del-btn" data-del-news="${escapeHtml(n.id)}">Delete</button></div>
             </div>
           </div>
-        `;
-      }).join("");
-
-      newsContainer.querySelectorAll("[data-like-post]").forEach(btn => btn.addEventListener("click", () => toggleNewsLike(btn.dataset.likePost)));
-      newsContainer.querySelectorAll("[data-react-post]").forEach(btn => btn.addEventListener("click", () => toggleNewsEmoji(btn.dataset.reactPost, btn.dataset.reactEmoji)));
-      newsContainer.querySelectorAll("[data-open-emoji]").forEach(btn => btn.addEventListener("click", () => openEmojiPicker(btn.dataset.openEmoji)));
-      newsContainer.querySelectorAll("[data-del-news]").forEach(btn => {
-        btn.addEventListener("click", async () => {
-          if (!verifyAdminPin()) return;
-          const id = btn.dataset.delNews;
-          const next = newsList.filter(n => n.id !== id);
-          newsList = next;
-          saveLocalBackup();
+          <div class="reactions-bar">
+            <button type="button" class="react-pill" data-like="${escapeHtml(n.id)}">👍 ${Number(n.likes) || 0}</button>
+            <button type="button" class="react-add-btn" data-emoji="${escapeHtml(n.id)}">+ React</button>
+          </div>
+        </div>
+      `).join("");
+      newsContainer.querySelectorAll("[data-like]").forEach(b => b.addEventListener("click", async () => {
+        const id = b.dataset.like;
+        newsList = newsList.map(n => n.id === id ? { ...n, likes: (Number(n.likes) || 0) + 1 } : n);
+        renderNews();
+        if (newsRef) await set(newsRef, newsList);
+      }));
+      newsContainer.querySelectorAll("[data-emoji]").forEach(b => b.addEventListener("click", () => {
+        activeEmojiPostId = b.dataset.emoji;
+        emojiCatsEl.innerHTML = Object.keys(EMOJI_CATEGORIES).map(c => `<button type="button" class="emoji-cat-btn ${c === activeEmojiCat ? "active" : ""}" data-cat="${c}">${c}</button>`).join("");
+        emojiGridEl.innerHTML = (EMOJI_CATEGORIES[activeEmojiCat] || []).map(em => `<button type="button" class="emoji-cell" data-em="${em}">${em}</button>`).join("");
+        emojiGridEl.querySelectorAll("[data-em]").forEach(eb => eb.addEventListener("click", async () => {
+          newsList = newsList.map(n => n.id === activeEmojiPostId ? { ...n, headline: `${n.headline} ${eb.dataset.em}` } : n);
+          emojiBackdrop.classList.remove("open");
           renderNews();
-          if (newsRef) await set(newsRef, next);
-        });
-      });
+          if (newsRef) await set(newsRef, newsList);
+        }));
+        emojiBackdrop.classList.add("open");
+      }));
+      newsContainer.querySelectorAll("[data-del-news]").forEach(b => b.addEventListener("click", async () => {
+        if (!verifyAdminPin()) return;
+        newsList = newsList.filter(n => n.id !== b.dataset.delNews);
+        renderNews();
+        if (newsRef) await set(newsRef, newsList);
+      }));
     }
+    closeEmojiBtn?.addEventListener("click", () => emojiBackdrop.classList.remove("open"));
+    customEmojiSendBtn?.addEventListener("click", async () => {
+      const val = customEmojiInput.value.trim();
+      if (!val || !activeEmojiPostId) return;
+      newsList = newsList.map(n => n.id === activeEmojiPostId ? { ...n, headline: `${n.headline} ${val}` } : n);
+      customEmojiInput.value = "";
+      emojiBackdrop.classList.remove("open");
+      renderNews();
+      if (newsRef) await set(newsRef, newsList);
+    });
 
-    function applyMatchToBucket(bucket, gf, ga, isDoubleLoss = false) {
-      bucket.mp += 1; bucket.gf += gf; bucket.ga += ga;
-      if (isDoubleLoss) bucket.l += 1;
-      else if (gf > ga) { bucket.w += 1; bucket.pts += 3; }
-      else if (gf < ga) { bucket.l += 1; }
-      else { bucket.d += 1; bucket.pts += 1; }
-    }
-
-    function renderMatchHistoryByWeek() {
-      if (!matches.length) {
-        historyContainer.innerHTML = `<p class="empty-games">No matches recorded yet.</p>`;
-        return;
-      }
-      const grouped = new Map();
-      matches.forEach((m, idx) => {
-        const weekNum = Number.isInteger(m.week) ? m.week : Math.floor(idx / MATCHES_PER_WEEK) + 1;
-        if (!grouped.has(weekNum)) grouped.set(weekNum, []);
-        grouped.get(weekNum).push(m);
-      });
-      const weeks = Array.from(grouped.keys()).sort((a, b) => b - a);
-      historyContainer.innerHTML = weeks.map(w => {
-        const list = [...grouped.get(w)].reverse().map(m => {
-          const badge = m.doubleForfeit ? `<span class="forfeit-tag">DOUBLE LOSS (0-3)</span>` : "";
-          return `<li>${m.home} ${m.homeGoals} - ${m.awayGoals} ${m.away}${badge}</li>`;
-        }).join("");
-        return `<div class="mw-group"><div class="mw-title"><span>MATCH WEEK ${w}</span><span>${grouped.get(w).length} Matches</span></div><ul>${list}</ul></div>`;
-      }).join("");
-    }
-
-    function recalculateAndRender() {
-      teams = createFreshTeams();
-      matches.forEach(m => {
-        const home = teams.find(t => t.nation === m.home);
-        const away = teams.find(t => t.nation === m.away);
-        if (!home || !away) return;
-        const dbl = Boolean(m.doubleForfeit);
-        applyMatchToBucket(home.overall, m.homeGoals, m.awayGoals, dbl);
-        applyMatchToBucket(home.home, m.homeGoals, m.awayGoals, dbl);
-        applyMatchToBucket(away.overall, m.awayGoals, m.homeGoals, dbl);
-        applyMatchToBucket(away.away, m.awayGoals, m.homeGoals, dbl);
-        if (dbl) { home.form.push("L"); away.form.push("L"); }
-        else if (m.homeGoals > m.awayGoals) { home.form.push("W"); away.form.push("L"); }
-        else if (m.awayGoals > m.homeGoals) { home.form.push("L"); away.form.push("W"); }
-        else { home.form.push("D"); away.form.push("D"); }
-      });
-
-      const statKey = activeView === "form" ? "overall" : activeView;
-      teams.sort((a, b) => {
-        const sA = a[statKey], sB = b[statKey];
-        const gdA = sA.gf - sA.ga, gdB = sB.gf - sB.ga;
-        if (sB.pts !== sA.pts) return sB.pts - sA.pts;
-        if (gdB !== gdA) return gdB - gdA;
-        if (sB.gf !== sA.gf) return sB.gf - sA.gf;
-        return a.nation.localeCompare(b.nation);
-      });
-
-      tableHead.innerHTML = activeView === "form"
-        ? `<tr><th>#</th><th class="left">Nation / Player</th><th>MP</th><th>LAST 5</th><th>PTS</th></tr>`
-        : `<tr><th>#</th><th class="left">Nation / Player</th><th>MP</th><th>W</th><th>D</th><th>L</th><th>G</th><th>GD</th>${showWinRateCol ? "<th>WIN%</th>" : ""}<th>PTS</th></tr>`;
-
-      tableBody.innerHTML = "";
-      teams.forEach((t, i) => {
-        const rank = i + 1;
-        const s = t[statKey];
-        const gd = s.gf - s.ga;
-        const row = document.createElement("tr");
-        row.className = "team-row" + (rank <= 5 ? " zone-top5" : "");
-        const rankBadge = `<span class="rank-badge ${rank <= 5 ? "rank-top5" : ""}">${rank}.</span>`;
-        if (activeView === "form") {
-          const pills = t.form.slice(-5).map(r => `<span class="form-badge ${r === "W" ? "form-w" : r === "D" ? "form-d" : "form-l"}">${r}</span>`).join("");
-          row.innerHTML = `<td>${rankBadge}</td><td class="left"><span class="nation">${t.flag} ${t.nation}<span class="tap-hint">›</span></span><span class="player">${t.player}</span></td><td>${s.mp}</td><td><div class="form-pills">${pills || "—"}</div></td><td class="pts">${s.pts}</td>`;
-        } else {
-          const winPct = s.mp > 0 ? `${Math.round((s.w / s.mp) * 100)}%` : "0%";
-          row.innerHTML = `<td>${rankBadge}</td><td class="left"><span class="nation">${t.flag} ${t.nation}<span class="tap-hint">›</span></span><span class="player">${t.player}</span></td><td>${s.mp}</td><td>${s.w}</td><td>${s.d}</td><td>${s.l}</td><td class="goals-col">${s.gf}:${s.ga}</td><td class="${gd > 0 ? "gd-pos" : gd < 0 ? "gd-neg" : ""}">${gd > 0 ? "+" + gd : gd}</td>${showWinRateCol ? `<td>${winPct}</td>` : ""}<td class="pts">${s.pts}</td>`;
-        }
-        row.addEventListener("click", () => {
-          const teamGames = matches
-            .map((m, idx) => ({ ...m, weekNum: Number.isInteger(m.week) ? m.week : Math.floor(idx / MATCHES_PER_WEEK) + 1 }))
-            .filter(m => m.home === t.nation || m.away === t.nation)
-            .reverse();
-          modalTeamTitle.textContent = `${t.flag} ${t.nation}`;
-          modalTeamSub.textContent = `${t.player} • ${teamGames.length} Games Played`;
-          modalGamesList.innerHTML = teamGames.length ? teamGames.map(g => {
-            const isHome = g.home === t.nation;
-            const gf = isHome ? g.homeGoals : g.awayGoals;
-            const ga = isHome ? g.awayGoals : g.homeGoals;
-            const opp = getRosterInfo(isHome ? g.away : g.home);
-            const res = g.doubleForfeit || gf < ga ? "L" : gf > ga ? "W" : "D";
-            return `<div class="team-game-item"><div><span class="res-badge res-${res.toLowerCase()}">${res}</span> <strong>vs ${opp.flag} ${opp.nation}</strong> <span style="font-size:10px;color:#c4b5d6;">(MW ${g.weekNum})</span></div><div class="game-score">${gf} - ${ga}</div></div>`;
-          }).join("") : `<p class="empty-games">No matches played yet.</p>`;
-          teamModal.classList.add("open");
-        });
-        tableBody.appendChild(row);
-      });
-      renderMatchHistoryByWeek();
-      renderFixtures();
-    }
-
-    async function persistMatches(nextMatches) {
-      matches = Array.isArray(nextMatches) ? nextMatches : [];
-      saveLocalBackup();
-      recalculateAndRender();
-      if (matchesRef) {
-        try { await set(matchesRef, matches); setSyncStatus("Live across all phones", "live"); }
-        catch (e) { setSyncStatus("Sync error", "warn"); }
-      }
-    }
-
-    saveFixtureBtn.addEventListener("click", async () => {
-      if (fxHome.value === fxAway.value) { adminMsg.textContent = "Pick two different nations."; return; }
-      adminMsg.textContent = "";
+    saveFixtureBtn?.addEventListener("click", async () => {
+      if (fxHome.value === fxAway.value) { adminMsg.textContent = "Pick two different teams."; return; }
       const fxId = "fx_" + Date.now();
       const o1 = parseFloat(fxOdd1.value), ox = parseFloat(fxOddX.value), o2 = parseFloat(fxOdd2.value);
-      const hasCustom = Number.isFinite(o1) && Number.isFinite(ox) && Number.isFinite(o2) && o1 >= 1.01 && ox >= 1.01 && o2 >= 1.01;
-      const newFixture = { id: fxId, home: fxHome.value, away: fxAway.value, matchday: fxMatchday.value.trim() || "GROUP A", time: fxTime.value.trim() || "WAT", status: fxStatus.value, score: fxScore.value.trim() };
-      if (fxStatus.value === "ft") newFixture.finishedAt = Date.now();
-      const next = [...fixtures, newFixture];
-      if (hasCustom) {
-        oddsMap = { ...oddsMap, [fxId]: { "1": o1, "X": ox, "2": o2 } };
-        if (oddsRef) await set(oddsRef, oddsMap);
-      }
-      fixtures = next;
-      saveLocalBackup();
-      renderFixtures();
-      if (fixturesRef) await set(fixturesRef, next);
-      fxScore.value = ""; fxOdd1.value = ""; fxOddX.value = ""; fxOdd2.value = "";
-      adminModal.classList.remove("open");
-      switchPage("fixtures");
+      const newFx = { id: fxId, home: fxHome.value, away: fxAway.value, matchday: fxMatchday.value.trim() || "GROUP", time: fxTime.value.trim() || "WAT", status: fxStatus.value, score: fxScore.value.trim() };
+      if (fxStatus.value === "ft") newFx.finishedAt = Date.now();
+      if (o1 >= 1.01 && ox >= 1.01 && o2 >= 1.01) { oddsMap[fxId] = { "1": o1, "X": ox, "2": o2 }; if (oddsRef) await set(oddsRef, oddsMap); }
+      fixtures = [...fixtures, newFx];
+      saveLocalBackup(); renderFixtures();
+      if (fixturesRef) await set(fixturesRef, fixtures);
+      adminModal.classList.remove("open"); switchPage("fixtures");
     });
 
-    saveNewsBtn.addEventListener("click", async () => {
+    newsFileInput?.addEventListener("change", (e) => {
+      const f = e.target.files?.[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = (ev) => { uploadedPhotoBase64 = ev.target.result; newsPhotoPreview.src = uploadedPhotoBase64; newsPhotoPreview.style.display = "block"; };
+      r.readAsDataURL(f);
+    });
+
+    saveNewsBtn?.addEventListener("click", async () => {
       const headline = newsHeadline.value.trim();
-      if (!headline) { adminMsg.textContent = "Enter a news headline."; return; }
-      adminMsg.textContent = "";
-      const chosenImage = uploadedPhotoBase64 || newsImageUrl.value.trim() || "";
-      const next = [...newsList, {
-        id: "nw_" + Date.now(), headline, body: newsBody.value.trim(), flag: newsFlagPreset.value,
-        image: chosenImage, source: newsSource.value.trim() || "WC Desk",
-        timeLabel: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }), likes: 0, reactions: {}
-      }];
-      newsList = next;
-      saveLocalBackup();
-      renderNews();
-      if (newsRef) await set(newsRef, next);
-      newsHeadline.value = ""; newsBody.value = ""; newsImageUrl.value = ""; newsFileInput.value = ""; uploadedPhotoBase64 = ""; newsPhotoPreview.style.display = "none";
-      adminModal.classList.remove("open");
-      switchPage("news");
+      if (!headline) { adminMsg.textContent = "Enter a headline."; return; }
+      newsList = [...newsList, { id: "nw_" + Date.now(), headline, body: newsBody.value.trim(), flag: newsFlagPreset.value, image: uploadedPhotoBase64 || newsImageUrl.value.trim() || "", source: newsSource.value.trim() || "WC Desk", likes: 0 }];
+      saveLocalBackup(); renderNews();
+      if (newsRef) await set(newsRef, newsList);
+      newsHeadline.value = ""; newsBody.value = ""; uploadedPhotoBase64 = ""; newsPhotoPreview.style.display = "none";
+      adminModal.classList.remove("open"); switchPage("news");
     });
 
-    closeModalBtn.addEventListener("click", () => teamModal.classList.remove("open"));
-    teamModal.addEventListener("click", (e) => { if (e.target === teamModal) teamModal.classList.remove("open"); });
+    submitMatchBtn?.addEventListener("click", async () => {
+      const home = homeSelect.value, away = awaySelect.value;
+      const hg = parseInt(homeScoreInput.value, 10), ag = parseInt(awayScoreInput.value, 10);
+      if (home === away) { errorMsg.textContent = "Select two different teams."; return; }
+      if (isNaN(hg) || isNaN(ag) || hg < 0 || ag < 0) { errorMsg.textContent = "Enter valid scores."; return; }
+      errorMsg.textContent = "";
+      const entry = { home, away, homeGoals: hg, awayGoals: ag, finishedAt: Date.now() };
+      if (matchWeekSelect.value !== "auto") entry.week = parseInt(matchWeekSelect.value, 10);
+      matches = [...matches, entry];
+      saveLocalBackup(); recalculateAndRender();
+      if (matchesRef) await set(matchesRef, matches);
+      homeScoreInput.value = 0; awayScoreInput.value = 0;
+    });
 
-    function applyLockStateToUi() {
-      const wat = getWatTimeInfo();
-      const hardLocked = isHardLocked(wat);
-      const isElevenLocked = isElevenPmAutoLocked(wat);
-      const lockKey = isElevenLocked ? `${wat.dateKey}-${wat.minutesOfDay >= DAILY_LOCK_MINUTES ? "pm" : "am"}` : null;
-      if (lockKey !== lastLockWindowKey) { elevenPmCodeUnlocked = false; lastLockWindowKey = lockKey; }
-      document.querySelectorAll("[data-admin-action='true']").forEach(el => el.disabled = hardLocked);
+    undoBtn?.addEventListener("click", async () => {
+      if (!matches.length) return;
+      matches = matches.slice(0, -1);
+      saveLocalBackup(); recalculateAndRender();
+      if (matchesRef) await set(matchesRef, matches);
+    });
+    resetBtn?.addEventListener("click", async () => {
+      matches = [];
+      saveLocalBackup(); recalculateAndRender();
+      if (matchesRef) await set(matchesRef, matches);
+    });
+
+    function getWatInfo(now = new Date()) {
+      const parts = new Intl.DateTimeFormat("en-GB", { timeZone: WAT_TIMEZONE, year: "numeric", month: "2-digit", day: "2-digit", weekday: "short", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(now);
+      const m = {}; parts.forEach(p => { if (p.type !== "literal") m[p.type] = p.value; });
+      return { dateKey: `${m.year}-${m.month}-${m.day}`, weekday: m.weekday, minutes: Number(m.hour) * 60 + Number(m.minute) };
+    }
+
+    function applyLockState() {
+      const wat = getWatInfo();
+      const hardLocked = wat.weekday === "Thu" && wat.minutes < DAILY_UNLOCK_MINUTES;
+      const autoLocked = wat.minutes >= DAILY_LOCK_MINUTES || wat.minutes < DAILY_UNLOCK_MINUTES;
+      const key = autoLocked ? `${wat.dateKey}-${wat.minutes >= DAILY_LOCK_MINUTES ? "pm" : "am"}` : null;
+      if (key !== lastLockWindowKey) { elevenPmCodeUnlocked = false; lastLockWindowKey = key; }
+      document.querySelectorAll("[data-admin-action='true']").forEach(el => { el.disabled = hardLocked; });
       scheduleBanner.className = "schedule-banner";
       scheduleUpgradeLog.textContent = "";
       if (hardLocked) {
         scheduleBanner.classList.add("maintenance");
         scheduleBannerText.textContent = "🛠️ Thursday Maintenance (12:00 AM – 8:00 AM WAT): Hard-locked.";
-      } else if (isElevenLocked) {
+      } else if (autoLocked) {
         scheduleBanner.classList.add("locked");
-        scheduleBannerText.textContent = elevenPmCodeUnlocked
-          ? "🔓 11:00 PM WAT Auto-Lock Overridden."
-          : "🔒 Auto-Locked at 11:00 PM WAT (until 8:00 AM WAT): Use Special Code when saving.";
-      }
-      recalculateAndRender();
-    }
-
-    /* ===== CHAMPIONS LEAGUE MODULE ===== */
-    const CL_CLUBS = [
-      "Arsenal","Aston Villa","Liverpool","Man City","Man United","Barcelona","Real Madrid","Atlético Madrid",
-      "Villarreal","Real Betis","Inter","Milan","Napoli","Como","Roma","Bayern",
-      "Dortmund","RB Leipzig","Stuttgart","Paris","Lens","Lille","PSV","Club Brugge",
-      "Galatasaray","Fenerbahçe","Shakhtar Donetsk","Slavia Praha","LASK","Sabah","Viking","AEK Athens"
-    ];
-    const CL_GROUPS = "ABCDEFGH".split("");
-    const CL_PAIRS = [[0,1],[2,3],[0,2],[1,3],[0,3],[1,2]];
-    const CL_KR = [["r16","Round of 16",8],["qf","Quarter-finals",4],["sf","Semi-finals",2],["f","Final",1]];
-
-    const clRoot = document.getElementById("cl-root");
-    const swWc = document.getElementById("sw-wc");
-    const swCl = document.getElementById("sw-cl");
-
-    let cl = { req: {}, players: {}, meta: {}, res: {} };
-    let clView = "reg", clGrp = "A", clEdit = false, clMsg = "", clBusy = false;
-
-    const getClPath = () => `${getRoomBasePath(activeRoomCode)}/cl`;
-    const clEsc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-    const clP = (id) => { const p = id && cl.players ? cl.players[id] : null; return p ? { id, ...p } : { id, name: "?", club: "TBD" }; };
-    const clList = () => Object.entries(cl.players || {}).map(([id, p]) => ({ id, ...p }));
-    const hasGroups = () => { const g = cl.meta && cl.meta.groups; return !!(cl.meta && cl.meta.drawn && g && CL_GROUPS.every(L => Array.isArray(g[L]) && g[L].length === 4)); };
-
-    function clGate() {
-      if (isHardLocked()) { alert("Locked for Thursday maintenance."); return false; }
-      return verifyAdminPin();
-    }
-
-    function clMatch(L, i) {
-      const key = `g_${L}_${i}`;
-      const ids = cl.meta?.groups?.[L];
-      if (!Array.isArray(ids) || ids.length < 4) return { key, a: null, b: null, done: false };
-      const [ai, bi] = CL_PAIRS[i];
-      const a = ids[ai], b = ids[bi];
-      const r = cl.res?.[key];
-      if (r && Number.isInteger(r.h) && Number.isInteger(r.a)) return { key, a, b, h: r.h, g: r.a, done: true, saved: true };
-      const ao = !!clP(a).out, bo = !!clP(b).out;
-      if (ao && !bo) return { key, a, b, h: 0, g: 3, done: true, ff: true };
-      if (bo && !ao) return { key, a, b, h: 3, g: 0, done: true, ff: true };
-      return { key, a, b, done: false };
-    }
-
-    function clTable(L) {
-      const ids = cl.meta?.groups?.[L];
-      if (!Array.isArray(ids)) return [];
-      const t = {};
-      ids.forEach(id => { t[id] = { id, mp: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0 }; });
-      for (let i = 0; i < 6; i++) {
-        const m = clMatch(L, i);
-        if (!m.done || !t[m.a] || !t[m.b]) continue;
-        const A = t[m.a], B = t[m.b];
-        A.mp++; B.mp++; A.gf += m.h; A.ga += m.g; B.gf += m.g; B.ga += m.h;
-        if (m.h > m.g) { A.w++; A.pts += 3; B.l++; }
-        else if (m.h < m.g) { B.w++; B.pts += 3; A.l++; }
-        else { A.d++; B.d++; A.pts++; B.pts++; }
-      }
-      return Object.values(t).sort((x, y) => y.pts - x.pts || (y.gf - y.ga) - (x.gf - x.ga) || y.gf - x.gf || clP(x.id).club.localeCompare(clP(y.id).club));
-    }
-
-    function clGroupsDone() { return hasGroups() && CL_GROUPS.every(L => [0,1,2,3,4,5].every(i => clMatch(L, i).done)); }
-    function clTie(ri, i) {
-      const key = `k_${CL_KR[ri][0]}_${i}`;
-      let h = null, a = null;
-      if (ri === 0) {
-        const q = Math.floor(i / 2) * 2;
-        const w = i % 2 === 0 ? q : q + 1, r = i % 2 === 0 ? q + 1 : q;
-        h = clTable(CL_GROUPS[w])[0]?.id ?? null; a = clTable(CL_GROUPS[r])[1]?.id ?? null;
-      } else { h = clWin(ri - 1, 2 * i); a = clWin(ri - 1, 2 * i + 1); }
-      return { key, h, a };
-    }
-    function clWin(ri, i) {
-      const t = clTie(ri, i), r = cl.res?.[t.key];
-      if (!t.h || !t.a || !r || !Number.isInteger(r.h) || !Number.isInteger(r.a)) return null;
-      if (r.h > r.a) return t.h; if (r.a > r.h) return t.a;
-      return r.p === "h" ? t.h : r.p === "a" ? t.a : null;
-    }
-
-    function clRow(key, a, b, sc, ko, ff, hasSaved) {
-      const A = clP(a), B = clP(b);
-      let mid = sc ? `<b>${sc.h} - ${sc.a}</b>` : "vs";
-      if (sc && ff) mid += `<i>forfeit</i>`;
-      if (sc && sc.p) mid += `<i>pens: ${clEsc(clP(sc.p === "h" ? a : b).club)}</i>`;
-      let ed = "";
-      if (clEdit) {
-        const r = sc || {};
-        ed = `<div class="ed"><input class="n" type="number" min="0" id="i_${key}_h" value="${r.h ?? ""}"> - <input class="n" type="number" min="0" id="i_${key}_a" value="${r.a ?? ""}">${ko ? `<select id="i_${key}_p"><option value="">pens winner</option><option value="h" ${r.p === "h" ? "selected" : ""}>${clEsc(A.club)}</option><option value="a" ${r.p === "a" ? "selected" : ""}>${clEsc(B.club)}</option></select>` : ""}<button type="button" class="sm" data-act="save" data-key="${key}" data-ko="${ko ? 1 : 0}" ${clBusy ? "disabled" : ""}>Save</button>${hasSaved ? `<button type="button" class="sm" data-act="clear" data-key="${key}" ${clBusy ? "disabled" : ""}>Clear</button>` : ""}</div>`;
-      }
-      return `<div class="tie"><div class="tl"><span>${clEsc(A.club)}<i>${clEsc(A.name)}</i></span><span style="text-align:center">${mid}</span><span style="text-align:right">${clEsc(B.club)}<i>${clEsc(B.name)}</i></span></div>${ed}</div>`;
-    }
-
-    function clRegView(drawn) {
-      const ps = clList(), reqs = Object.entries(cl.req || {});
-      let h = `<div class="box"><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px"><b>Clubs filled</b><span>${ps.length} / ${CL_CLUBS.length}</span></div><div class="trk"><b style="width:${Math.round(ps.length / CL_CLUBS.length * 100)}%"></b></div></div>`;
-      if (!drawn) h += `<div class="box"><b style="font-size:13px">Request to join</b><div style="display:flex;gap:6px;margin-top:7px"><input id="cl-name" type="text" maxlength="24" placeholder="Your name or handle" style="flex:1;min-width:0"><button type="button" class="sm" data-act="req" ${clBusy ? "disabled" : ""}>Request</button></div></div>`;
-      if (clMsg) h += `<div class="mut" style="font-size:12px;margin:0 0 8px">${clEsc(clMsg)}</div>`;
-      if (reqs.length && !drawn) {
-        h += `<div class="box"><b style="font-size:13px">Pending requests</b> <span class="mut" style="font-size:11px">(host PIN)</span>`;
-        reqs.forEach(([id, r]) => { h += `<div class="row"><span>${clEsc(r.name)}</span><span style="display:flex;gap:5px"><button type="button" class="sm" data-act="accept" data-id="${id}" ${clBusy ? "disabled" : ""}>Accept</button><button type="button" class="sm" data-act="reject" data-id="${id}" ${clBusy ? "disabled" : ""}>Reject</button></span></div>`; });
-        h += `</div>`;
-      }
-      h += `<div class="box"><b style="font-size:13px">Players and clubs</b>`;
-      if (!ps.length) h += `<div class="mut" style="padding:8px 0;font-size:12px">No players yet.</div>`;
-      ps.forEach(p => { h += `<div class="row"><span>${clEsc(p.name)}${p.out ? ' <span class="mut">(out)</span>' : ""}</span><span style="display:flex;align-items:center;gap:8px"><span class="mut" style="font-size:12px">${clEsc(p.club)}</span>${p.out ? "" : `<button type="button" class="sm" data-act="out" data-id="${p.id}" ${clBusy ? "disabled" : ""}>Knock out</button>`}</span></div>`; });
-      h += `</div>`;
-      if (!drawn && ps.length === CL_CLUBS.length) h += `<button type="button" class="big" data-act="draw" ${clBusy ? "disabled" : ""}>Draw groups</button>`;
-      return h;
-    }
-
-    function clGrpView() {
-      let h = `<div class="chips">` + CL_GROUPS.map(L => `<button type="button" class="sm ${L === clGrp ? "on" : ""}" data-g="${L}">Group ${L}</button>`).join("") + `</div>`;
-      h += `<div class="box" style="padding:0;overflow:hidden"><table><thead><tr><th>#</th><th class="l">Club</th><th>MP</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>PTS</th></tr></thead><tbody>`;
-      clTable(clGrp).forEach((r, i) => {
-        const p = clP(r.id), gd = r.gf - r.ga;
-        h += `<tr class="${i < 2 ? "q" : ""}"><td>${i + 1}</td><td class="l">${clEsc(p.club)}<i>${clEsc(p.name)}</i></td><td>${r.mp}</td><td>${r.w}</td><td>${r.d}</td><td>${r.l}</td><td>${gd > 0 ? "+" + gd : gd}</td><td><b>${r.pts}</b></td></tr>`;
-      });
-      h += `</tbody></table><div class="mut" style="font-size:11px;padding:8px 10px">Top 2 go to the Round of 16.</div></div><div class="hh">Group games</div>`;
-      for (let i = 0; i < 6; i++) {
-        const m = clMatch(clGrp, i), saved = cl.res?.[m.key] || null;
-        h += clRow(m.key, m.a, m.b, m.done ? { h: m.h, a: m.g, p: null } : saved, false, m.ff, !!saved);
-      }
-      return h;
-    }
-
-    function clKoView(done) {
-      if (!done) return `<div class="box mut" style="font-size:13px">Knockouts open when every group game has been played.</div>`;
-      let h = "";
-      CL_KR.forEach((rd, ri) => {
-        h += `<div class="hh" style="margin-top:${ri ? 12 : 0}px">${rd[1]}</div>`;
-        for (let i = 0; i < rd[2]; i++) {
-          const t = clTie(ri, i), saved = cl.res?.[t.key] || null;
-          if (t.h && t.a) h += clRow(t.key, t.h, t.a, saved, true, false, !!saved);
-          else h += `<div class="tie mut">Waiting for earlier round</div>`;
-        }
-      });
-      return h;
-    }
-
-    function renderCL() {
-      if (!clRoot || clRoot.style.display === "none") return;
-      const drawn = hasGroups(), done = drawn && clGroupsDone(), champ = done ? clWin(3, 0) : null;
-      const stg = champ ? 3 : done ? 2 : drawn ? 1 : 0, fill = [0, 34, 67, 100][stg];
-      const stageName = ["Registration", "Group stage", "Knockouts", "Final played"][stg];
-      let h = `
-        <div class="cl-topbar">
-          <button type="button" class="cl-back-btn" data-act="back">← Back</button>
-          <span class="cl-topbar-title">SOFASCORE • UCL 2026/2027</span>
-        </div>
-        <div class="cl">
-        <div class="cl-audio-bar">
-          <div class="cl-audio-top"><strong style="font-size:12px;">🎵 UCL Anthem</strong><span id="cl-audio-status" class="cl-audio-status"></span></div>
-          <div class="cl-audio-controls">
-            <button type="button" class="sm" id="cl-audio-toggle">▶ Play</button>
-            <button type="button" class="sm" id="cl-audio-restart">⏮ Restart</button>
-            <button type="button" class="sm" id="cl-audio-mute">🔊 Mute</button>
-          </div>
-        </div>
-        <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px"><span style="width:26px;height:16px;background:#3b4fb8;border-radius:2px;display:inline-block"></span><span class="mut" style="letter-spacing:1px;font-size:13px">EUROPE</span></div>
-        <div style="display:flex;gap:14px;align-items:center;margin-bottom:14px"><div style="width:62px;height:62px;border-radius:14px;background:#fff;color:#0b1e2b;display:flex;align-items:center;justify-content:center;font-size:34px;flex-shrink:0">⚽</div><div><div style="font-size:21px;font-weight:600;line-height:1.15">UEFA Champions League</div><div style="font-size:14px;font-weight:600;margin-top:6px">2026/2027 ▾</div><div style="font-size:14px;font-weight:600;margin-top:3px">${stageName} ▾</div></div></div>
-        <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px"><span class="dot" style="background:#eceef0"></span><div class="trk"><b style="width:${Math.min(100, fill * 2)}%"></b></div><span class="dot" style="background:${stg >= 1 ? "#eceef0" : "#26394a"}"></span><div class="trk"><b style="width:${Math.max(0, Math.min(100, (fill - 34) * 3))}%"></b></div><span class="dot" style="background:${stg >= 3 ? "#eceef0" : "#26394a"};width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:13px">🏆</span></div>
-        <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:600;margin-bottom:12px"><span>Join</span><span>Groups</span><span>Final</span></div>`;
-      if (champ) h += `<div class="box" style="text-align:center"><div class="mut" style="font-size:12px">Champion</div><div style="font-size:18px;font-weight:600">🏆 ${clEsc(clP(champ).club)}</div><i>${clEsc(clP(champ).name)}</i></div>`;
-      h += `<div style="display:flex;gap:5px;margin-bottom:10px">` + [["reg", "Join"], ["grp", "Groups"], ["ko", "Knockouts"]].map(([k, t]) => `<button type="button" class="sm ${clView === k ? "on" : ""}" data-view="${k}" style="flex:1">${t}</button>`).join("") + `</div>`;
-      if (clView === "reg") h += clRegView(drawn);
-      else if (!drawn) h += `<div class="box mut" style="font-size:13px">Groups appear after the host draws them.</div>`;
-      else h += clView === "grp" ? clGrpView() : clKoView(done);
-      h += `<div style="display:flex;gap:6px;margin-top:10px"><button type="button" class="sm" data-act="edit" style="flex:1">${clEdit ? "Done editing" : "Host: edit scores"}</button><button type="button" class="sm" data-act="reset" ${clBusy ? "disabled" : ""}>Reset</button></div></div>`;
-      clRoot.innerHTML = h;
-
-      document.getElementById("cl-audio-toggle")?.addEventListener("click", () => { if (clAudio.playing) stopClMusic(); else startClMusic(); });
-      document.getElementById("cl-audio-restart")?.addEventListener("click", () => restartClMusic());
-      document.getElementById("cl-audio-mute")?.addEventListener("click", () => {
-        clAudio.muted = !clAudio.muted;
-        if (uclAudioEl) uclAudioEl.muted = clAudio.muted;
-        updateClAudioUi();
-      });
-      updateClAudioUi();
-    }
-
-    async function clAct(b) {
-      const d = b.dataset, clPath = getClPath(), root = ref(db, clPath);
-      if (d.act === "back") {
-        stopClMusic();
-        if (window.history.state && window.history.state.efwcCl) window.history.back();
-        else showCL(false);
-        return;
-      }
-      let reqName = "", savePayload = null;
-      if (d.act === "req") {
-        reqName = (document.getElementById("cl-name")?.value || "").trim().slice(0, 24);
-        if (!reqName) { clMsg = "Enter a name or handle first."; renderCL(); return; }
-        if (cl.meta?.drawn) { clMsg = "Registration is closed."; renderCL(); return; }
-      } else if (d.act === "save") {
-        const k = d.key, ko = d.ko === "1";
-        const h = parseInt(document.getElementById(`i_${k}_h`)?.value ?? "", 10);
-        const a = parseInt(document.getElementById(`i_${k}_a`)?.value ?? "", 10);
-        const p = document.getElementById(`i_${k}_p`)?.value ?? "";
-        if (!Number.isInteger(h) || !Number.isInteger(a) || h < 0 || a < 0) { alert("Enter valid scores."); return; }
-        if (ko && h === a && !p) { alert("Level score: pick the penalty winner."); return; }
-        savePayload = { k, ko, val: ko && h === a ? { h, a, p } : { h, a } };
-      }
-
-      clBusy = true; renderCL();
-      try {
-        if (d.act === "req") { await push(ref(db, clPath + "/req"), { name: reqName, ts: Date.now() }); clMsg = "Request sent. Waiting for host approval."; }
-        else if (d.act === "accept") {
-          if (!clGate()) return;
-          const r = cl.req?.[d.id]; if (!r) return;
-          const used = new Set(clList().map(p => p.club));
-          const free = CL_CLUBS.filter(c => !used.has(c));
-          if (!free.length) { clMsg = "All clubs are taken."; return; }
-          const club = free[Math.floor(Math.random() * free.length)];
-          await update(root, { ["players/" + d.id]: { name: r.name, club }, ["req/" + d.id]: null });
-          clMsg = `${r.name} was given ${club}.`;
-        } else if (d.act === "reject") { if (!clGate()) return; await remove(ref(db, clPath + "/req/" + d.id)); clMsg = "Request rejected."; }
-        else if (d.act === "out") {
-          if (!clGate() || !confirm("Knock this player out?")) return;
-          if (cl.meta?.drawn) await update(root, { ["players/" + d.id + "/out"]: true });
-          else await remove(ref(db, clPath + "/players/" + d.id));
-        } else if (d.act === "draw") {
-          const ids = clList().map(p => p.id);
-          if (ids.length !== CL_CLUBS.length || cl.meta?.drawn) return;
-          if (!clGate()) return;
-          for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; }
-          const groups = {}; CL_GROUPS.forEach((L, i) => { groups[L] = ids.slice(i * 4, i * 4 + 4); });
-          await set(ref(db, clPath + "/meta"), { drawn: true, groups }); clView = "grp";
-        } else if (d.act === "edit") { clEdit = clEdit ? false : clGate(); }
-        else if (d.act === "reset") { if (!clGate() || !confirm("Reset the whole Champions League?")) return; await set(root, null); clEdit = false; clView = "reg"; }
-        else if (d.act === "save" && savePayload) { if (!clGate()) return; await set(ref(db, clPath + "/res/" + savePayload.k), savePayload.val); }
-        else if (d.act === "clear") { if (!clGate() || !confirm("Clear this saved score?")) return; await remove(ref(db, clPath + "/res/" + d.key)); }
-      } finally { clBusy = false; renderCL(); }
-    }
-
-    function showCL(on, opts = {}) {
-      isClFullscreen = Boolean(on);
-      document.body.classList.toggle("in-cl", isClFullscreen);
-      document.querySelectorAll("#standings-page > section.wc-sec").forEach(s => { s.style.display = on ? "none" : ""; });
-      clRoot.style.display = on ? "block" : "none";
-      swWc.classList.toggle("on", !on); swCl.classList.toggle("on", on);
-      if (!opts.skipHistory) syncHistoryState(isClFullscreen);
-      if (on) { switchPage("standings"); renderCL(); window.scrollTo({ top: 0, behavior: "instant" }); startClMusic(); }
-      else { stopClMusic(); }
-    }
-
-    swWc.addEventListener("click", () => showCL(false));
-    swCl.addEventListener("click", () => showCL(true));
-
-    clRoot.addEventListener("click", (e) => {
-      const b = e.target.closest("[data-act],[data-view],[data-g]");
-      if (!b) return;
-      if (b.dataset.act === "back") { stopClMusic(); if (window.history.state && window.history.state.efwcCl) window.history.back(); else showCL(false); return; }
-      if (b.dataset.view) { clView = b.dataset.view; renderCL(); return; }
-      if (b.dataset.g) { clGrp = b.dataset.g; renderCL(); return; }
-      if (!db) { clMsg = "Not connected. Reload the page."; renderCL(); return; }
-      clAct(b).catch(() => { clMsg = "Could not save. Check your connection or Firebase rules."; clBusy = false; renderCL(); });
-    });
-
-    function initFirebaseSync() {
-      loadLocalBackup();
-      renderFixtures();
-      renderNews();
-      recalculateAndRender();
-      try {
-        const app = initializeApp(firebaseConfig);
-        db = getDatabase(app);
-        setSyncStatus("Ready — enter code", "live");
-        if (activeRoomCode) {
-          joinTournamentRoom(activeRoomCode);
-        } else {
-          showCodeGate("enter");
-        }
-      } catch (err) {
-        setSyncStatus("Local fallback — Firebase unavailable", "warn");
+        scheduleBannerText.textContent = elevenPmCodeUnlocked ? "🔓 11:00 PM WAT Lock Overridden." : "🔒 Auto-Locked at 11:00 PM WAT (until 8:00 AM WAT): Unplayed fixtures forfeit 0-3.";
       }
     }
 
-    submitMatchBtn.addEventListener("click", async () => {
-      if (isHardLocked()) { errorMsg.textContent = "Table is locked for Thursday maintenance."; return; }
-      const home = homeSelect.value, away = awaySelect.value;
-      const hGoals = parseInt(homeScoreInput.value, 10), aGoals = parseInt(awayScoreInput.value, 10);
-      if (home === away) { errorMsg.textContent = "Select two different nations."; return; }
-      if (isNaN(hGoals) || isNaN(aGoals) || hGoals < 0 || aGoals < 0) { errorMsg.textContent = "Enter valid goal numbers."; return; }
-      errorMsg.textContent = "";
-      const finishedAt = Date.now();
-      const entry = { home, away, homeGoals: hGoals, awayGoals: aGoals, dateKey: getWatTimeInfo().dateKey, finishedAt };
-      if (matchWeekSelect.value !== "auto") entry.week = parseInt(matchWeekSelect.value, 10);
-
-      let fixtureUpdated = false;
-      const updatedFixtures = fixtures.map((fx) => {
-        const sameOrder = fx.home === home && fx.away === away;
-        const flippedOrder = fx.home === away && fx.away === home;
-        if (sameOrder || flippedOrder) {
-          fixtureUpdated = true;
-          return { ...fx, status: "ft", score: sameOrder ? `${hGoals}-${aGoals}` : `${aGoals}-${hGoals}`, finishedAt };
-        }
-        return fx;
-      });
-      if (fixtureUpdated) {
-        fixtures = updatedFixtures;
-        if (fixturesRef) { try { await set(fixturesRef, updatedFixtures); } catch (e) {} }
-      }
-      homeScoreInput.value = 0; awayScoreInput.value = 0;
-      await persistMatches([...matches, entry]);
-    });
-
-    undoBtn.addEventListener("click", async () => { if (matches.length) await persistMatches(matches.slice(0, -1)); });
-    resetBtn.addEventListener("click", async () => { await persistMatches([]); });
+    async function runForfeits(previewOnly = false) {
+      const candidates = fixtures.filter(fx => fx.status !== "ft" && fx.home && fx.away && fx.home !== fx.away);
+      if (previewOnly) { adminMsg.textContent = candidates.length ? `Eligible: ${candidates.map(c => `${c.home} vs ${c.away}`).join(", ")}` : "No unplayed fixtures to forfeit."; return; }
+      if (!candidates.length) { adminMsg.textContent = "No unplayed fixtures to forfeit."; return; }
+      const entries = candidates.map(fx => ({ fixtureId: fx.id, home: fx.home, away: fx.away, homeGoals: 0, awayGoals: 3, doubleForfeit: true, finishedAt: Date.now() }));
+      fixtures = fixtures.map(fx => candidates.some(c => c.id === fx.id) ? { ...fx, status: "ft", score: "0-3 (FF)", finishedAt: Date.now() } : fx);
+      matches = [...matches, ...entries];
+      saveLocalBackup(); recalculateAndRender();
+      if (fixturesRef) await set(fixturesRef, fixtures);
+      if (matchesRef) await set(matchesRef, matches);
+      adminMsg.textContent = `Applied ${entries.length} 0-3 forfeit(s).`;
+    }
+    previewForfeitBtn?.addEventListener("click", () => runForfeits(true));
+    runForfeitBtn?.addEventListener("click", () => runForfeits(false));
 
     document.addEventListener("click", (e) => {
       const btn = e.target.closest("button");
       if (!btn) return;
-      const label = btn.textContent.trim().toLowerCase();
-      if (label.includes("update standings") || label === "reset" || label.includes("undo last")) {
-        const wat = getWatTimeInfo();
-        if (isHardLocked(wat)) { e.stopImmediatePropagation(); e.preventDefault(); alert("Hard-locked during Thursday maintenance."); return; }
-        if (isElevenPmAutoLocked(wat) && !elevenPmCodeUnlocked) {
-          const code = prompt("Auto-locked at 11:00 PM WAT. Enter Special Override Code:");
-          if (code && code.trim() === ELEVEN_OCLOCK_CODE) { elevenPmCodeUnlocked = true; applyLockStateToUi(); }
+      if (btn.id === "submit-match-btn" || btn.id === "reset-btn" || btn.id === "undo-btn") {
+        const wat = getWatInfo();
+        if (wat.weekday === "Thu" && wat.minutes < DAILY_UNLOCK_MINUTES) { e.stopImmediatePropagation(); e.preventDefault(); return; }
+        const autoLocked = wat.minutes >= DAILY_LOCK_MINUTES || wat.minutes < DAILY_UNLOCK_MINUTES;
+        if (autoLocked && !elevenPmCodeUnlocked) {
+          const code = prompt("Auto-locked at 11:00 PM WAT. Enter Override Code:");
+          if (code && code.trim() === ELEVEN_OCLOCK_CODE) elevenPmCodeUnlocked = true;
           else { e.stopImmediatePropagation(); e.preventDefault(); return; }
         }
         if (!verifyAdminPin()) { e.stopImmediatePropagation(); e.preventDefault(); }
       }
     }, true);
 
-    populateDropdowns();
-    initFirebaseSync();
-    applyLockStateToUi();
-    if (window.location.hash === "#cl" || (window.history.state && window.history.state.efwcCl)) showCL(true, { skipHistory: true });
-    setInterval(applyLockStateToUi, 15000);
-  </script>
+    closeModalBtn?.addEventListener("click", () => teamModal.classList.remove("open"));
+    teamModal?.addEventListener("click", (e) => { if (e.target === teamModal) teamModal.classList.remove("open"); });
 
-  <style>
-    #next-song{display:none;position:fixed;right:16px;bottom:30px;z-index:999;padding:14px 20px;background:#facc15;color:#000;border-radius:30px}
-    body.in-cl #next-song{display:block}
-  </style>
-  <button id="next-song" type="button">⏭ Next Song</button>
-  <script>
-    const list = ["anthem.mp3","Song2.mp3","Song3.m4a","Song4.mp3"];
-    let n = 0;
-    const player = document.getElementById("ucl-anthem-audio");
-    player.loop = false;
-    function next() { n = (n + 1) % list.length; player.src = list[n]; player.play(); }
-    player.addEventListener("ended", next);
-    document.getElementById("next-song").addEventListener("click", next);
+    function initApp() {
+      populateDropdowns();
+      loadLocalBackup();
+      syncRoleBadgeUi();
+      recalculateAndRender();
+      renderNews();
+      applyLockState();
+      try {
+        const app = initializeApp(firebaseConfig);
+        db = getDatabase(app);
+        setSyncStatus("Ready — enter code", "live");
+        const saved = readDeviceSession();
+        if (saved.roomCode) joinTournamentRoom(saved.roomCode, { role: saved.role, silentRestore: true });
+        else showCodeGate("enter", "", "participant");
+      } catch (e) {
+        setSyncStatus("Local fallback", "warn");
+      }
+    }
+
+    initApp();
+    setInterval(applyLockState, 15000);
   </script>
 </body>
 </html>
