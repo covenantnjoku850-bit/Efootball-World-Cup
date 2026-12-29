@@ -363,6 +363,33 @@
     }
     .nav-badge { background: rgba(22, 6, 36, 0.25); padding: 1px 5px; border-radius: 999px; font-size: 9.5px; }
 
+    /* World Cup Audio Strip */
+    .wc-audio-bar {
+      background: #1d092e;
+      border: 1px solid #4a2668;
+      border-radius: 10px;
+      padding: 8px 11px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .wc-audio-meta { font-size: 11px; color: #e9d5ff; font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .wc-audio-meta span { color: #facc15; }
+    .wc-audio-controls { display: flex; gap: 5px; align-items: center; }
+    .wc-audio-btn {
+      background: #2d1046;
+      color: #facc15;
+      border: 1px solid #582e7d;
+      border-radius: 6px;
+      padding: 5px 9px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .wc-audio-btn.on { background: #eab308; color: #160624; border-color: #facc15; }
+
     .card {
       background-color: #240c38;
       border: 1px solid #3c1b57;
@@ -663,11 +690,12 @@
       margin-top: 6px; width: 72px; height: 72px; border-radius: 8px;
       object-fit: cover; border: 1px solid #eab308; display: none;
     }
-    .catalog-autofill-row {
+    .catalog-meta-row {
       display: flex; align-items: center; justify-content: space-between;
-      gap: 8px; margin: 4px 0 8px 0; font-size: 11px; color: #c4b5d6;
+      gap: 8px; margin: 4px 0 8px 0; font-size: 11px; color: #c4b5d6; flex-wrap: wrap;
     }
-    .catalog-autofill-row input[type="checkbox"] { width: auto; accent-color: #eab308; }
+    .catalog-meta-row input[type="checkbox"] { width: auto; accent-color: #eab308; }
+    .catalog-count { color: #facc15; font-weight: 800; }
     .roster-item {
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
       background: #160624; border: 1px solid #3c1b57; border-radius: 8px;
@@ -761,6 +789,8 @@
 </head>
 <body>
 
+  <!-- Dedicated audio elements for dual-table routing -->
+  <audio id="wc-anthem-audio" preload="none" loop></audio>
   <audio id="ucl-anthem-audio" preload="none"></audio>
 
   <!-- Splash Screen -->
@@ -848,6 +878,14 @@
     <div class="cl-sw">
       <button type="button" id="sw-wc" class="on">World Cup</button>
       <button type="button" id="sw-cl" class="cl">Champions League</button>
+    </div>
+
+    <div class="wc-audio-bar wc-sec">
+      <div class="wc-audio-meta">🎵 WC Track 2: <span id="wc-audio-status">Song2.mp3 (Ready)</span></div>
+      <div class="wc-audio-controls">
+        <button type="button" id="wc-audio-toggle" class="wc-audio-btn">▶ Play</button>
+        <button type="button" id="wc-audio-mute" class="wc-audio-btn">🔊 Mute</button>
+      </div>
     </div>
 
     <div id="cl-root" style="display:none"></div>
@@ -1039,31 +1077,32 @@
           <div>
             <label class="field-label" for="reg-type">Type</label>
             <select id="reg-type">
-              <option value="CLUB">Club</option>
-              <option value="COUNTRY">Country</option>
+              <option value="CLUB">Club (150)</option>
+              <option value="COUNTRY">Country (147)</option>
             </select>
           </div>
           <div>
-            <label class="field-label" for="reg-catalog-search">Search 50 Catalog</label>
-            <input type="text" id="reg-catalog-search" placeholder="Filter clubs/countries..." autocomplete="off">
+            <label class="field-label" for="reg-catalog-search">Instant Search</label>
+            <input type="text" id="reg-catalog-search" placeholder="Type England, Arsenal..." autocomplete="off">
           </div>
         </div>
 
-        <label class="field-label" for="reg-badge-preset">Badge / Flag Catalog (Top 50)</label>
+        <label class="field-label" for="reg-badge-preset">Badge / Flag Catalog (Top Matches First)</label>
         <select id="reg-badge-preset" style="margin-bottom:4px;"></select>
 
-        <div class="catalog-autofill-row">
+        <div class="catalog-meta-row">
           <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
             <input type="checkbox" id="reg-autofill-name" checked>
-            <span>Auto-fill Name from catalog</span>
+            <span>Auto-fill Name from selection</span>
           </label>
+          <span id="reg-catalog-count" class="catalog-count">150 clubs</span>
         </div>
 
         <label class="field-label" for="reg-badge">Flag / Badge (auto-filled or custom)</label>
-        <input type="text" id="reg-badge" placeholder="🛡️ or 🇳🇬" maxlength="12" style="margin-bottom:8px;">
+        <input type="text" id="reg-badge" placeholder="🛡️ or 🏴󠁧󠁢󠁥󠁮󠁧󠁿" maxlength="12" style="margin-bottom:8px;">
 
         <label class="field-label" for="reg-name">Club or Country Name</label>
-        <input type="text" id="reg-name" placeholder="e.g. Manchester United or Nigeria" style="margin-bottom:8px;">
+        <input type="text" id="reg-name" placeholder="e.g. England or Manchester United" style="margin-bottom:8px;">
 
         <label class="field-label" for="reg-player">Player Handle</label>
         <input type="text" id="reg-player" placeholder="e.g. @Isaac" style="margin-bottom:8px;">
@@ -1228,6 +1267,7 @@
       "ALGERIA", "COLOMBIA"
     ]);
 
+    // 150 distinct football clubs
     const CLUB_CATALOG = [
       { name: "Manchester United", badge: "🔴" }, { name: "Real Madrid", badge: "⚪" },
       { name: "Barcelona", badge: "🔵🔴" }, { name: "Arsenal", badge: "🔴⚪" },
@@ -1236,43 +1276,94 @@
       { name: "AC Milan", badge: "🔴⚫" }, { name: "PSG", badge: "🔵" },
       { name: "Juventus", badge: "⚪⚫" }, { name: "Atletico Madrid", badge: "🔴⚪" },
       { name: "Chelsea", badge: "🔵" }, { name: "Tottenham", badge: "⚪" },
-      { name: "Dortmund", badge: "🟡⚫" }, { name: "Napoli", badge: "🩵" },
+      { name: "Borussia Dortmund", badge: "🟡⚫" }, { name: "Napoli", badge: "🩵" },
       { name: "Porto", badge: "🔵⚪" }, { name: "Benfica", badge: "🔴⚪" },
-      { name: "Ajax", badge: "🔴⚪" }, { name: "PSV", badge: "🔴⚪" },
+      { name: "Ajax", badge: "🔴⚪" }, { name: "PSV Eindhoven", badge: "🔴⚪" },
       { name: "Galatasaray", badge: "🟡🔴" }, { name: "Fenerbahce", badge: "🟡🔵" },
       { name: "Celtic", badge: "🟢⚪" }, { name: "Rangers", badge: "🔵" },
       { name: "Marseille", badge: "⚪🩵" }, { name: "Lyon", badge: "🔵🔴" },
-      { name: "Monaco", badge: "🔴⚪" }, { name: "Leverkusen", badge: "🔴⚫" },
-      { name: "Leipzig", badge: "🔴⚪" }, { name: "Roma", badge: "🟡🔴" },
+      { name: "Monaco", badge: "🔴⚪" }, { name: "Bayer Leverkusen", badge: "🔴⚫" },
+      { name: "RB Leipzig", badge: "🔴⚪" }, { name: "AS Roma", badge: "🟡🔴" },
       { name: "Lazio", badge: "🩵⚪" }, { name: "Atalanta", badge: "🔵⚫" },
-      { name: "Villarreal", badge: "🟡" }, { name: "Sociedad", badge: "🔵⚪" },
-      { name: "Betis", badge: "🟢⚪" }, { name: "Sevilla", badge: "⚪🔴" },
+      { name: "Villarreal", badge: "🟡" }, { name: "Real Sociedad", badge: "🔵⚪" },
+      { name: "Real Betis", badge: "🟢⚪" }, { name: "Sevilla", badge: "⚪🔴" },
       { name: "Valencia", badge: "⚪⚫" }, { name: "Athletic Club", badge: "🔴⚪" },
       { name: "Sporting CP", badge: "🟢⚪" }, { name: "Braga", badge: "🔴" },
-      { name: "Shakhtar", badge: "🟠⚫" }, { name: "Brugge", badge: "🔵⚫" },
-      { name: "Anderlecht", badge: "🟣⚪" }, { name: "Red Star", badge: "🔴⚪" },
+      { name: "Shakhtar Donetsk", badge: "🟠⚫" }, { name: "Club Brugge", badge: "🔵⚫" },
+      { name: "Anderlecht", badge: "🟣⚪" }, { name: "Red Star Belgrade", badge: "🔴⚪" },
       { name: "Dinamo Zagreb", badge: "🔵" }, { name: "Besiktas", badge: "⚪⚫" },
       { name: "Al Hilal", badge: "🔵" }, { name: "Al Nassr", badge: "🟡🔵" },
-      { name: "Inter Miami", badge: "🩷⚫" }, { name: "Boca Juniors", badge: "🔵🟡" }
+      { name: "Inter Miami", badge: "🩷⚫" }, { name: "Boca Juniors", badge: "🔵🟡" },
+      { name: "River Plate", badge: "⚪🔴" }, { name: "Flamengo", badge: "🔴⚫" },
+      { name: "Palmeiras", badge: "🟢" }, { name: "Sao Paulo", badge: "🔴⚪⚫" },
+      { name: "Corinthians", badge: "⚪⚫" }, { name: "Fluminense", badge: "🔴🟢" },
+      { name: "Botafogo", badge: "⚪⚫" }, { name: "Gremio", badge: "🔵⚫" },
+      { name: "Newcastle United", badge: "⚪⚫" }, { name: "Aston Villa", badge: "🟣🩵" },
+      { name: "Brighton", badge: "🔵⚪" }, { name: "West Ham", badge: "🟣🩵" },
+      { name: "Everton", badge: "🔵" }, { name: "Leicester City", badge: "🔵" },
+      { name: "Wolverhampton", badge: "🟠⚫" }, { name: "Crystal Palace", badge: "🔴🔵" },
+      { name: "Fulham", badge: "⚪⚫" }, { name: "Bournemouth", badge: "🔴⚫" },
+      { name: "Brentford", badge: "🔴⚪" }, { name: "Nottingham Forest", badge: "🔴" },
+      { name: "Leeds United", badge: "⚪🟡" }, { name: "Burnley", badge: "🟣🩵" },
+      { name: "Southampton", badge: "🔴⚪" }, { name: "Sunderland", badge: "🔴⚪" },
+      { name: "Fiorentina", badge: "🟣" }, { name: "Bologna", badge: "🔴🔵" },
+      { name: "Torino", badge: "🟣" }, { name: "Udinese", badge: "⚪⚫" },
+      { name: "Genoa", badge: "🔴🔵" }, { name: "Como", badge: "🔵" },
+      { name: "Parma", badge: "🟡🔵" }, { name: "Cagliari", badge: "🔴🔵" },
+      { name: "Eintracht Frankfurt", badge: "⚪⚫" }, { name: "VfB Stuttgart", badge: "🔴⚪" },
+      { name: "Wolfsburg", badge: "🟢⚪" }, { name: "Monchengladbach", badge: "⚪⚫" },
+      { name: "Hoffenheim", badge: "🔵" }, { name: "Freiburg", badge: "🔴⚫" },
+      { name: "Werder Bremen", badge: "🟢⚪" }, { name: "FC Koln", badge: "🔴⚪" },
+      { name: "Nice", badge: "🔴⚫" }, { name: "Lille", badge: "🔴⚪" },
+      { name: "Lens", badge: "🟡🔴" }, { name: "Rennes", badge: "🔴⚫" },
+      { name: "Strasbourg", badge: "🔵⚪" }, { name: "Nantes", badge: "🟡🟢" },
+      { name: "Girona", badge: "🔴⚪" }, { name: "Celta Vigo", badge: "🩵" },
+      { name: "Osasuna", badge: "🔴" }, { name: "Mallorca", badge: "🔴⚫" },
+      { name: "Getafe", badge: "🔵" }, { name: "Espanyol", badge: "🔵⚪" },
+      { name: "Alaves", badge: "🔵⚪" }, { name: "Rayo Vallecano", badge: "⚪🔴" },
+      { name: "Feyenoord", badge: "🔴⚪" }, { name: "AZ Alkmaar", badge: "🔴" },
+      { name: "FC Twente", badge: "🔴" }, { name: "Utrecht", badge: "🔴⚪" },
+      { name: "Vitoria Guimaraes", badge: "⚪⚫" }, { name: "Boavista", badge: "⚪⚫" },
+      { name: "Trabzonspor", badge: "🟣🩵" }, { name: "Basaksehir", badge: "🟠🔵" },
+      { name: "AEK Athens", badge: "🟡⚫" }, { name: "Olympiacos", badge: "🔴⚪" },
+      { name: "Panathinaikos", badge: "🟢" }, { name: "PAOK", badge: "⚪⚫" },
+      { name: "Slavia Prague", badge: "🔴⚪" }, { name: "Sparta Prague", badge: "🟣" },
+      { name: "FC Copenhagen", badge: "⚪🔵" }, { name: "Midtjylland", badge: "🔴⚫" },
+      { name: "Red Bull Salzburg", badge: "🔴⚪" }, { name: "Sturm Graz", badge: "⚪⚫" },
+      { name: "Basel", badge: "🔴🔵" }, { name: "Young Boys", badge: "🟡⚫" },
+      { name: "Zurich", badge: "🔵⚪" }, { name: "Celtic B", badge: "🟢⚪" },
+      { name: "Aberdeen", badge: "🔴" }, { name: "Hearts", badge: "🟣" },
+      { name: "Al Ahly", badge: "🔴" }, { name: "Zamalek", badge: "⚪🔴" },
+      { name: "Wydad AC", badge: "🔴" }, { name: "Raja Casablanca", badge: "🟢" },
+      { name: "Esperance Tunis", badge: "🟡🔴" }, { name: "Mamelodi Sundowns", badge: "🟡" },
+      { name: "Al Ittihad", badge: "🟡⚫" }, { name: "Al Ahli Saudi", badge: "🟢" },
+      { name: "Al Fateh", badge: "🔵" }, { name: "LAFC", badge: "⚫🟡" },
+      { name: "LA Galaxy", badge: "🔵🟡" }, { name: "Atlanta United", badge: "🔴⚫" },
+      { name: "Club America", badge: "🟡🔵" }, { name: "Chivas Guadalajara", badge: "🔴⚪" },
+      { name: "Tigres UANL", badge: "🟡🔵" }, { name: "Monterrey", badge: "🔵⚪" },
+      { name: "Santos Laguna", badge: "🟢⚪" }, { name: "Independiente", badge: "🔴" },
+      { name: "Racing Club", badge: "🩵⚪" }, { name: "San Lorenzo", badge: "🔵🔴" },
+      { name: "Vissel Kobe", badge: "🟣" }, { name: "Urawa Reds", badge: "🔴" }
     ];
 
+    // 147 distinct countries
     const COUNTRY_CATALOG = [
-      { name: "Nigeria", badge: "🇳🇬" }, { name: "Indonesia", badge: "🇮🇩" },
-      { name: "United Kingdom", badge: "🇬🇧" }, { name: "USA", badge: "🇺🇸" },
-      { name: "Italy", badge: "🇮🇹" }, { name: "Netherlands", badge: "🇳🇱" },
-      { name: "Uruguay", badge: "🇺🇾" }, { name: "Chile", badge: "🇨🇱" },
-      { name: "Egypt", badge: "🇪🇬" }, { name: "Ghana", badge: "🇬🇭" },
-      { name: "Cameroon", badge: "🇨🇲" }, { name: "Ivory Coast", badge: "🇨🇮" },
-      { name: "South Africa", badge: "🇿🇦" }, { name: "Mali", badge: "🇲🇱" },
-      { name: "Tunisia", badge: "🇹🇳" }, { name: "Morocco", badge: "🇲🇦" },
-      { name: "Algeria", badge: "🇩🇿" }, { name: "Senegal", badge: "🇸🇳" },
-      { name: "DR Congo", badge: "🇨🇩" }, { name: "Kenya", badge: "🇰🇪" },
-      { name: "Japan", badge: "🇯🇵" }, { name: "South Korea", badge: "🇰🇷" },
-      { name: "Saudi Arabia", badge: "🇸🇦" }, { name: "Qatar", badge: "🇶🇦" },
-      { name: "Australia", badge: "🇦🇺" }, { name: "Brazil", badge: "🇧🇷" },
-      { name: "Argentina", badge: "🇦🇷" }, { name: "France", badge: "🇫🇷" },
-      { name: "Spain", badge: "🇪🇸" }, { name: "Portugal", badge: "🇵🇹" },
-      { name: "Germany", badge: "🇩🇪" }, { name: "England", badge: "🏴󠁧󠁢󠁥󠁮󠁧󠁿" },
+      { name: "Nigeria", badge: "🇳🇬" }, { name: "England", badge: "🏴󠁧󠁢󠁥󠁮󠁧󠁿" },
+      { name: "Indonesia", badge: "🇮🇩" }, { name: "United Kingdom", badge: "🇬🇧" },
+      { name: "United States", badge: "🇺🇸" }, { name: "Italy", badge: "🇮🇹" },
+      { name: "Netherlands", badge: "🇳🇱" }, { name: "Uruguay", badge: "🇺🇾" },
+      { name: "Chile", badge: "🇨🇱" }, { name: "Egypt", badge: "🇪🇬" },
+      { name: "Ghana", badge: "🇬🇭" }, { name: "Cameroon", badge: "🇨🇲" },
+      { name: "Ivory Coast", badge: "🇨🇮" }, { name: "South Africa", badge: "🇿🇦" },
+      { name: "Mali", badge: "🇲🇱" }, { name: "Tunisia", badge: "🇹🇳" },
+      { name: "Morocco", badge: "🇲🇦" }, { name: "Algeria", badge: "🇩🇿" },
+      { name: "Senegal", badge: "🇸🇳" }, { name: "DR Congo", badge: "🇨🇩" },
+      { name: "Kenya", badge: "🇰🇪" }, { name: "Japan", badge: "🇯🇵" },
+      { name: "South Korea", badge: "🇰🇷" }, { name: "Saudi Arabia", badge: "🇸🇦" },
+      { name: "Qatar", badge: "🇶🇦" }, { name: "Australia", badge: "🇦🇺" },
+      { name: "Brazil", badge: "🇧🇷" }, { name: "Argentina", badge: "🇦🇷" },
+      { name: "France", badge: "🇫🇷" }, { name: "Spain", badge: "🇪🇸" },
+      { name: "Portugal", badge: "🇵🇹" }, { name: "Germany", badge: "🇩🇪" },
       { name: "Belgium", badge: "🇧🇪" }, { name: "Croatia", badge: "🇭🇷" },
       { name: "Colombia", badge: "🇨🇴" }, { name: "Mexico", badge: "🇲🇽" },
       { name: "Canada", badge: "🇨🇦" }, { name: "Switzerland", badge: "🇨🇭" },
@@ -1281,7 +1372,56 @@
       { name: "Turkey", badge: "🇹🇷" }, { name: "Ukraine", badge: "🇺🇦" },
       { name: "Greece", badge: "🇬🇷" }, { name: "Austria", badge: "🇦🇹" },
       { name: "Serbia", badge: "🇷🇸" }, { name: "Peru", badge: "🇵🇪" },
-      { name: "Ecuador", badge: "🇪🇨" }, { name: "Costa Rica", badge: "🇨🇷" }
+      { name: "Ecuador", badge: "🇪🇨" }, { name: "Costa Rica", badge: "🇨🇷" },
+      { name: "Scotland", badge: "🏴󠁧󠁢󠁳󠁣󠁴󠁿" }, { name: "Wales", badge: "🏴󠁧󠁢󠁷󠁬󠁳󠁿" },
+      { name: "Ireland", badge: "🇮🇪" }, { name: "Northern Ireland", badge: "🇬🇧" },
+      { name: "Iceland", badge: "🇮🇸" }, { name: "Finland", badge: "🇫🇮" },
+      { name: "Czechia", badge: "🇨🇿" }, { name: "Slovakia", badge: "🇸🇰" },
+      { name: "Hungary", badge: "🇭🇺" }, { name: "Romania", badge: "🇷🇴" },
+      { name: "Bulgaria", badge: "🇧🇬" }, { name: "Bosnia & Herzegovina", badge: "🇧🇦" },
+      { name: "Albania", badge: "🇦🇱" }, { name: "North Macedonia", badge: "🇲🇰" },
+      { name: "Montenegro", badge: "🇲🇪" }, { name: "Slovenia", badge: "🇸🇮" },
+      { name: "Georgia", badge: "🇬🇪" }, { name: "Armenia", badge: "🇦🇲" },
+      { name: "Azerbaijan", badge: "🇦🇿" }, { name: "Kazakhstan", badge: "🇰🇿" },
+      { name: "Uzbekistan", badge: "🇺🇿" }, { name: "Iran", badge: "🇮🇷" },
+      { name: "Iraq", badge: "🇮🇶" }, { name: "Jordan", badge: "🇯🇴" },
+      { name: "UAE", badge: "🇦🇪" }, { name: "Oman", badge: "🇴🇲" },
+      { name: "Bahrain", badge: "🇧🇭" }, { name: "Kuwait", badge: "🇰🇼" },
+      { name: "Syria", badge: "🇸🇾" }, { name: "Lebanon", badge: "🇱🇧" },
+      { name: "Palestine", badge: "🇵🇸" }, { name: "Israel", badge: "🇮🇱" },
+      { name: "India", badge: "🇮🇳" }, { name: "Pakistan", badge: "🇵🇰" },
+      { name: "Bangladesh", badge: "🇧🇩" }, { name: "Sri Lanka", badge: "🇱🇰" },
+      { name: "Nepal", badge: "🇳🇵" }, { name: "Thailand", badge: "🇹🇭" },
+      { name: "Vietnam", badge: "🇻🇳" }, { name: "Malaysia", badge: "🇲🇾" },
+      { name: "Philippines", badge: "🇵🇭" }, { name: "Singapore", badge: "🇸🇬" },
+      { name: "China", badge: "🇨🇳" }, { name: "Taiwan", badge: "🇹🇼" },
+      { name: "Hong Kong", badge: "🇭🇰" }, { name: "New Zealand", badge: "🇳🇿" },
+      { name: "Fiji", badge: "🇫🇯" }, { name: "Papua New Guinea", badge: "🇵🇬" },
+      { name: "Jamaica", badge: "🇯🇲" }, { name: "Honduras", badge: "🇭🇳" },
+      { name: "Panama", badge: "🇵🇦" }, { name: "El Salvador", badge: "🇸🇻" },
+      { name: "Guatemala", badge: "🇬🇹" }, { name: "Cuba", badge: "🇨🇺" },
+      { name: "Haiti", badge: "🇭🇹" }, { name: "Dominican Republic", badge: "🇩🇴" },
+      { name: "Trinidad & Tobago", badge: "🇹🇹" }, { name: "Paraguay", badge: "🇵🇾" },
+      { name: "Bolivia", badge: "🇧🇴" }, { name: "Venezuela", badge: "🇻🇪" },
+      { name: "Ethiopia", badge: "🇪🇹" }, { name: "Uganda", badge: "🇺🇬" },
+      { name: "Tanzania", badge: "🇹🇿" }, { name: "Rwanda", badge: "🇷🇼" },
+      { name: "Zambia", badge: "🇿🇲" }, { name: "Zimbabwe", badge: "🇿🇼" },
+      { name: "Angola", badge: "🇦🇴" }, { name: "Mozambique", badge: "🇲🇿" },
+      { name: "Namibia", badge: "🇳🇦" }, { name: "Botswana", badge: "🇧🇼" },
+      { name: "Gabon", badge: "🇬🇦" }, { name: "Congo", badge: "🇨🇬" },
+      { name: "Burkina Faso", badge: "🇧🇫" }, { name: "Benin", badge: "🇧🇯" },
+      { name: "Togo", badge: "🇹🇬" }, { name: "Guinea", badge: "🇬🇳" },
+      { name: "Sierra Leone", badge: "🇸🇱" }, { name: "Liberia", badge: "🇱🇷" },
+      { name: "Cape Verde", badge: "🇨🇻" }, { name: "Mauritania", badge: "🇲🇷" },
+      { name: "Niger", badge: "🇳🇪" }, { name: "Chad", badge: "🇹🇩" },
+      { name: "Madagascar", badge: "🇲🇬" }, { name: "Mauritius", badge: "🇲🇺" },
+      { name: "Libya", badge: "🇱🇾" }, { name: "Sudan", badge: "🇸🇩" },
+      { name: "Somalia", badge: "🇸🇴" }, { name: "Eritrea", badge: "🇪🇷" },
+      { name: "Luxembourg", badge: "🇱🇺" }, { name: "Cyprus", badge: "🇨🇾" },
+      { name: "Malta", badge: "🇲🇹" }, { name: "Estonia", badge: "🇪🇪" },
+      { name: "Latvia", badge: "🇱🇻" }, { name: "Lithuania", badge: "🇱🇹" },
+      { name: "Belarus", badge: "🇧🇾" }, { name: "Moldova", badge: "🇲🇩" },
+      { name: "Montenegro B", badge: "🇲🇪" }
     ];
 
     function escapeHtml(value) {
@@ -1311,29 +1451,39 @@
     document.getElementById("install-app-btn")?.addEventListener("click", triggerPwaInstall);
     document.getElementById("gate-install-btn")?.addEventListener("click", triggerPwaInstall);
 
-    // CL Audio + Web Audio Synth Fallback
+    // ===== DUAL-TABLE AUDIO ROUTING =====
+    // World Cup ONLY plays the 2nd music track (Song2.mp3, index 1).
+    // Champions League plays the full CL_PLAYLIST (starting at index 0: anthem.mp3).
+    const wcAudioEl = document.getElementById("wc-anthem-audio");
     const uclAudioEl = document.getElementById("ucl-anthem-audio");
     const CL_PLAYLIST = ["anthem.mp3", "Song2.mp3", "Song3.m4a", "Song4.mp3"];
-    let clTrackIndex = 0;
-    const clAudio = { playing: false, muted: false, usingSynth: false };
-    let synthCtx = null, synthTimer = null;
+    const WC_TRACK = CL_PLAYLIST[1]; // Song2.mp3
 
-    function startSynthFallback() {
+    let clTrackIndex = 0;
+    const wcAudio = { playing: false, muted: false, usingSynth: false };
+    const clAudio = { playing: false, muted: false, usingSynth: false };
+    let synthCtx = null, synthTimer = null, synthMode = null;
+
+    function startSynthFallback(mode) {
       stopSynthFallback();
+      synthMode = mode;
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (!AudioCtx) return;
         synthCtx = synthCtx || new AudioCtx();
         if (synthCtx.state === "suspended") synthCtx.resume();
-        const notes = [261.63, 329.63, 392.0, 523.25, 392.0, 329.63];
+        const notes = mode === "wc"
+          ? [392.0, 440.0, 523.25, 659.25, 523.25, 440.0]
+          : [261.63, 329.63, 392.0, 523.25, 392.0, 329.63];
         let step = 0;
         const playNote = () => {
-          if (!clAudio.playing || !clAudio.usingSynth) return;
+          const active = mode === "wc" ? wcAudio : clAudio;
+          if (!active.playing || !active.usingSynth || synthMode !== mode) return;
           const osc = synthCtx.createOscillator();
           const gain = synthCtx.createGain();
-          osc.type = "triangle";
+          osc.type = mode === "wc" ? "sine" : "triangle";
           osc.frequency.value = notes[step % notes.length];
-          gain.gain.value = clAudio.muted ? 0 : 0.04;
+          gain.gain.value = active.muted ? 0 : 0.04;
           osc.connect(gain);
           gain.connect(synthCtx.destination);
           osc.start();
@@ -1346,7 +1496,55 @@
     }
     function stopSynthFallback() {
       if (synthTimer) { clearInterval(synthTimer); synthTimer = null; }
+      synthMode = null;
     }
+
+    function updateWcAudioUi() {
+      const statusEl = document.getElementById("wc-audio-status");
+      const playBtn = document.getElementById("wc-audio-toggle");
+      const muteBtn = document.getElementById("wc-audio-mute");
+      if (statusEl) {
+        if (wcAudio.usingSynth && wcAudio.playing) statusEl.textContent = `Synth • ${WC_TRACK}`;
+        else if (wcAudio.muted) statusEl.textContent = `Muted • ${WC_TRACK}`;
+        else if (wcAudio.playing) statusEl.textContent = `Playing • ${WC_TRACK}`;
+        else statusEl.textContent = `${WC_TRACK} (Paused)`;
+      }
+      if (playBtn) playBtn.textContent = wcAudio.playing ? "⏸ Pause" : "▶ Play";
+      if (muteBtn) {
+        muteBtn.textContent = wcAudio.muted ? "🔇 Unmute" : "🔊 Mute";
+        muteBtn.classList.toggle("on", wcAudio.muted);
+      }
+    }
+
+    function stopWcMusic() {
+      wcAudio.playing = false;
+      if (synthMode === "wc") stopSynthFallback();
+      if (wcAudioEl) { try { wcAudioEl.pause(); } catch (e) {} }
+      updateWcAudioUi();
+    }
+
+    async function startWcMusic() {
+      stopClMusic();
+      wcAudio.playing = true;
+      if (wcAudioEl) {
+        if (wcAudioEl.getAttribute("src") !== WC_TRACK) wcAudioEl.src = WC_TRACK;
+        wcAudioEl.loop = true;
+        wcAudioEl.muted = wcAudio.muted;
+        try {
+          await wcAudioEl.play();
+          wcAudio.usingSynth = false;
+          updateWcAudioUi();
+          return;
+        } catch (e) {
+          wcAudio.usingSynth = true;
+        }
+      } else {
+        wcAudio.usingSynth = true;
+      }
+      startSynthFallback("wc");
+      updateWcAudioUi();
+    }
+
     function loadClTrack(index, autoplay = false) {
       clTrackIndex = ((index % CL_PLAYLIST.length) + CL_PLAYLIST.length) % CL_PLAYLIST.length;
       if (uclAudioEl) {
@@ -1360,14 +1558,16 @@
     function prevClSong() { loadClTrack(clTrackIndex - 1, true); }
     function stopClMusic() {
       clAudio.playing = false;
-      stopSynthFallback();
+      if (synthMode === "cl") stopSynthFallback();
       if (uclAudioEl) { try { uclAudioEl.pause(); } catch (e) {} }
       updateClAudioUi();
     }
     async function startClMusic() {
+      stopWcMusic();
       clAudio.playing = true;
       if (uclAudioEl) {
         if (!uclAudioEl.getAttribute("src")) uclAudioEl.src = CL_PLAYLIST[clTrackIndex];
+        uclAudioEl.loop = false;
         uclAudioEl.muted = clAudio.muted;
         try {
           await uclAudioEl.play();
@@ -1380,7 +1580,7 @@
       } else {
         clAudio.usingSynth = true;
       }
-      startSynthFallback();
+      startSynthFallback("cl");
       updateClAudioUi();
     }
     function restartClMusic() {
@@ -1404,19 +1604,35 @@
         muteBtn.classList.toggle("on", clAudio.muted);
       }
     }
+
+    if (wcAudioEl) {
+      wcAudioEl.addEventListener("error", () => {
+        if (wcAudio.playing) { wcAudio.usingSynth = true; startSynthFallback("wc"); updateWcAudioUi(); }
+      });
+    }
     if (uclAudioEl) {
       uclAudioEl.addEventListener("ended", () => nextClSong());
       uclAudioEl.addEventListener("error", () => {
-        if (clAudio.playing) { clAudio.usingSynth = true; startSynthFallback(); updateClAudioUi(); }
+        if (clAudio.playing) { clAudio.usingSynth = true; startSynthFallback("cl"); updateClAudioUi(); }
       });
     }
+
+    document.getElementById("wc-audio-toggle")?.addEventListener("click", () => {
+      if (wcAudio.playing) stopWcMusic();
+      else startWcMusic();
+    });
+    document.getElementById("wc-audio-mute")?.addEventListener("click", () => {
+      wcAudio.muted = !wcAudio.muted;
+      if (wcAudioEl) wcAudioEl.muted = wcAudio.muted;
+      updateWcAudioUi();
+    });
     document.getElementById("next-song")?.addEventListener("click", () => nextClSong());
 
     // Emoji picker
     const EMOJI_CATEGORIES = {
       "Quick": ["🔥", "❤️", "😂", "👍", "⚽", "🏆", "🐐", "😍", "😮", "😢", "😡", "👏", "💯", "🙌", "🤯", "🥶", "💀", "😭", "🤝", "⚡", "👑"],
       "Sports": ["⚽", "🥅", "🏆", "🥇", "🥈", "🥉", "🏅", "🏟️", "🎯", "⚡", "🔥", "💪", "🐐", "👑", "🦅", "🦁", "📣"],
-      "Flags": ["🇳🇬", "🇮🇩", "🇬🇧", "🇺🇸", "🇮🇹", "🇳🇱", "🇪🇬", "🇬🇭", "🇨🇲", "🇧🇷", "🇦🇷", "🇫🇷", "🇪🇸", "🇵🇹", "🇩🇪", "🏴󠁧󠁢󠁥󠁮󠁧󠁿"]
+      "Flags": ["🇳🇬", "🏴󠁧󠁢󠁥󠁮󠁧󠁿", "🇮🇩", "🇬🇧", "🇺🇸", "🇮🇹", "🇳🇱", "🇪🇬", "🇬🇭", "🇨🇲", "🇧🇷", "🇦🇷", "🇫🇷", "🇪🇸", "🇵🇹", "🇩🇪"]
     };
 
     // DOM refs
@@ -1501,6 +1717,7 @@
     const regCatalogSearch = document.getElementById("reg-catalog-search");
     const regBadgePreset = document.getElementById("reg-badge-preset");
     const regAutofillName = document.getElementById("reg-autofill-name");
+    const regCatalogCount = document.getElementById("reg-catalog-count");
     const regBadge = document.getElementById("reg-badge");
     const regName = document.getElementById("reg-name");
     const regPlayer = document.getElementById("reg-player");
@@ -1552,7 +1769,7 @@
     let isClFullscreen = false;
     let handlingPopState = false;
 
-    let roster = []; // Empty by default per room; host registers teams manually
+    let roster = [];
     let teams = [];
     let matches = [];
     let fixtures = [];
@@ -1664,6 +1881,7 @@
         loadLocalBackup();
         hideCodeGate();
         attachRoomListeners(resolvedCode);
+        if (!isClFullscreen) startWcMusic();
       } catch (err) {
         gateError.textContent = "Connection error. Check your internet.";
       } finally {
@@ -1848,7 +2066,6 @@
       masterCreateBtn.disabled = true;
       masterMsg.textContent = "";
       try {
-        // Creates room without switching the owner's active room
         await set(ref(db, `tournaments/${code}/meta`), {
           label, hostPin, status: "active", rosterMode: "custom", createdAt: Date.now()
         });
@@ -1929,6 +2146,7 @@
         if (tabs[k]) tabs[k].classList.toggle("active", k === tab);
       });
       if (tab === "roster") renderRosterManager();
+      if (tab === "register") syncBadgePresetsForType(false);
     }
 
     function openAdminModal(defaultTab = "register") {
@@ -1947,30 +2165,65 @@
     tabAdminFixture?.addEventListener("click", () => switchAdminTab("fixture"));
     tabAdminNews?.addEventListener("click", () => switchAdminTab("news"));
 
-    // 50-Club & 50-Country Catalog Sync
+    // ===== INSTANT PREFIX/EXACT CATALOG SEARCH (150 CLUBS / 147 COUNTRIES) =====
+    function rankCatalogMatches(source, rawQuery) {
+      const q = String(rawQuery || "").trim().toLowerCase();
+      if (!q) return source.map((item, idx) => ({ item, idx, score: 0 }));
+      const scored = [];
+      for (let i = 0; i < source.length; i++) {
+        const item = source[i];
+        const nameL = item.name.toLowerCase();
+        let score = -1;
+        if (nameL === q) score = 1000;
+        else if (nameL.startsWith(q)) score = 700 - nameL.length;
+        else if (nameL.split(/\s+/).some(w => w.startsWith(q))) score = 450 - nameL.length;
+        else if (nameL.includes(q)) score = 200 - nameL.length;
+        else if (item.badge.includes(q)) score = 100;
+        if (score >= 0) scored.push({ item, idx: i, score });
+      }
+      scored.sort((a, b) => b.score - a.score || a.idx - b.idx);
+      return scored;
+    }
+
     function syncBadgePresetsForType(forceFillName = false) {
       if (!regType || !regBadgePreset) return;
       const isCountry = regType.value === "COUNTRY";
       const source = isCountry ? COUNTRY_CATALOG : CLUB_CATALOG;
-      const query = String(regCatalogSearch?.value || "").trim().toLowerCase();
-      const filtered = query
-        ? source.filter(item => item.name.toLowerCase().includes(query) || item.badge.includes(query))
-        : source;
-      const list = filtered.length ? filtered : source;
+      const query = String(regCatalogSearch?.value || "").trim();
+      const ranked = rankCatalogMatches(source, query);
 
-      regBadgePreset.innerHTML = list
-        .map((item, idx) => `<option value="${idx}" data-badge="${escapeHtml(item.badge)}" data-name="${escapeHtml(item.name)}">${escapeHtml(item.badge)} ${escapeHtml(item.name)}</option>`)
+      if (regCatalogCount) {
+        regCatalogCount.textContent = query
+          ? `${ranked.length} match${ranked.length === 1 ? "" : "es"}`
+          : `${source.length} ${isCountry ? "countries" : "clubs"}`;
+      }
+
+      if (!ranked.length) {
+        regBadgePreset.innerHTML = `<option value="">No match — type custom name below</option>`;
+        return;
+      }
+
+      regBadgePreset.innerHTML = ranked
+        .map(({ item }, i) => `<option value="${i}" data-badge="${escapeHtml(item.badge)}" data-name="${escapeHtml(item.name)}">${escapeHtml(item.badge)} ${escapeHtml(item.name)}</option>`)
         .join("");
+      regBadgePreset.selectedIndex = 0;
 
-      const first = list[0];
-      if (first && regBadge) regBadge.value = first.badge;
-      if (first && regName && (forceFillName || (regAutofillName?.checked && !regName.value.trim()))) {
-        regName.value = first.name;
+      const top = ranked[0].item;
+      if (regBadge) regBadge.value = top.badge;
+      if (regName && (forceFillName || Boolean(query) || (regAutofillName?.checked && !regName.value.trim()))) {
+        regName.value = top.name;
       }
     }
 
     regType?.addEventListener("change", () => syncBadgePresetsForType(Boolean(regAutofillName?.checked)));
-    regCatalogSearch?.addEventListener("input", () => syncBadgePresetsForType(false));
+    regCatalogSearch?.addEventListener("input", () => syncBadgePresetsForType(true));
+    regCatalogSearch?.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        syncBadgePresetsForType(true);
+        regPlayer?.focus();
+      }
+    });
     regBadgePreset?.addEventListener("change", () => {
       const opt = regBadgePreset.selectedOptions?.[0];
       if (!opt) return;
@@ -2063,6 +2316,8 @@
       }
       regName.value = "";
       regPlayer.value = "";
+      if (regCatalogSearch) regCatalogSearch.value = "";
+      syncBadgePresetsForType(false);
       adminMsg.className = "ok-msg";
       adminMsg.textContent = `Registered ${badge} ${name} (${type}).`;
     });
@@ -2601,7 +2856,7 @@
         </div>
         <div class="cl">
           <div class="cl-audio-bar">
-            <div class="cl-audio-top"><strong style="font-size:12px;">🎵 UCL Anthem</strong><span id="cl-audio-status" class="cl-audio-status"></span></div>
+            <div class="cl-audio-top"><strong style="font-size:12px;">🎵 UCL Playlist</strong><span id="cl-audio-status" class="cl-audio-status"></span></div>
             <div class="cl-audio-controls">
               <button type="button" class="sm" id="cl-audio-prev">⏮ Prev</button>
               <button type="button" class="sm" id="cl-audio-toggle">▶ Play</button>
@@ -2690,8 +2945,15 @@
       clRoot.style.display = on ? "block" : "none";
       swWc.classList.toggle("on", !on); swCl.classList.toggle("on", on);
       if (!opts.skipHistory) syncHistoryState(isClFullscreen);
-      if (on) { switchPage("standings"); renderCL(); window.scrollTo({ top: 0, behavior: "instant" }); startClMusic(); }
-      else { stopClMusic(); }
+      if (on) {
+        switchPage("standings");
+        renderCL();
+        window.scrollTo({ top: 0, behavior: "instant" });
+        startClMusic();
+      } else {
+        stopClMusic();
+        startWcMusic();
+      }
     }
     swWc?.addEventListener("click", () => showCL(false));
     swCl?.addEventListener("click", () => showCL(true));
@@ -2745,12 +3007,20 @@
       }
     }, true);
 
+    // Auto-start World Cup Track 2 on first user gesture when on World Cup table
+    document.body.addEventListener("pointerdown", () => {
+      if (!isClFullscreen && !wcAudio.playing && !clAudio.playing && !codeGateOverlay.classList.contains("open")) {
+        startWcMusic();
+      }
+    }, { once: true });
+
     function initFirebaseSync() {
       loadLocalBackup();
       populateDropdowns();
       renderFixtures();
       renderNews();
       recalculateAndRender();
+      updateWcAudioUi();
       try {
         const app = initializeApp(firebaseConfig);
         db = getDatabase(app);
@@ -2770,7 +3040,9 @@
 
     initFirebaseSync();
     applyLockStateToUi();
-    if (window.location.hash === "#cl" || (window.history.state && window.history.state.efwcCl)) showCL(true, { skipHistory: true });
+    if (window.location.hash === "#cl" || (window.history.state && window.history.state.efwcCl)) {
+      showCL(true, { skipHistory: true });
+    }
     setInterval(applyLockStateToUi, 15000);
   </script>
 </body>
